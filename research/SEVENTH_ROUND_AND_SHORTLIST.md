@@ -37,7 +37,7 @@ Scores 1–5. Higher is better. Weighting: buyer/pain 25%, paid outcome 20%, com
 
 | Candidate | Pain / buyer | Paid outcome | Competitive position | 0€ feasibility | Reach | Weighted score |
 |---|---:|---:|---:|---:|---:|---:|
-| US-market entry decision sprint for Spanish product brands | 3.5 | 3.5 | 2.5 | 4.5 | 3.5 | 3.45 |
+| US-market entry decision sprint for Spanish product brands | 3.5 | 3.5 | 1.5 | 4.5 | 3.5 | 3.25 |
 | Restaurant supplier invoice audit | 4.5 | 4.5 | 1.5 | 3.0 | 2.0 | 3.10 |
 | Amazon FBA reimbursement recovery | 4.5 | 4.5 | 1.0 | 2.5 | 2.0 | 2.90 |
 | Grant matching / application prep | 3.5 | 3.5 | 1.5 | 3.5 | 2.5 | 2.75 |
@@ -50,3 +50,7 @@ The selected concept is **not a proven winner**. It is the highest-scoring candi
 ## Final recommendation
 Proceed to a **30-day validation-only sprint** for the US Market Entry Decision Sprint. Do not build a SaaS, hire, spend, or claim a guaranteed market-entry result. The business should be killed or changed if the validation gates fail.
 
+
+## Direct competitor qualification (added after finalist selection)
+Direct competing productized research exists: USBrandLaunch reports a $599 US Launch Report; LaunchWave offers Amazon US research/decision support; HatchEcom offers a US-market Exploration service; US Lead Lab sells research reports from $449; High Voltage GP lists a $1,500 fixed-scope audit. Spanish/European expansion agencies also offer marketplace launch and entry packages. This makes differentiation weak and reduces competition score to 1.5/5. Candidate remains only because service-first delivery is 0€-feasible; validate or kill rather than build.
+Sources: https://usbrandlaunch.com/about ; https://www.launchwave.us/research/ ; https://www.hatchecom.com/exploration/ ; https://usleadlab.com/market-research/ ; https://highvoltagegp.com/us-market-entry ; https://pivotando.es/en/services/marketplace-expansion/ ; https://enyoiberia.com/go-to-market/ ; https://www.ebrands.com/faq
