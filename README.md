@@ -1,19 +1,21 @@
 # RIGHTSDESK
 
-**Estado:** Fase 0 — Investigación y validación  
-**Presupuesto inicial:** 0 €
+**Estado:** Investigación competitiva inicial; **NO construir todavía**  
+**Presupuesto:** 0 €
 
-RightsDesk es una hipótesis de producto para ayudar a pequeñas agencias de UGC e influencer marketing a gestionar campañas, creadores, entregables, derechos de uso y vencimientos desde un solo lugar.
+RightsDesk sigue siendo una hipótesis para ayudar a agencias UGC/influencer. La primera investigación detecta competencia directa en derechos y en flujos completos de agencia. La diferenciación no está demostrada.
 
 ## Objetivo actual
-Validar rigurosamente que existe un problema real, que está mal resuelto y que los clientes estarían dispuestos a pagar por solucionarlo.
+Investigar si existe una necesidad específica, frecuente y costosa que los productos existentes no resuelven, o descartar RightsDesk.
 
 ## Documentación
 - [Plan de empresa](strategy/MASTER_PLAN.md)
 - [Investigación de mercado](research/MARKET_RESEARCH.md)
 - [Investigación de competidores](competitors/COMPETITOR_RESEARCH.md)
-- [Brief de producto](product/PRODUCT_BRIEF.md)
+- [Evidencia de dolor de usuario](research/USER_PAIN_EVIDENCE.md)
+- [Brief de producto provisional](product/PRODUCT_BRIEF.md)
 - [Plan de validación](validation/VALIDATION_PLAN.md)
+- [Guion de entrevista](validation/INTERVIEW_SCRIPT.md)
 - [Reglas financieras](finance/FINANCIAL_RULES.md)
 - [Sistema operativo y agentes](operations/OPERATING_SYSTEM.md)
 - [Tareas](TASKS.md)
@@ -22,12 +24,10 @@ Validar rigurosamente que existe un problema real, que está mal resuelto y que 
 - No gastar dinero sin aprobación.
 - No contratar suscripciones ni comprar dominio.
 - No desarrollar hasta validar el problema.
-- Citar las fuentes de investigación.
-- Diferenciar hechos, hipótesis y estimaciones.
-- Usar únicamente datos ficticios en prototipos iniciales.
+- Citar fuentes y separar hechos de hipótesis.
+- No guardar contratos, datos personales ni información confidencial de clientes.
+- Prototipos iniciales solo con datos ficticios.
 - Si la evidencia no respalda la idea, pivotar o descartarla.
 
-## Fase actual
-INVESTIGACIÓN → VALIDACIÓN → DECISIÓN
-
-La viabilidad de RightsDesk todavía no está demostrada.
+## Estado de decisión
+**NO BUILD / CONTINUE RESEARCH.** El alcance original tiene competencia directa. Investigar workflow real y un posible nicho antes de decidir.
