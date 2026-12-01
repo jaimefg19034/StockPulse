@@ -1,27 +1,26 @@
 # Research HQ — Task Board
 
-## Phase 1 — Reset search
-- [x] Reject PlayerFrame (too narrow, labor-intensive, limited scale and trend potential)
-- [x] Update final memo with hard filters and new direction
-- [x] Update README to reflect no selected company
-- [x] First broad consumer app scan (Round 9); documented strong but crowded social, interactive entertainment, quiz, group-planning and taste/discovery categories
-- [ ] Expand market map across consumer, creator, productivity, entertainment, education, social and small-business sectors
-- [ ] Identify recurring high-intensity problems or strong consumer desires with broad audience potential
-- [ ] Screen 30+ potential product concepts using hard filters (market breadth, repeat use, marginal cost, distribution loop, competition, feasibility, safety)
-- [ ] Deep research top 5 only: evidence of demand, alternatives/competitors, product wedge, retention and acquisition loops
-- [ ] Eliminate ideas that are generic AI wrappers, crowded clones, narrow service businesses, or rely on paid ads/API from day one
-- [ ] Select a finalist only if it materially meets the founder's scalability/popularity ambition; otherwise continue search
+## Final candidate: PLAYLOOP (selected for validation only)
+- [x] Reject PlayerFrame (too narrow)
+- [x] Broad consumer app scan (Round 9)
+- [x] Choose one final candidate: PLAYLOOP — short interactive challenge feed with shareable friend-play loop
+- [ ] Competitive teardown: dubdub, Gizmo, TikTok interactive, Kahoot, Quizlet, BFF quizzes, mini-game creator platforms
+- [ ] Confirm product wedge is not an existing feature/copycat
+- [ ] Design 3 core challenge formats and link-based friend loop
+- [ ] Prepare free static prototype, GitHub Pages; no APIs, no spend
+- [ ] Recruit 30–50 testers (mix of non-friends and friends) and observe
+- [ ] Measure completion, share/invite rate, friend conversion, 7-day repeat use
+- [ ] Decide GO / PIVOT / KILL using validation gates in final candidate memo
 
-## Hard filters for any finalist
-- [ ] Broad audience (not a narrow hobby/sport/job/local niche)
-- [ ] Product repeatable and scalable; low marginal cost
-- [ ] Frequent use or compelling desire/entertainment outcome
-- [ ] Organic sharing/referral/invitation loop plausible and testable
-- [ ] Specific differentiated wedge
-- [ ] Near-zero-cost prototype/test
-- [ ] Legal, privacy and safety manageable
+## Validation targets (heuristics, not industry standards)
+- [ ] >50% first challenge completion
+- [ ] >20% share/invite among activated testers
+- [ ] >25% return within 7 days
+- [ ] Shared links produce actual friend plays
+- [ ] Feedback shows product is distinct and worth repeat use
 
 ## Guardrails
-- [x] Budget = €0
-- [ ] No spend, build, launch or selling until research selects a candidate and user agrees
-- [ ] Evidence and uncertainty explicitly documented; no premature winner
+- [x] Budget = 0€
+- [ ] No spending, selling, public launch, paid API, domain, ads or payment setup before validation and explicit approval
+- [ ] Minimize personal data; no DMs or user-uploaded photos/video in MVP
+- [ ] Commercial/legal/payment steps may require guardian involvement because founder is a minor
