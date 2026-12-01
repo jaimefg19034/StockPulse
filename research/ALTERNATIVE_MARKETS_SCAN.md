@@ -61,3 +61,27 @@ These scores should be treated as relative prioritization only; no customer inte
 - Search for other business models with lower legal/technical burden and accessible buyers.
 - Research real customer workflow and direct competition before creating a product.
 - Keep RightsDesk as a candidate, not the default company.
+
+## Additional evidence: DPP supplier-data bottleneck (second pass)
+
+A KPMG survey of 70+ European organisations (mixed sizes/sectors/value-chain roles; not a representative SME survey) reports supplier data collection and technical requirements as prominent challenges. Its readiness findings also show many firms are early-stage and may be waiting for clearer product-specific rules. Another research project identifies supplier-data gaps, integration and standards as SME barriers. These strengthen the *problem signal* but not willingness-to-pay or our differentiation.
+
+- KPMG report landing page: https://kpmg.com/si/en/insights/esg-and-sustainability/2026/01/kpmg-european-digital-product-passport-readiness-survey.html
+- KPMG report PDF evidence: https://assets.kpmg.com/content/dam/kpmgsites/xx/pdf/2026/02/esg-eu-digital-pps-report.pdf
+- University of St. Gallen SME implementation report: https://alexandria.unisg.ch/entities/publication/931bbbae-272d-413f-aaec-852071fae0b9
+- DIGITRACE tool evaluation / SME readiness: https://digitrace-project.eu/news/article/digitrace-publishes-digital-tools-evaluation-report-for-dpp-compliance ; https://digitrace-project.eu/news/article/digitrace-identifies-key-competence-gaps-and-training-needs-for-sme-digital-product-passport-readiness
+
+**Competitive disconfirmation:** supplier portals/data requests are already built into multiple DPP products, including DPP Envoy, DPP.today, DPPskop, Traceable Digital, DPP Grid, DPPAutomate, Veribl, Arvo and Biberware. A standalone supplier-data request portal would therefore not be a novel wedge.
+
+Examples:
+- https://dppe.eu/product/supplier-portal/
+- https://www.dpp.today/platform/supplier-data
+- https://dppskop.com/en/supplier-portal.html
+- https://traceable.digital/platform/supplier-portal/
+- https://dppgrid.com/supplier-data
+- https://dppautomate.com/en/suppliers
+- https://www.veribl.com/platform/suppliers
+- https://docs.arvoplus.com/en/dpp/supplier-requests/
+- https://www.biberware.com/en/supplier-data
+
+**Revised view:** DPP supplier data is a stronger pain signal than the generic DPP generator, but the feature is already represented across the competitive landscape. Continue only if a clearly underserved supplier type, language, product category, or integration can be evidenced; otherwise mark NO-GO.
