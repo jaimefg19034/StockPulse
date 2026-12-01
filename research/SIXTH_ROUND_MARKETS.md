@@ -27,7 +27,7 @@
 - Very crowded: TaxDome, DocAsker, Financial Cents, Canopy, Karbon, Content Snare, SmartVault, Liscio, ShareFile, Suralink, DokuTrak, FileChute, etc. Native Xero/QuickBooks request features and practice management also substitute.
 - Sensitive financial data, security expectations and integrations raise startup risk.
 - No generic product opportunity.
-- Sources: https://descriptra.com/blog/best-accounting-firm-client-document-collection-software/ ; https://www.bilagpilot.com/resources/client-document-collection-software ; https://accounts draft.com/resources/client-onboarding-software-for-small-accountancy-firms (URL should be manually checked before use)
+- Sources: https://descriptra.com/blog/best-accounting-firm-client-document-collection-software/ ; https://www.bilagpilot.com/resources/client-document-collection-software ; https://accountsdraft.com/resources/client-onboarding-software-for-small-accountancy-firms (URL should be manually checked before use)
 
 ## 5) Event planners / small corporate events — NO-GO generic
 - Workflow: proposals, vendors, budget, timeline, guests, logistics, approvals, and post-event reporting.
