@@ -16,6 +16,7 @@ Encontrar una empresa viable y diferenciada, o descartar RightsDesk sin apego al
 - [Scorecard de oportunidades](research/OPPORTUNITY_SCORECARD.md)
 - [Exploración inicial de otros mercados](research/ALTERNATIVE_MARKETS_SCAN.md)
 - [Segunda ronda: candidatos y filtros](research/SECOND_ROUND_CANDIDATES.md)
+- [Tercera ronda: automatización de pedidos de distribuidores](research/THIRD_ROUND_MARKETS.md)
 - [Brief de producto provisional](product/PRODUCT_BRIEF.md)
 - [Plan de validación](validation/VALIDATION_PLAN.md)
 - [Guion de entrevista](validation/INTERVIEW_SCRIPT.md)
@@ -33,4 +34,4 @@ Encontrar una empresa viable y diferenciada, o descartar RightsDesk sin apego al
 - Si la evidencia no respalda la idea, pivotar o descartarla.
 
 ## Estado de decisión
-**NO BUILD / CONTINUE RESEARCH.** El concepto inicial no tiene una ventaja clara. Segunda ronda de candidatos también muestra competencia elevada. Seguimos buscando, priorizando acceso al cliente, workflow concreto y distribución antes de elegir.
+**NO BUILD / CONTINUE RESEARCH.** El concepto inicial no tiene una ventaja clara. Segunda y tercera rondas muestran problemas reales pero categorías ya competidas. Seguimos buscando, priorizando acceso al cliente, workflow concreto y distribución antes de elegir.
