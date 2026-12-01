@@ -7,7 +7,7 @@
 ## Provisional company idea
 A local football highlight-editing service for adult amateur players (18+) in Madrid. Players supply authorized match footage or selected clips. Deliver a position-aware highlight reel, short vertical teaser and simple player CV. No scouting or recruitment guarantees.
 
-This is the best low-capital test candidate from the research so far, not a validated winner. Competitors exist and the service is not highly scalable yet. It was selected mainly for reachable buyers, zero-cost service delivery, and potential founder fit.
+This is the best low-capital test candidate from the research so far, not a validated winner. Competition is strong: specialist editors, local providers, Fiverr and free AI/DIY tools already exist. Desk score is only 3.43/5 vs 3.25 for the next candidate, so the lead is narrow. It was selected mainly for reachable buyers, zero-cost service delivery, and potential founder fit; no moat is proven.
 
 ## Decision and research documents
 - [Final decision memo](strategy/FINAL_DECISION_MEMO.md)
