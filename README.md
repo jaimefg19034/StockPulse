@@ -1,42 +1,39 @@
-# RIGHTSDESK — Research HQ
+# Research HQ — company search
 
-**Estado:** Candidato provisional elegido; **VALIDACIÓN ONLY / NO BUILD**  
-**Presupuesto autorizado:** 0 €
+**Current candidate:** PlayerFrame (working name)  
+**Status:** PREPARATION / VALIDATION ONLY — no selling, no build  
+**Budget:** 0 €
 
-RightsDesk (UGC rights tracker) queda descartado como idea de build por diferenciación no demostrada. Este repositorio se mantiene como HQ temporal de investigación.
+## Provisional company idea
+A local football highlight-editing service for adult amateur players (18+) in Madrid. Players supply authorized match footage or selected clips. Deliver a position-aware highlight reel, short vertical teaser and simple player CV. No scouting or recruitment guarantees.
 
-## Candidato provisional
-**US LaunchCheck (nombre de trabajo):** servicio fijo de investigación para marcas españolas de productos de consumo que consideran vender en EE. UU. por Amazon y/o ecommerce directo. Entrega un GO / TEST / NO-GO antes de comprometer gastos.
+This is the best low-capital test candidate from the research so far, not a validated winner. Competitors exist and the service is not highly scalable yet. It was selected mainly for reachable buyers, zero-cost service delivery, and potential founder fit.
 
-**No es una empresa validada ni un ganador seguro.** La investigación de escritorio la deja como la candidata mejor puntuada entre las analizadas bajo nuestras limitaciones. El siguiente paso es validar pago y acceso a compradores; no programar.
+## Decision and research documents
+- [Final decision memo](strategy/FINAL_DECISION_MEMO.md)
+- [Eighth-round PlayerFrame market research](research/EIGHTH_ROUND_PLAYERFRAME.md)
+- [Seventh-round shortlist and candidates](research/SEVENTH_ROUND_AND_SHORTLIST.md)
+- [Scorecard](research/OPPORTUNITY_SCORECARD.md)
+- [Initial market research](research/MARKET_RESEARCH.md)
+- [Competitor research: RightsDesk](competitors/COMPETITOR_RESEARCH.md)
+- [User-pain evidence](research/USER_PAIN_EVIDENCE.md)
+- [Alternative markets scan](research/ALTERNATIVE_MARKETS_SCAN.md)
+- [Round 2](research/SECOND_ROUND_CANDIDATES.md)
+- [Round 3](research/THIRD_ROUND_MARKETS.md)
+- [Round 4](research/FOURTH_ROUND_MARKETS.md)
+- [Round 5](research/FIFTH_ROUND_MARKETS.md)
+- [Round 6](research/SIXTH_ROUND_MARKETS.md)
+- [Tasks](TASKS.md)
 
-## Decisión y documentos
-- [Memo de decisión final provisional](strategy/FINAL_DECISION_MEMO.md)
-- [Séptima ronda y shortlist de candidatos](research/SEVENTH_ROUND_AND_SHORTLIST.md)
-- [Scorecard de oportunidades](research/OPPORTUNITY_SCORECARD.md)
-- [Investigación de mercado inicial](research/MARKET_RESEARCH.md)
-- [Investigación de competidores RightsDesk](competitors/COMPETITOR_RESEARCH.md)
-- [Evidencia de dolor de usuario](research/USER_PAIN_EVIDENCE.md)
-- [Exploración inicial de otros mercados](research/ALTERNATIVE_MARKETS_SCAN.md)
-- [Segunda ronda](research/SECOND_ROUND_CANDIDATES.md)
-- [Tercera ronda](research/THIRD_ROUND_MARKETS.md)
-- [Cuarta ronda](research/FOURTH_ROUND_MARKETS.md)
-- [Quinta ronda](research/FIFTH_ROUND_MARKETS.md)
-- [Sexta ronda](research/SIXTH_ROUND_MARKETS.md)
-- [Plan de empresa](strategy/MASTER_PLAN.md)
-- [Tareas](TASKS.md)
+## Guardrails
+- Budget 0€; no subscriptions, domain, ads, APIs or software build.
+- No selling, contracting, accepting payments or commercial activity before adult/guardian and legal/tax setup.
+- Initial test only for 18+ players. Do not use minors' footage or customers.
+- Use only authorized footage; no public examples without separate permission.
+- No agent/scout role and no promises of trials, contracts or recruitment.
+- If customers do not pay or delivery takes too long, kill/pivot.
 
-## Reglas
-- No gastar dinero sin aprobación; presupuesto 0 €.
-- No contratar suscripciones ni comprar dominio.
-- No construir software ni web hasta validar.
-- Separar hechos, fuentes, claims de vendedores e hipótesis.
-- Prototipos/reports iniciales solo con datos públicos o ficticios.
-- No dar asesoría legal, fiscal, aduanera ni de compliance; señalar preguntas y derivar a profesionales.
-- No firmar, aceptar pagos ni manejar datos confidenciales sin adulto/tutor y estructura legal apropiada.
-- Pivotar o descartar si no hay compradores pagando.
+## Next
+Create an authorized sample, measure time, talk with 5 adult players, then only with appropriate legal setup test up to 3 paid pilots. Continue only if 3 pilots from 30 qualified prospects and acceptable delivery economics.
 
-## Próximo paso
-Validación de 30 días: crear muestra ficticia/public-data, identificar 30 marcas potenciales, obtener 5 conversaciones de calidad y lograr 1–2 pilotos pagados (solo cuando el setup legal/guardian lo permita). Medir delivery time, value, willingness-to-pay and repeatability.
-
-**Final verdict for now: PROVISIONAL GO TO VALIDATION; NO BUILD.**
+**Decision:** PROVISIONAL GO TO PREPARATION / VALIDATION; NO BUILD.
