@@ -1,46 +1,33 @@
 # Research HQ — company search
 
-**Current candidate:** PlayerFrame (working name)  
-**Status:** PREPARATION / VALIDATION ONLY — no selling, no build  
-**Budget:** 0 €
+**Status: RESEARCH CONTINUES — NO COMPANY SELECTED**  
+**Budget:** 0 €  
+**No build, no selling, no spend.**
 
-## Provisional company idea
-A local football highlight-editing service for adult amateur players (18+) in Madrid. Players supply authorized match footage or selected clips. Deliver a position-aware highlight reel, short vertical teaser and simple player CV. No scouting or recruitment guarantees.
+## Why the previous candidate was rejected
+PlayerFrame (football highlight editing) is rejected: too narrow, labor-intensive, limited scale and weak broad trend potential. The previous selection over-weighted zero-cost startup and local access. Its research is archived as a case study, not the company direction.
 
-This is the best low-capital test candidate from the research so far, not a validated winner. Competition is strong: specialist editors, local providers, Fiverr and free AI/DIY tools already exist. Desk score is only 3.43/5 vs 3.25 for the next candidate, so the lead is narrow. It was selected mainly for reachable buyers, zero-cost service delivery, and potential founder fit; no moat is proven.
+## Hard criteria for the next candidate
+- Broad addressable audience, not restricted to one hobby/sport/job or small local niche.
+- Repeatable scalable product with low marginal cost and automation potential.
+- Strong frequent pain or desire; ideally habitual/repeat use.
+- Potential for organic distribution, referrals, sharing, or trend adoption.
+- Specific wedge/differentiation, not a generic AI clone.
+- Feasible to test with €0 and no paid API or ads.
+- Realistic to develop while studying; legal and safety constraints manageable.
 
-## Decision and research documents
-- [Final decision memo](strategy/FINAL_DECISION_MEMO.md)
-- [Business plan v0](strategy/PLAYERFRAME_BUSINESS_PLAN.md)
-- [Eighth-round PlayerFrame market research](research/EIGHTH_ROUND_PLAYERFRAME.md)
-- [Ninth-round: sports club finance dashboards](research/NINTH_ROUND_SPORTS_CLUB_FINANCE.md)
-- [Offer draft](product/PLAYERFRAME_OFFER.md)
-- [Blank player CV template](product/PLAYERFRAME_CV_TEMPLATE.md)
-- [Editing workflow and QA checklist](operations/PLAYERFRAME_WORKFLOW.md)
-- [Preparation and interview checklist](validation/PLAYERFRAME_PREP.md)
-- [Non-sales interview log template](validation/PLAYERFRAME_INTERVIEW_LOG.md)
-- [Seventh-round shortlist and candidates](research/SEVENTH_ROUND_AND_SHORTLIST.md)
-- [Scorecard](research/OPPORTUNITY_SCORECARD.md)
-- [Initial market research](research/MARKET_RESEARCH.md)
-- [Competitor research: RightsDesk](competitors/COMPETITOR_RESEARCH.md)
-- [User-pain evidence](research/USER_PAIN_EVIDENCE.md)
-- [Alternative markets scan](research/ALTERNATIVE_MARKETS_SCAN.md)
-- [Round 2](research/SECOND_ROUND_CANDIDATES.md)
-- [Round 3](research/THIRD_ROUND_MARKETS.md)
-- [Round 4](research/FOURTH_ROUND_MARKETS.md)
-- [Round 5](research/FIFTH_ROUND_MARKETS.md)
-- [Round 6](research/SIXTH_ROUND_MARKETS.md)
-- [Tasks](TASKS.md)
+## Decision documents
+- [Final decision memo and search criteria](strategy/FINAL_DECISION_MEMO.md)
+- [Rejected PlayerFrame research](research/EIGHTH_ROUND_PLAYERFRAME.md)
+- [Rejected PlayerFrame business plan](strategy/PLAYERFRAME_BUSINESS_PLAN.md)
+- [Previous scorecard](research/OPPORTUNITY_SCORECARD.md) — legacy; scores not current recommendations
+- [Previous market rounds](research/ALTERNATIVE_MARKETS_SCAN.md)
+- [Research tasks](TASKS.md)
 
 ## Guardrails
-- Budget 0€; no subscriptions, domain, ads, APIs or software build.
-- No selling, contracting, accepting payments or commercial activity before adult/guardian and legal/tax setup.
-- Initial test only for 18+ players. Do not use minors' footage or customers.
-- Use only authorized footage; no public examples without separate permission.
-- No agent/scout role and no promises of trials, contracts or recruitment.
-- If customers do not pay or delivery takes too long, kill/pivot.
+- 0€ budget; no paid subscriptions, APIs, domain, ads or development until candidate selection and approval.
+- Do not select ideas based solely on low competition, startup ease, local reach or “AI”.
+- Evidence must distinguish real customer pain, vendor claims, anecdotes and hypotheses.
+- No premature winner: selection requires a comparative evidence-based screen.
 
-## Next
-Create an authorized sample, measure time, talk with 5 adult players, then only with appropriate legal setup test up to 3 paid pilots. Continue only if 3 pilots from 30 qualified prospects and acceptable delivery economics.
-
-**Decision:** PROVISIONAL GO TO PREPARATION / VALIDATION; NO BUILD.
+**Current decision: keep researching; select no company until it meets the criteria.**
