@@ -15,6 +15,7 @@
 - [x] Screen alternative markets (DPP, EAA, VeriFactu, tender AI, trades quotes, supplier documents, AI Act)
 - [x] Second-round screen: invoice reconciliation, permits, sports clubs, equipment rental, funeral software, AI automation services
 - [x] Third-round screen: AI order-entry for wholesalers/distributors
+- [x] Fourth-round screen: coworking, landlord maintenance, association admin, print-shop workflow, SMB integration
 - [ ] Review independent user feedback / complaints more deeply
 - [ ] Research workflows from independent evidence (not only vendor sites)
 - [ ] Identify reachable buyer segments, distribution channels, and barriers
