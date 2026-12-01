@@ -37,3 +37,6 @@ Initial desk score (1–5): pain signal 3, WTP 3, competitive gap 1, feasibility
 
 ## Supplier certificate / subcontractor compliance tracker
 Preliminary score 2.4/5: pain 4, willingness-to-pay 3, competitive gap 1, build feasibility 3, organic reachability 2. Recurring B2B document workflows and liability imply potential spend, but multiple products already offer portals, OCR, reminders, audit trails, exports and free supplier access. **NO-GO generic.** A narrow industry-specific requirements package could be investigated only if buyer access and an unserved requirement are evidenced.
+
+## SME AI Act compliance workspace
+Preliminary score 2.4/5: catalyst/problem 3, WTP 3, competitive gap 1, build feasibility 2, organic reachability 3. Obligations are progressive and SMEs may need awareness/evidence, but free official guidance, free classifiers and SME/enterprise compliance vendors already exist. Legal interpretation/liability is a major risk. **NO-GO generic compliance app.**
