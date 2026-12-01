@@ -103,3 +103,21 @@ Sources:
 - https://setell.ai/
 - https://theaismallbusiness.com/how-contractors-use-ai-to-follow-up-on-leads-and-quotes/
 - https://theaismallbusiness.com/compare/ai-lead-follow-up-for-contractors/
+
+### 6) Supplier certificate / subcontractor compliance document tracking
+**Pain:** suppliers/subcontractors need certificates, licenses, insurance, tax forms and evidence with renewal dates, and contractors/manufacturers collect and chase them. Recurring workflow and risk can support B2B spend.
+
+**Competition is already substantial:** Verivoo (supplier certificates, OCR, alerts, supplier self-service, audit trail, CSV), Evidash, Tracklab, Supplios, Vendarity, SubVerify ($79/$149/$299), OnComply (starts $29), SubLien ($199+) and other platforms cover supplier/subcontractor document requests, validation, expiry reminders, portals, reporting and audit evidence. Several have free spreadsheet previews or free supplier portals.
+
+**Initial verdict:** NO-GO for generic document expiry tracker. Possible vertical specialization (e.g., one industry-specific document set) is only a research lead; not yet evidence of underserved market.
+
+Sources:
+- https://www.verivoo.app/
+- https://www.evidash.com/about
+- https://www.tracklab.co/en/plateforme/gestion-documentaire-fournisseurs
+- https://www.supplios.com/features/supplier-compliance
+- https://vendarity.com/
+- https://www.getsubverify.com/
+- https://oncomply.biz/construction
+- https://sublien.com/subcontractor-compliance-software
+- https://www.procuretechguide.com/suppliers/best-supplier-compliance-management-software/
