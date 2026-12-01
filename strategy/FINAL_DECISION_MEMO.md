@@ -82,3 +82,7 @@ PlayerFrame's lead is narrow and primarily comes from reach and zero-cost feasib
 **Prepare only:** sample reel and CV layout, package/price test, delivery checklist, and 5 non-sales conversations with adult players. Do not start selling until the legal/guardian setup is clear.
 
 **Verdict:** PlayerFrame is the best low-capital test candidate found so far. It has competition and limited scalability. Continue only if actual users pay and delivery time is acceptable; otherwise discard it.
+
+## Demand evidence qualification
+Recent football-job postings in Spain request updated highlight videos and player CVs, and trial providers request short highlights. This shows some recruitment pathways use video/profile materials; it does not prove broad demand or willingness-to-pay among adult Madrid amateurs. Free player-profile services and AI/DIY tools are major substitutes. Paid pilot orders remain the decisive validation.
+Sources: https://futboljobs.com/oferta/futbolista-pruebas-de-acceso-a-club-de-tercera-rfef-espana-43272/ ; https://futboljobs.com/oferta/futbolistas-club-3a-rfef-espana-38826/ ; https://talentototalagency.com/ ; https://transferbase.es/oportunidades/pruebas-futbol-base
