@@ -55,3 +55,26 @@ Sheets/Excel + Drive + email/DM + Calendar are free and familiar. Airtable/Notio
 3. Narrow wedge and willingness-to-pay.
 4. Geography/channel access.
 5. GO/PIVOT/NO-GO before development.
+
+## Additional adjacent competition found (second pass, 1 Dec 2026)
+
+| Product | Pricing / public offer | Relevant capabilities |
+|---|---|---|
+| Bisket | Free (5 talents); $99 Starter / $79 annual; $299 Growth / $239 annual; $699 Agency / $559 annual | Roster and client CRM, brief matching, proposals, campaign pipeline, deliverables, social-stat refresh, reports, e-sign, email/invoicing and payouts integration. This is broad direct overlap. |
+| ViewTracker | Pricing not captured in this research pass | Tracks creator video views daily, spend/CPM and branded client reports; claims tracking without creator login |
+| Buzzlytics / Nolyn (comparison sources) | Buzzlytics reportedly from $29/month for 15 creators; Nolyn usage/credit model | Campaign tracking/reporting from creator/post links. Verify primary pages before relying on figures. |
+| HypeAuditor | Pricing varies; cited $299/mo annual for outreach in comparison article, verify vendor plan | Email sequences/follow-ups, CRM, campaign/content tracking, reporting |
+| Influencer Hero | $649/mo in comparison; commitment noted, verify official pricing | Outreach sequences, automated stages and campaign CRM |
+| Heepsy | $69/mo yearly in comparison | Discovery, email outreach and project statuses |
+
+These products make reporting, outreach follow-up, campaign pipeline and “one dashboard” weak standalone differentiators. Prices from comparison articles are provisional; only use official current pages for a pricing decision.
+
+### New sources
+- Bisket product: https://bisket.io/ ; pricing: https://bisket.io/pricing ; campaign management: https://bisket.io/influencer-campaign-management ; reporting: https://bisket.io/influencer-campaign-reporting
+- ViewTracker: https://www.viewtracker.ai/for/ugc-agencies
+- HypeAuditor outreach: https://blog.hypeauditor.com/25-best-influencer-outreach-tools-to-make-collaboration-quick-easy/
+- Modash outreach comparison: https://www.modash.io/blog/influencer-outreach-tools
+- Reporting automation: https://influencermarketinghub.com/automate-influencer-campaign-reporting-google-sheets/
+- Kolsquare reporting: https://www.kolsquare.com/en-us/products/measure-and-optimize-your-campaigns
+- G2 category reviews: https://www.g2.com/categories/influencer-marketing-platforms
+- Capterra category reviews: https://www.capterra.com/influencer-marketing-software/
