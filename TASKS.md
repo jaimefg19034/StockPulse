@@ -14,6 +14,7 @@
 - [x] Record community/user-pain signals with caveats
 - [x] Screen alternative markets (DPP, EAA, VeriFactu, tender AI, trades quotes, supplier documents, AI Act)
 - [x] Second-round screen: invoice reconciliation, permits, sports clubs, equipment rental, funeral software, AI automation services
+- [x] Third-round screen: AI order-entry for wholesalers/distributors
 - [ ] Review independent user feedback / complaints more deeply
 - [ ] Research workflows from independent evidence (not only vendor sites)
 - [ ] Identify reachable buyer segments, distribution channels, and barriers
