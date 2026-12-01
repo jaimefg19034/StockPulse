@@ -119,3 +119,9 @@ PlayerFrame scores slightly higher because prospect access is plausibly local an
 - TransferBase and player-profile platforms offer free profiles, and amateur players can DIY using free editors; this is a serious substitute.
 - Therefore pain is plausible, paid demand remains unvalidated. Keep “paid pilots” as the only hard validation signal.
 Sources: https://futboljobs.com/oferta/futbolista-pruebas-de-acceso-a-club-de-tercera-rfef-espana-43272/ ; https://futboljobs.com/oferta/futbolistas-club-3a-rfef-espana-38826/ ; https://talentototalagency.com/ ; https://transferbase.es/oportunidades/pruebas-futbol-base
+
+## Additional direct competitor: Migrantes del Balón
+A Spanish-language football media/editor offers player highlights, full-match action extraction, player presentations, reels and recurring services; it says it can source footage from Wyscout when available. Its older public page quoted €30 for a one-match highlight edit (date is historical; not current price), showing that low-price editing already exists. This directly weakens the differentiator. Additional Fiverr services show basic packages around $40–$45 and professional packages at $70–$150; these are global freelancer prices and quality/scope differ.
+Sources: https://migrantesdelbalon.com/video-highlights-futbolistas/ ; https://migrantesdelbalon.com/video-highlights/ ; https://es.fiverr.com/yourfootballcv/create-a-professional-football-highlight-video-to-get-you-noticed-by-scouts ; https://es.fiverr.com/davidfe99/do-elite-football-scouting-videos
+
+**Revised competition gap score: 1.5/5. Reachability score: 4.0/5 (less optimistic than initial estimate). Weighted PlayerFrame score is 3.43/5.** The finalist lead over US LaunchCheck (3.25) is only 0.18 points and is not robust. The decision is driven by plausible local access and 0€ delivery, not by an underserved market. If the founder lacks access to adult players/teams, it should be killed.
