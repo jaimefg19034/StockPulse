@@ -74,3 +74,18 @@ Retro, Cosmos, Corner, Airbuds, The Mall and Shelf already cover private photo m
 - Some newer products emphasize on-device processing and privacy; others accept links, screenshots, social content and extract actionable details.
 
 **Verdict:** the problem is relatable and broad, but the screenshot-organizer wave is crowded, including products with cross-platform support, privacy/on-device AI, categorization and actionable extraction. Not a clean winner without a distinct workflow (not simply “organize screenshots better”).
+
+
+### 7) Gift discovery / wishlists / social shopping
+- GoWish announced 20M registered users worldwide (10M+ in US) in Nov 2026; these are company-reported registrations, not verified active users. [GoWish newsroom](https://press.gowish.com/go-wish-hits-20-million-registered-users-worldwide-and-surpasses-100-million-wishes-created-in-the-us-this-year)
+- Wishlist platforms include GoWish, GiftList, Giftster, MyRegistry, Elfster, Giftful, Wishupon, Amazon Lists and others. AI gift-finder products are also emerging. [Wishlist comparison](https://giftlist.com/blog/best-wishlist-apps)
+- Social search is increasingly important for product/gift discovery; 2026 holiday survey reporting says social media is a major discovery source, especially younger consumers. [Sprout Social](https://sproutsocial.com/insights/holiday-shopping-trends/)
+
+**Verdict:** large consumer market and sharing loop, but incumbents have very strong user bases; reject generic wishlist/gift-finder.
+
+### 8) Real-world skill practice / AI conversation simulation
+- Consumer AI usage for learning is broad: Menlo Ventures' 2026 consumer AI research reports 26% of U.S. adults used AI to research personal-interest topics; 67% prefer explanation/guided walkthroughs over just an answer (survey figures; methodology matters). [Menlo Ventures](https://menlovc.com/perspective/2026-the-state-of-consumer-ai/)
+- Competitors now include Yoodli, Orai, VirtualSpeech, Vocal Image, Gleam, Socially, Wellspoken, Volo and specialized roleplay products. [2026 comparison](https://www.vocalimage.app/en/articles/39-best-apps-to-improve-social-skills/) [Roleplay platform comparison](https://www.exec.com/learn/best-ai-roleplay-platforms)
+- A Spanish training provider's 2026 partner listing also describes AI roleplay practice for languages, negotiation, presentation, communication and employability—evidence that this concept is already being commercialized across several contexts. [Enterprise Europe Network](https://een.ec.europa.eu/partnering-opportunities/spanish-developer-ai-role-play-practice-apps-communication-skills-trainers)
+
+**Verdict:** plausible repeat-use value, but currently looks like a crowded feature/category. To become a consumer company rather than a training tool, it would need an unusually engaging, shareable product mechanic and cheap reliable delivery. Do not select generic “AI conversation coach”.
