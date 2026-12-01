@@ -17,6 +17,7 @@
 - [x] Third-round screen: AI order-entry for wholesalers/distributors
 - [x] Fourth-round screen: coworking, landlord maintenance, association admin, print-shop workflow, SMB integration
 - [x] Fifth-round screen: certification tracking, courier/ePOD, repair shop workflow, SMB integration
+- [x] Sixth-round screen: cleaning, ecommerce ops, manufacturing quoting, accountant intake, events, tutoring
 - [ ] Review independent user feedback / complaints more deeply
 - [ ] Research workflows from independent evidence (not only vendor sites)
 - [ ] Identify reachable buyer segments, distribution channels, and barriers
