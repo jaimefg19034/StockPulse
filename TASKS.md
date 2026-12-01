@@ -4,9 +4,11 @@
 - [x] Reject PlayerFrame (too narrow)
 - [x] Broad consumer app scan (Round 9)
 - [x] Choose one final candidate: PLAYLOOP — short interactive challenge feed with shareable friend-play loop
-- [ ] Competitive teardown: dubdub, Gizmo, TikTok interactive, Kahoot, Quizlet, BFF quizzes, mini-game creator platforms
+- [x] Prepare Day 1 kickoff and competitor teardown framework
+- [x] Draft three challenge-format hypotheses
+- [ ] Competitor teardown: dubdub, Gizmo, TikTok interactive, Kahoot, Quizlet, friend quiz apps, mini-game creator platforms
 - [ ] Confirm product wedge is not an existing feature/copycat
-- [ ] Design 3 core challenge formats and link-based friend loop
+- [ ] Finalize 3 core challenge formats based on evidence
 - [ ] Prepare free static prototype, GitHub Pages; no APIs, no spend
 - [ ] Recruit 30–50 testers (mix of non-friends and friends) and observe
 - [ ] Measure completion, share/invite rate, friend conversion, 7-day repeat use
