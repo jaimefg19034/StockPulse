@@ -1,0 +1,63 @@
+# Alternative Market Scan — beyond RightsDesk (1 Dec 2026)
+
+This is a quick evidence-based screen, not an exhaustive sector analysis or a final company choice. Each candidate is scored subjectively from 1–5 on pain/catalyst, differentiation gap, zero-budget build feasibility, organic reachability and willingness-to-pay potential. Low confidence. Do not treat it as market-size data.
+
+## Candidate markets
+
+### 1) EU Digital Product Passport (DPP) preparation for SMEs
+**Why investigate:** EU DPP rollout is product-by-product; battery passports for certain battery categories are scheduled for 18 Feb 2027. Textiles, tyres, aluminium and other product groups have indicative later timelines, not universal immediate mandates. The Commission explicitly states that a working-plan inclusion does not itself make DPP mandatory; binding requirements depend on product-specific rules/delegated acts.
+**Competition:** DPP vendors already range from low-priced self-service (€7–€39/month in a vendor comparison) to enterprise/demo-led tools. Several platforms have free tiers.
+**Risks:** complex legal/technical standards, customer data and supply-chain collection, regulatory change, product-specific applicability, no clear defensible differentiation, potential liability if marketed as compliance.
+**Initial verdict:** Worth a narrow research pass, especially a specific supplier-data workflow, but do not build a generic passport generator.
+
+Official source: European Commission DPP timeline and FAQs.
+https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en
+https://single-market-economy.ec.europa.eu/single-market/digital-product-passport/explore-our-faqs_en
+Market comparison (vendor disclosure): https://www.digiproductpass.com/dpp-software-compared
+Another comparison: https://dpp-tool.com/en/guide/dpp-software-comparison/
+
+### 2) European Accessibility Act (EAA) website workflow
+**Why investigate:** The Act has applied since 28 June 2025 to covered consumer services; microenterprises providing services are generally exempt. Website scanning, remediation guidance and statements may be operationally useful.
+**Competition:** Scanners, monitors, audits, accessibility widgets and agencies already offer services. Public plans range from tens of euros monthly to hundreds; audits/remediation cost much more. No tool can guarantee legal compliance with automated checks alone.
+**Risks:** legal complexity and exceptions, liability, automated scans miss manual/accessibility-user issues, established providers, price pressure and trust requirements.
+**Initial verdict:** Weak for a generic AI scanner. Possible productized service only if expert quality and adult/legal oversight exist; not a solo no-budget SaaS recommendation.
+Sources:
+https://www.supervisor.com/compare/eaa-compliance-software
+https://www.supervisor.com/accessibility-compliance
+https://accessibilitystatement.org/compare/mejores-servicios-para-cumplir-ley-europea-de-accesibilidad-web/
+
+### 3) Spain VeriFactu / invoicing compliance
+**Why investigate:** Regulatory deadlines created awareness. A Ministry press note dated 5 Oct 2026 announced a proposed postponement/alignment of pending deadlines to October 2028; the notice itself said a modification would be addressed, so do not treat this as enacted law without checking BOE. Current software ecosystem includes many adapted billing products and a free AEAT app.
+**Competition:** Holded, Quipu, Billin, Contasimple, Sage, Odoo, GestorERP, other incumbents; very low entry prices and free alternatives.
+**Risks:** legal changes, fiscal accuracy, data/security requirements, incumbents and switching costs; users expect an established billing product, not a new untrusted startup.
+**Initial verdict:** NO-GO for building a new invoicing product. Regulatory timing may reduce urgency; no obvious wedge.
+Sources:
+https://assol.com/wp-content/uploads/2026/10/nota-informativa-verifactu-1.pdf
+https://recibia.es/directorio/
+https://www.terralogia.com/blog/empresarios-2/mejores-programas-verifactu-263
+
+### 4) AI tender/RFP assistant for small companies
+**Why investigate:** SMEs may need help finding suitable procurement opportunities and extracting requirements/preparing bid drafts.
+**Competition:** Existing products include Reyda (tender discovery and AI bid-preparation workspace) and Bidrock/Otto (AI bid employee, procurement discovery across Europe). The category is already attracting specialized products.
+**Risks:** access to reliable tender data, document complexity, accuracy/trust, sensitive company data, high-stakes bid commitments, market access and strong competitors.
+**Initial verdict:** No-go as generic tender AI. A narrow industry/region/source could be studied, but no validated wedge yet.
+Sources:
+https://amplibee.com/launches/reyda
+https://bidrock.io/
+
+## Preliminary score (1–5; low-confidence subjective desk screen)
+| Candidate | Problem/catalyst | Competitive gap | Feasible at €0 | Reachability | WTP potential | Average | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---|
+| RightsDesk broad UGC agency OS | 3 | 1 | 3 | 2 | 3 | 2.4 | No-build |
+| DPP SME preparation | 4 | 2 | 2 | 2 | 4 | 2.8 | Research-only |
+| EAA accessibility workflow | 3 | 1 | 2 | 2 | 3 | 2.2 | No-build generic scanner |
+| VeriFactu billing product | 2 | 1 | 2 | 2 | 3 | 2.0 | No-go |
+| AI tender assistant | 3 | 1 | 2 | 1 | 4 | 2.2 | No-go generic |
+
+These scores should be treated as relative prioritization only; no customer interviews or revenue data support them.
+
+## Next research recommendation
+- Don't select DPP merely because the regulation creates a deadline. Verify exactly which product types, roles and data requirements are legally in scope and whether a buyer has a costly supplier-data problem.
+- Search for other business models with lower legal/technical burden and accessible buyers.
+- Research real customer workflow and direct competition before creating a product.
+- Keep RightsDesk as a candidate, not the default company.
