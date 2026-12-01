@@ -34,3 +34,6 @@ A first screen beyond RightsDesk has been recorded in [ALTERNATIVE_MARKETS_SCAN.
 
 ## New candidate: Spanish trades quote follow-up
 Initial desk score (1–5): pain signal 3, WTP 3, competitive gap 1, feasibility 4, reachability 2. Rough weighted score 2.6. Strong problem plausibility but direct products and incumbents exist (Presuvo, WOWI, QuoteGlide, FollowUpDesk, Setell, field-service suites). **NO-GO generic.** Do not select solely because small businesses have admin pain.
+
+## Supplier certificate / subcontractor compliance tracker
+Preliminary score 2.4/5: pain 4, willingness-to-pay 3, competitive gap 1, build feasibility 3, organic reachability 2. Recurring B2B document workflows and liability imply potential spend, but multiple products already offer portals, OCR, reminders, audit trails, exports and free supplier access. **NO-GO generic.** A narrow industry-specific requirements package could be investigated only if buyer access and an unserved requirement are evidenced.
