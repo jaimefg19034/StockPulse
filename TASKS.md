@@ -23,7 +23,7 @@
 - [ ] Create sample highlight reel and simple player CV
 - [ ] Measure Quick Reel and Match Review editing time
 - [ ] Define intake form, checklist, revision rules, deliverables and storage/deletion policy
-- [ ] Research 5 adult amateur players' current video workflow and willingness-to-pay (no sales)
+- [ ] Research 5 adult amateur players' current video workflow and willingness-to-pay (no sales) using validation/PLAYERFRAME_INTERVIEW_LOG.md
 - [ ] Qualify 30 potential adult players/teams as a future prospect list; do not contact until legal/guardian setup
 - [ ] If lawful setup approved, run up to 3 paid pilots at €49–€79
 - [ ] Measure feedback, time, price acceptance, referrals
