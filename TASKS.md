@@ -14,6 +14,7 @@
 - [x] Round 6: cleaning, ecommerce ops, manufacturing quoting, accountant intake, events, tutoring
 - [x] Round 7: restaurant invoice audit, Amazon reimbursements, grant matching, asset tracking, cross-border market-entry
 - [x] Round 8: PlayerFrame football highlight editing service
+- [x] Round 9: sports club finance dashboard (no-go generic)
 - [x] Final shortlist and decision memo updated
 - [x] Record direct competitors, pricing, market signals, assumptions and risks
 
