@@ -1,8 +1,8 @@
 # Research HQ — company search
 
-**Status: RESEARCH CONTINUES — NO COMPANY SELECTED**  
+**Status: FINAL CANDIDATE SELECTED FOR VALIDATION — PLAYLOOP**  
 **Budget:** 0 €  
-**No build, no selling, no spend.**
+**Validation only: no selling, no spend.**
 
 ## Why the previous candidate was rejected
 PlayerFrame (football highlight editing) is rejected: too narrow, labor-intensive, limited scale and weak broad trend potential. The previous selection over-weighted zero-cost startup and local access. Its research is archived as a case study, not the company direction.
@@ -15,6 +15,10 @@ PlayerFrame (football highlight editing) is rejected: too narrow, labor-intensiv
 - Specific wedge/differentiation, not a generic AI clone.
 - Feasible to test with €0 and no paid API or ads.
 - Realistic to develop while studying; legal and safety constraints manageable.
+
+## Final candidate
+- [PLAYLOOP — final candidate and validation gates](strategy/FINAL_CANDIDATE_PLAYLOOP.md)
+- [Broad consumer app landscape — Round 9](research/NINTH_ROUND_BROAD_CONSUMER_LANDSCAPE.md)
 
 ## Decision documents
 - [Final decision memo and search criteria](strategy/FINAL_DECISION_MEMO.md)
@@ -31,4 +35,4 @@ PlayerFrame (football highlight editing) is rejected: too narrow, labor-intensiv
 - Evidence must distinguish real customer pain, vendor claims, anecdotes and hypotheses.
 - No premature winner: selection requires a comparative evidence-based screen.
 
-**Current decision: keep researching; select no company until it meets the criteria.**
+**Current decision: PLAYLOOP selected as the sole candidate for validation. No company launch or spend until validation gates pass.**
