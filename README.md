@@ -16,6 +16,7 @@ This is the best low-capital test candidate from the research so far, not a vali
 - [Blank player CV template](product/PLAYERFRAME_CV_TEMPLATE.md)
 - [Editing workflow and QA checklist](operations/PLAYERFRAME_WORKFLOW.md)
 - [Preparation and interview checklist](validation/PLAYERFRAME_PREP.md)
+- [Non-sales interview log template](validation/PLAYERFRAME_INTERVIEW_LOG.md)
 - [Seventh-round shortlist and candidates](research/SEVENTH_ROUND_AND_SHORTLIST.md)
 - [Scorecard](research/OPPORTUNITY_SCORECARD.md)
 - [Initial market research](research/MARKET_RESEARCH.md)
