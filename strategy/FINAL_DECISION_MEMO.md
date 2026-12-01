@@ -33,7 +33,7 @@ The market is **competitive**. Direct providers offer:
 - No Limits Talent: €150 edit; €350 filming + edit.
 - Real Sport/AGM historical agreement: €180 for up to 3 games, €120 with timestamps.
 - Keystone Sports: €199 Standard, €399 Premium.
-- Fiverr offers low-cost editors ($35–115 in one listing).
+- Migrantes del Balón offers football-specific editing and says it can source Wyscout footage; an older public page quoted €30 for one match (historical price, not current).\n- Fiverr offers low-cost editors ($35–115 in one listing), including packages around $40–$45.
 - Free/low-cost AI products include Veo Player Spotlight, Hudl Highlight Builder, Street, Highlighted, AllEyez, ON10, VIDIO, Jaxo, Pitchwise and others.
 
 **Possible wedge:** low-price, local, Spanish-language, human football context and clean deliverable for adult amateur regional players. This is easily copied; no moat established. The only differentiators may be quality, speed, football judgment, trust and referral.
@@ -43,7 +43,7 @@ Weights: pain/buyer 25%; paid outcome 20%; competition/differentiation 20%; 0€
 
 | Candidate | Pain | Paid outcome | Competition | 0€ feasibility | Reach | Weighted |
 |---|---:|---:|---:|---:|---:|---:|
-| **PlayerFrame: adult amateur football reels, Madrid** | 3.5 | 3.5 | 2.0 | 5.0 | 4.5 | **3.63** |
+| **PlayerFrame: adult amateur football reels, Madrid** | 3.5 | 3.5 | 1.5 | 5.0 | 4.0 | **3.43** |
 | US LaunchCheck: US entry report for Spanish brands | 3.5 | 3.5 | 1.5 | 4.5 | 2.5 | 3.25 |
 | Restaurant supplier invoice audit | 4.5 | 4.5 | 1.5 | 3.0 | 2.0 | 3.10 |
 | Amazon FBA reimbursement recovery | 4.5 | 4.5 | 1.0 | 2.5 | 2.0 | 2.90 |
@@ -52,7 +52,7 @@ Weights: pain/buyer 25%; paid outcome 20%; competition/differentiation 20%; 0€
 | Generic AI automation service | 3.5 | 3.0 | 1.0 | 4.0 | 3.0 | 2.70 |
 | Asset/equipment tracking software | 3.5 | 2.5 | 1.0 | 3.0 | 3.0 | 2.55 |
 
-PlayerFrame's lead is narrow and primarily comes from reach and zero-cost feasibility. Scores are subjective screening values; they must not be presented as statistics.
+PlayerFrame's lead is narrow and primarily comes from reach and zero-cost feasibility. A direct specialist can find footage via Wyscout and low-cost freelance editors already compete. The score is now 3.43 vs 3.25 for US LaunchCheck (only 0.18 higher). Scores are subjective screening values; they must not be presented as statistics.
 
 ## Economics (hypothetical)
 - Quick Reel: 2h delivery at €49 = €24.50 gross revenue/hour before taxes/fees.
