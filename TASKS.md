@@ -4,7 +4,8 @@
 - [x] Reject PlayerFrame (too narrow, labor-intensive, limited scale and trend potential)
 - [x] Update final memo with hard filters and new direction
 - [x] Update README to reflect no selected company
-- [ ] Build a broad market map across consumer, creator, productivity, entertainment, education, social and small-business sectors
+- [x] First broad consumer app scan (Round 9); documented strong but crowded social, interactive entertainment, quiz, group-planning and taste/discovery categories
+- [ ] Expand market map across consumer, creator, productivity, entertainment, education, social and small-business sectors
 - [ ] Identify recurring high-intensity problems or strong consumer desires with broad audience potential
 - [ ] Screen 30+ potential product concepts using hard filters (market breadth, repeat use, marginal cost, distribution loop, competition, feasibility, safety)
 - [ ] Deep research top 5 only: evidence of demand, alternatives/competitors, product wedge, retention and acquisition loops
