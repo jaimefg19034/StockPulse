@@ -1,27 +1,57 @@
-# Competitor Research
+# Competitor Research — 1 Dec 2026 snapshot
 
-## Matriz
-| Empresa | Producto | Precio y fecha consultada | Cliente objetivo | Funciones | Diferenciación | Debilidades / huecos | Fuente |
-|---|---|---|---|---|---|---|
-| Cliro | Por investigar/verificar | | | | | | |
-| Lapse | Por investigar/verificar | | | | | | |
-| ExpiredAds | Por investigar/verificar | | | | | | |
-| Competidor adicional 1 | | | | | | | |
-| Competidor adicional 2 | | | | | | | |
+Vendor pages checked; features/prices are claims from vendors, not independent validation.
 
-## Categorías que analizar
-1. Gestión de influencer marketing / creator campaigns.
-2. UGC workflow y entregables.
-3. Derechos, licencias, expiración y compliance.
-4. Creator CRM y marketplaces.
-5. Project management horizontal (Airtable, Notion, Monday, ClickUp, etc.).
-6. Agencias que resuelven internamente con spreadsheets / procesos manuales.
+## Assessment
+**Initial RightsDesk scope (multi-client UGC campaign operations + deliverables + contracts + usage rights) is weakly differentiated. Do not build yet.** Multiple direct products overlap. Rights-only tracking is crowded and low-cost; active Meta ad monitoring is already served by Lapse.
 
-## Reglas
-- No inventar precios ni funcionalidades.
-- Preferir fuentes oficiales y precios publicados.
-- Registrar fecha de consulta.
-- Distinguir competencia directa de sustitutos.
-- Analizar reseñas y críticas cuando haya suficientes.
-- La presencia de competidores puede validar demanda, pero también aumentar el riesgo de saturación.
-- Terminar con comparativa y una recomendación honesta: diferenciación real, mercado demasiado competido o oportunidad sin resolver.
+## Rights / licensing tools
+| Product | Published price | Feature evidence | Implication |
+|---|---|---|---|
+| UGC Rights Tracker | $49/mo Starter (1 client/30 rights); $129 Growth (5/150); $299 Agency (unlimited) | Client rights, Spark/whitelisting/Partnership Ads, CSV import, alerts 14/3 days | Direct competitor |
+| RightsRoster | $16 Brand; $32 Team; $64 Agency monthly | Asset-level permissions, term/channels, expiry warnings, creator records, audit/team features | Basic tracking is inexpensive |
+| Lapse | Free tracking; $79 Starter (1 brand, 2 ad accounts); $249 Agency (unlimited brands, 10 accounts); $599 Scale (30 accounts) | Live Meta ads matched against license terms; CSV/PDF imports, alerts, renewal links, agency client reports/white-label; 15-min agency checks | Strong monitoring competitor |
+| Cliro (cliro.io) | Free up to 3 deals; Pro A$40.83/mo annual equivalent | Creator deals, deliverables, invoices, payments, contracts and rights alerts; no live ad monitoring | Creator-side adjacent tool |
+| ExpiredAds | Free scan; 25% of recovered funds | Daily scanning, timestamped proof, recovery/renewal quote; site currently says scan requests closed | Service model, currently closed to new scans |
+| Meta native permission expiry | Free | Native Partnership Ad permission expiry | Substitute for narrow permission only |
+
+## Agency workflow tools
+| Product | Published price | Scope overlap |
+|---|---|---|
+| AgencyUGC | $49/$149/$499 monthly; annual effective prices $24/$74/$249 | Multi-client workspace, briefs, creator shortlists, deliverables/revisions, rights per asset; reports/exports/client portal at higher tiers |
+| Creator Offload | $29/mo Solopreneur (annual); $239/mo Agency (annual); Growth custom | Campaign dashboard, briefs, creator portal, QA, approvals, revisions, rights library, multi-client workspaces, expiry alerts |
+| UGCollab | $69 one-campaign; $349/mo Growth; $799/mo Scale + fee | Campaign, creator invitations, contracts, submissions, rights/renewals, analytics, expiry alerts |
+| UGCBloom | Pricing not verified | Contracts/signatures, rights and whitelisting dates, renewal workflows |
+| Upfluence | Quote | Discovery, outreach, contracts/rights, approvals, payouts, analytics |
+| GRIN | Free; $200/$500/$1,500 monthly plus wallet fee | Discovery, CRM, campaigns, creator payouts |
+| Modash | $199 Essentials yearly ($299 monthly); $499 Performance yearly ($599 monthly) | Discovery, CRM, outreach and content tracking |
+
+## Substitutes
+Sheets/Excel + Drive + email/DM + Calendar are free and familiar. Airtable/Notion/ClickUp/Monday can be customized. Manual staff/freelancers may be adequate for low volumes. Switching cost and lack of urgency are important unknowns.
+
+## Vendor source links (checked 1 Dec 2026)
+- UGC Rights Tracker https://www.ugcrightstracker.com/
+- RightsRoster https://rightsroster.com/
+- Lapse https://trylapse.io/pricing ; https://trylapse.io/help/billing-and-plans ; https://trylapse.io/help/add-licenses ; https://trylapse.io/compare
+- Cliro https://cliro.io/
+- ExpiredAds https://expiredads.com/
+- AgencyUGC https://agencyugc.com/pricing ; https://agencyugc.com/ugc-rights-management-software-for-agencies
+- Creator Offload https://www.creatoroffload.com/refund-policy
+- UGCollab https://ugcollab.ai/pricing
+- UGCBloom https://ugcbloom.com/influencer-contract-management
+- Upfluence https://search.upfluence.com/campaign-management/
+- GRIN https://grin.co/
+- Modash https://www.modash.io/pricing
+
+## Preliminary verdict
+- Broad RightsDesk: **NO-GO for building yet**; proposed core exists.
+- Rights-tracking-only: **NO-GO**; low-cost incumbents.
+- Investigate (not recommendations): import/migration reliability, client approval/evidence, cross-platform permission handoff, integration gaps.
+- “AI-powered” is not differentiation. Need a specific expensive recurring pain, proof incumbents fail, and a reachable acquisition channel.
+
+## Next research
+1. Independent reviews/complaints/community discussions.
+2. Actual agency workflow and volume from independent evidence.
+3. Narrow wedge and willingness-to-pay.
+4. Geography/channel access.
+5. GO/PIVOT/NO-GO before development.
