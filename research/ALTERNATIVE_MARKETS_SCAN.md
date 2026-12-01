@@ -121,3 +121,21 @@ Sources:
 - https://oncomply.biz/construction
 - https://sublien.com/subcontractor-compliance-software
 - https://www.procuretechguide.com/suppliers/best-supplier-compliance-management-software/
+
+### 7) SME AI Act inventory / literacy / compliance workspace
+**Catalyst:** The AI Act has progressive obligations. AI literacy requirements have applied since Feb 2025; transparency provisions from Aug 2026; high-risk rules are scheduled for Dec 2027 and Aug 2028 after the Digital Omnibus amendments. This creates a real but staggered compliance need.
+
+**Competition:** ActScope advertises a free risk classifier and €39/month Starter; SME tools and enterprise governance vendors already offer inventories, classifications, policies, literacy and evidence workflows. AICMP lists €299/month SME and €799/month Growth (promo conditions), so price points span small and mid-market.
+
+**Risks:** complex legal interpretation, rule changes, liability, low SME willingness to pay, free official resources and existing vendors. A small tool cannot credibly guarantee compliance.
+
+**Initial verdict:** NO-GO generic AI Act compliance app. A narrow, low-risk training/documentation workflow might be explored later, but do not assume regulation = demand.
+
+Official timeline and amendments:
+- https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act
+- https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+- https://digital-strategy.ec.europa.eu/en/news/ai-omnibus-enters-force
+Competition:
+- https://actscope.eu/eu-ai-act-compliance-for-smes
+- https://aicmp.eu/
+- https://veritome.eu/blog/best-eu-ai-act-compliance-software-2026
