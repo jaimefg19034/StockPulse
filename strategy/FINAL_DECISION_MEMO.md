@@ -1,116 +1,84 @@
 # FINAL DECISION MEMO — 1 December 2026
 
 ## Decision
-**Provisional GO for validation only. NO-GO for building software.**
+**PROVISIONAL GO TO PREPARATION / VALIDATION ONLY. NO SELLING OR BUILDING YET.**
 
-Chosen concept: **US LaunchCheck (working name only)** — a fixed-scope market-entry decision service for Spanish small consumer brands considering a first expansion into the United States through Amazon.com and/or direct ecommerce.
+### Selected company hypothesis: PlayerFrame (working name)
+A football highlight editing service for **adult (18+) amateur football players**, initially Madrid. The player supplies authorized match footage or selected clips. We deliver a clean, position-aware highlight reel, vertical teaser, and simple player CV. It is not a scouting agency and makes no recruitment guarantees.
 
-This is the best *provisional* fit among the screened candidates under the user's constraints (no capital, AI-assisted work, ability to start as a service). It is not proven demand, a guaranteed winner, or a claim that the market is underserved.
+This candidate replaces US LaunchCheck, which had direct competitors offering similar market-entry reports. PlayerFrame scores somewhat better because the customer group is geographically reachable and the work can start with free tools. This is a relative shortlist decision, **not proof that PlayerFrame is a winning business**.
 
-## Why this one, versus the alternatives?
-- It can start with public information and manual/AI research. No product stock, paid APIs, account credentials, or platform integration needed.
-- The output has a defined buyer decision and measurable value: **avoid spending on a US launch that does not make sense** or identify a viable first test.
-- A service can be delivered before any software. A narrow, fixed-scope product is easier to explain and price than “AI automation agency”.
-- It has an online prospecting channel: Spanish consumer-product brands with existing online sales and public product catalogues.
-- Evidence of international-market interest exists, but the available survey is small and not representative; competition from full-service agencies and expansion consultants is significant. The service needs a narrower positioning than “we help you expand internationally.”
+## Why this is the current best candidate
+- **Access:** a local adult amateur football population is a reachable niche. Madrid's amateur competition has hundreds of teams; the RFFM 2024–25 official report lists 574 adult teams, while a current secondary listing shows 611 teams in 2026–27. The count is a prospect pool, not demand.
+- **Founder fit:** football knowledge may help understand positions and select meaningful actions, not just edit effects. This advantage must be demonstrated in a sample.
+- **Low startup cost:** editing can be done with free tools; no filming, inventory, paid APIs, website, ads or software build initially.
+- **Defined deliverable:** 2–3 minute highlight video, 30–60 second vertical teaser, player identification, and simple CV PDF.
+- **Local referral channel:** teammates, adult clubs and player referrals are plausible; must be tested, not assumed.
+- **Clear value:** saves the player time and produces a cleaner presentation when contacting clubs or coaches. A video does not guarantee trials or contracts.
 
-## Target customer
-A Spanish consumer-product brand:
-- already sells and has some proof of demand in Spain or nearby markets;
-- has 1–10 hero SKUs and is owner-led or has a small ecommerce team;
-- is considering the US but has not committed substantial budget, inventory or agency fees;
-- categories initially **exclude** supplements, medical devices, food, cosmetics with complex claims, children's products, electronics and other categories with higher regulatory risk. Start with low-regulatory-risk home/lifestyle accessories only, subject to qualified compliance review.
+## Target
+Adults aged 18+ in Madrid regional amateur football who are considering changing clubs or moving to a higher level and already have usable match footage. Start only with adult players. No youth/minor customers or footage during the initial test.
 
-## Problem hypothesis
-The owner is interested in US growth but cannot answer, before committing:
-1. Is there evidence of demand for this exact product category in the US?
-2. Who are the competitors, what are their prices, review positioning and offer structure?
-3. What is a plausible landed-cost and contribution-margin range under transparent assumptions?
-4. Which route is the least risky test: Amazon US, Shopify/DTC, or no launch?
-5. What must be verified professionally before proceeding?
+## Offer & pricing hypotheses
+- **Quick Reel — €49:** player sends 10–20 selected clips/timestamps; 2–3 minute horizontal video, 30–60 second teaser, basic player CV, one revision, 5-business-day target.
+- **Match Review — pilot €79 / standard test €99:** review one full match, select 8–15 position-relevant actions, 2–3 minute reel, teaser and CV, one revision, 5–7 day target. Measure time before deciding the price.
+- Multi-match packages are deferred until workload and quality are measured.
+- No promises of scouts watching, club replies, trials, recruitment, contracts, or representation.
 
-## Offer (fixed scope; 5–7 business days)
-### US LaunchCheck — one product/category
-1. **Market snapshot:** search demand proxies and category trends from public sources; explain limits, do not claim exact sales unless sourced.
-2. **Competitor map:** 8–12 relevant products/brands, prices, positioning, review themes, offers, and visible channels.
-3. **Demand signals:** search intent, marketplace presence, public ad/creative examples where accessible, consumer questions and trends.
-4. **Price and margin model:** scenarios for selling price, product cost, estimated freight/fulfillment, marketplace fees, returns, ad allowance and contribution margin. All assumptions visible; not financial/tax advice.
-5. **Risk checklist:** product compliance, labeling, claims, intellectual property, customs, tax and logistics questions that need qualified advisers. No legal conclusions.
-6. **Channel decision:** compare Amazon US vs DTC vs “do not launch yet”; explain the chosen first test.
-7. **Listing sample:** one localized US English title, bullets and product-page positioning as a draft, not guaranteed SEO.
-8. **Decision scorecard:** GO / TEST / NO-GO with evidence, uncertainties and next steps.
-9. **20-minute handover call** (only if an adult/legally eligible operator can contract and deliver it).
+## Competitive position
+The market is **competitive**. Direct providers offer:
+- Ratio Football: €65 one match, €120 four, €200 eight.
+- Mirame Vidéo: €150 edit; season plan €59/mo; full-match review €40–50 per match, or €15 with timestamps.
+- Futxperform: €120 video; €129 with CV.
+- No Limits Talent: €150 edit; €350 filming + edit.
+- Real Sport/AGM historical agreement: €180 for up to 3 games, €120 with timestamps.
+- Keystone Sports: €199 Standard, €399 Premium.
+- Fiverr offers low-cost editors ($35–115 in one listing).
+- Free/low-cost AI products include Veo Player Spotlight, Hudl Highlight Builder, Street, Highlighted, AllEyez, ON10, VIDIO, Jaxo, Pitchwise and others.
 
-## Pricing hypotheses (not market-validated)
-- First 2–3 pilot audits: **€99–€149** for the narrow scope, explicitly exchanged for feedback and permission to use anonymized case-study results (permission must be separately obtained).
-- Standard price after proof: **€249–€399** for one SKU/category.
-- Larger multi-SKU/brand scope: do not offer initially.
-- Optional later follow-up: **€150–€300** for an updated decision after the brand changes price, packaging, offer or channel. Do not promise recurring subscriptions until there is recurring value.
+**Possible wedge:** low-price, local, Spanish-language, human football context and clean deliverable for adult amateur regional players. This is easily copied; no moat established. The only differentiators may be quality, speed, football judgment, trust and referral.
 
-These are experiments. A buyer's payment, not a “sounds useful” response, is the validation signal.
+## Candidate comparison — desk estimates, not measured market data
+Weights: pain/buyer 25%; paid outcome 20%; competition/differentiation 20%; 0€ feasibility 15%; buyer reach 20%.
 
-## Simple unit economics (hypothetical)
-- 5–8 hours delivery time per standard audit (must be measured during pilots).
-- At €299 gross price, 6 hours gives €49.83 gross revenue per working hour before taxes, payment fees, overhead and any adult/operator costs.
-- 4 audits/month × €299 = €1,196 gross revenue; 8 audits/month = €2,392. These are arithmetic scenarios, not forecasts or expected earnings.
-- If the service takes 12+ hours per audit or needs expensive data/professional opinions, the scope/pricing or concept must change.
+| Candidate | Pain | Paid outcome | Competition | 0€ feasibility | Reach | Weighted |
+|---|---:|---:|---:|---:|---:|---:|
+| **PlayerFrame: adult amateur football reels, Madrid** | 3.5 | 3.5 | 2.0 | 5.0 | 4.5 | **3.63** |
+| US LaunchCheck: US entry report for Spanish brands | 3.5 | 3.5 | 1.5 | 4.5 | 2.5 | 3.25 |
+| Restaurant supplier invoice audit | 4.5 | 4.5 | 1.5 | 3.0 | 2.0 | 3.10 |
+| Amazon FBA reimbursement recovery | 4.5 | 4.5 | 1.0 | 2.5 | 2.0 | 2.90 |
+| Grants matching/application prep | 3.5 | 3.5 | 1.5 | 3.5 | 2.5 | 2.75 |
+| Small business cash-flow reporting | 3.5 | 3.5 | 1.5 | 3.0 | 2.5 | 2.70 |
+| Generic AI automation service | 3.5 | 3.0 | 1.0 | 4.0 | 3.0 | 2.70 |
+| Asset/equipment tracking software | 3.5 | 2.5 | 1.0 | 3.0 | 3.0 | 2.55 |
 
-## Why it might fail
-1. Brands do not pay for a research report when they can use ChatGPT or an agency's free audit.
-2. A full-service agency offers more and wins trust.
-3. The decision is too low priority; brands are not actively considering the US.
-4. Public data is noisy; conclusions are not defensible enough.
-5. Brand owner access and sales conversion are difficult.
-6. Compliance/market-entry questions exceed the service's competence.
-7. A service business may not scale, and productization could require costly data or integrations.
+PlayerFrame's lead is narrow and primarily comes from reach and zero-cost feasibility. Scores are subjective screening values; they must not be presented as statistics.
 
-## 30-day validation plan (0€; no product build)
-### Days 1–3: define and create sample
-- Select one low-regulatory-risk consumer-product niche (home/lifestyle accessories only; avoid medical/food/beauty/supplements/children/electronics initially).
-- Create a **fictional or public-data sample report**, clearly marked demo; do not use confidential brand data.
-- Build a reusable research template, scorecard, assumptions spreadsheet and report outline using free tools.
+## Economics (hypothetical)
+- Quick Reel: 2h delivery at €49 = €24.50 gross revenue/hour before taxes/fees.
+- Match Review: 4h at €99 = €24.75 gross/hour.
+- 5 Match Reviews/month at €99 = €495 gross; 10 = €990 gross (about 40 hours if 4h each).
+- 20/month would be €1,980 gross but around 80 hours; not realistic alongside school.
+- If editing/review time exceeds these assumptions, raise price, narrow scope, or stop offering full-match review.
+- This is a small service business/side income hypothesis, not a venture-scale software startup at present. Possible later path: club/group packages, agent white-label editing, repeat seasonal updates. Do not build a platform.
 
-### Days 4–10: prospect list
-- Identify 30 publicly discoverable Spanish brands in the selected niche with product pages, visible online sales and likely small teams.
-- Qualify each using a transparent rubric; no scraping that violates site terms.
-- Create a concise personalized observation from public information for each.
+## Validation gates (14–30 days, preparation only)
+1. Create a sample using own footage or footage from an adult who has granted permission. If no suitable authorized footage, create only a static demo layout; do not fabricate video.
+2. Measure editing time for one Quick Reel and one Match Review.
+3. Research and speak with 5 adult amateur players about how they currently make reels, what they want to show and whether they pay.
+4. Only after legal/guardian/payment setup, test up to 3 paid pilots at €49–€79.
+5. Seek 3 paid pilots from 30 qualified adult prospects and feedback/referrals; test if standard €79–€99 is acceptable.
+6. Kill/pivot if no paid pilots from 30 qualified prospects or users prefer free tools and do not value manual selection.
 
-### Days 11–20: conversations
-- Contact only through permitted channels, with adult supervision where required. No spam; respect privacy and platform terms.
-- Ask about the decision process and what they have already researched; avoid pitching first.
-- Target: 5 meaningful conversations, 3 prospects willing to review the sample, 1 paid pilot.
+## Legal, privacy and safety constraints
+- Adult customers only initially. No minors' footage or customers.
+- Obtain rights/permission for footage from the player, club/competition and other people depicted as required. No public portfolio without separate written permission.
+- Do not upload footage to third-party AI tools without appropriate permissions and consent.
+- No contracts, commercial activity, payments or account setup without a parent/guardian and appropriate legal/tax setup.
+- No paid software, domain, ads or APIs; use free tools only.
+- No scouting/agent representation and no false recruitment promises.
 
-### Days 21–30: paid pilot and decision
-- Deliver 1–3 pilots if legal/contract/payment setup is appropriate.
-- Measure time spent, usefulness, corrections, willingness to pay, and whether the client acted on the recommendation.
-- Decision gates:
-  - **Continue:** at least 1–2 paid pilots from 30 qualified prospects and a repeatable delivery under 8 hours, with feedback that report changed/accelerated a decision.
-  - **Pivot:** strong conversations but no payment—test narrower outcome/offer, not more features.
-  - **Kill:** no paid pilot and fewer than 5 qualified conversations after 30 well-targeted, respectful contacts; or buyers require legal/operational execution we cannot provide.
+## Next step
+**Prepare only:** sample reel and CV layout, package/price test, delivery checklist, and 5 non-sales conversations with adult players. Do not start selling until the legal/guardian setup is clear.
 
-## Safety, legal and age constraints
-- This is preparation and research only. Do not accept money, sign contracts, create payment accounts, promise services, or handle client confidential data without an adult/legal guardian and appropriate legal/tax setup.
-- No paid APIs, subscriptions, domain, ads, inventory or software development before validation and explicit approval.
-- Do not use client credentials or sensitive data. Use public information and fictional sample data for initial research.
-- Avoid legal, customs, tax or product-compliance advice; refer to qualified professionals.
-
-## What we do next
-1. Rebrand the repository only after validation; RightsDesk is currently just the research HQ.
-2. Create the sample report/template, using a fictional brand or public product.
-3. Prepare the prospect qualification rubric and a list of 30 public targets (do not contact until legal/guardian setup).
-4. Validate the offer before building a website, SaaS, or AI system.
-
-**Final honest position:** This is the best candidate found so far, not an assured success. The business itself is a productized research service; software may be built only after repeatability and willingness to pay are demonstrated.
-
-## Direct competitor check — 1 December 2026 (important qualification)
-This is not a blank market. Direct substitutes now confirmed include:
-- USBrandLaunch: productized 14-day report; price page/FAQ states $599.
-- LaunchWave: Amazon US market-entry research and decision support; explicitly excludes operating the Amazon business.
-- HatchEcom “Exploration”: US-market viability, category demand, competitive position and unit economics before launch.
-- US Lead Lab: market research/product research reports starting from $449.
-- High Voltage GP: fixed-scope US audit listed at $1,500.
-- ZKK Consulting/ColemanMA and other market-research consultancies: fixed-price market/competitive research.
-- Spanish/European marketplace specialists and agencies (e.g. Pivotando, Enyo Iberia, eBrands, Digital Club) provide expansion services; many offer audits or market-entry packages.
-Sources: https://usbrandlaunch.com/about ; https://www.launchwave.us/research/ ; https://www.hatchecom.com/exploration/ ; https://usleadlab.com/market-research/ ; https://highvoltagegp.com/us-market-entry ; https://zkkconsulting.com/market-research-consultant-for-startups/ ; https://colemanma.com/services/market-research/ ; https://pivotando.es/en/services/marketplace-expansion/ ; https://enyoiberia.com/go-to-market/ ; https://www.ebrands.com/faq
-
-**Revised competition score:** 1.5/5, not 2.5. Weighted score for US LaunchCheck falls from 3.45 to approximately **3.25/5**. Its relative selection is only because it is low-capital, service-first, and possible to deliver using public research—not because it has an identified moat or is an open market. Its differentiator would have to be Spanish-language, small-brand, one-product, transparent, low-cost decision support. That positioning remains a hypothesis and may be too weak.
+**Verdict:** PlayerFrame is the best low-capital test candidate found so far. It has competition and limited scalability. Continue only if actual users pay and delivery time is acceptable; otherwise discard it.
