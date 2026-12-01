@@ -85,3 +85,21 @@ Examples:
 - https://www.biberware.com/en/supplier-data
 
 **Revised view:** DPP supplier data is a stronger pain signal than the generic DPP generator, but the feature is already represented across the competitive landscape. Continue only if a clearly underserved supplier type, language, product category, or integration can be evidenced; otherwise mark NO-GO.
+
+### 5) Quote drafting and follow-up for Spanish trades (pain appears real; competition intense)
+**Problem signal:** contractors often lose time writing quotes and chasing unanswered estimates. Independent/vendor stories cite use of AI to draft quotes and automate follow-ups; outcomes such as increased follow-up sales are company-reported, not controlled causal evidence.
+
+**Competitive map:** Spanish tools include Presuvo (voice quotes for trades, currently beta/free with follow-on features marked upcoming), WOWI (voice quotes/invoices for trades), general billing/field-service tools, and specialist tools such as FollowUpDesk ($29/mo), QuoteGlide (free tier; $24/$69 paid tiers) and Setell ($49/$99 plans). Heavy field-service suites also cover estimates/follow-ups.
+
+**Risks:** low-cost/free tools, quick imitation, trust required for pricing, WhatsApp integration/data handling, and crowded category. AI drafting is easy to copy.
+
+**Initial verdict:** NO-GO for generic quote/follow-up SaaS. Maybe a very specific trade and workflow is underserved, but no such gap has been identified.
+
+Sources:
+- https://www.wowi.es/
+- https://presuvo.com/
+- https://followupdesk.app/
+- https://quoteglide.com/
+- https://setell.ai/
+- https://theaismallbusiness.com/how-contractors-use-ai-to-follow-up-on-leads-and-quotes/
+- https://theaismallbusiness.com/compare/ai-lead-follow-up-for-contractors/
