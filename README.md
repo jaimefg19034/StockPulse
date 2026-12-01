@@ -3,7 +3,7 @@
 **Estado:** Investigación; **NO construir todavía**  
 **Presupuesto:** 0 €
 
-RightsDesk sigue siendo una hipótesis para agencias UGC/influencer. Competencia directa en derechos, campañas, reporting y outreach; diferenciación no demostrada. Estamos investigando alternativas de empresa en paralelo.
+RightsDesk sigue siendo una hipótesis para agencias UGC/influencer. Competencia directa en derechos, campañas, reporting y outreach; diferenciación no demostrada. Estamos investigando alternativas en paralelo y no estamos obligados a continuar con RightsDesk.
 
 ## Objetivo actual
 Encontrar una empresa viable y diferenciada, o descartar RightsDesk sin apego al trabajo ya hecho.
@@ -14,7 +14,8 @@ Encontrar una empresa viable y diferenciada, o descartar RightsDesk sin apego al
 - [Investigación de competidores](competitors/COMPETITOR_RESEARCH.md)
 - [Evidencia de dolor de usuario](research/USER_PAIN_EVIDENCE.md)
 - [Scorecard de oportunidades](research/OPPORTUNITY_SCORECARD.md)
-- [Exploración de otros mercados](research/ALTERNATIVE_MARKETS_SCAN.md)
+- [Exploración inicial de otros mercados](research/ALTERNATIVE_MARKETS_SCAN.md)
+- [Segunda ronda: candidatos y filtros](research/SECOND_ROUND_CANDIDATES.md)
 - [Brief de producto provisional](product/PRODUCT_BRIEF.md)
 - [Plan de validación](validation/VALIDATION_PLAN.md)
 - [Guion de entrevista](validation/INTERVIEW_SCRIPT.md)
@@ -32,4 +33,4 @@ Encontrar una empresa viable y diferenciada, o descartar RightsDesk sin apego al
 - Si la evidencia no respalda la idea, pivotar o descartarla.
 
 ## Estado de decisión
-**NO BUILD / CONTINUE RESEARCH.** El concepto inicial no tiene una ventaja clara. Estamos ampliando búsqueda y comparando oportunidades.
+**NO BUILD / CONTINUE RESEARCH.** El concepto inicial no tiene una ventaja clara. Segunda ronda de candidatos también muestra competencia elevada. Seguimos buscando, priorizando acceso al cliente, workflow concreto y distribución antes de elegir.
