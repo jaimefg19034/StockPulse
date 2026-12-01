@@ -1,0 +1,30 @@
+# Opportunity Scorecard — preliminary desk-research scores (1 Dec 2026)
+
+Scores are subjective research prioritization only (1 = weak, 5 = strong). “Competition” scores how favorable the competitive gap appears, not number of competitors. This is not validated customer demand; score confidence is low. Weighted lens: pain evidence 25%, willingness-to-pay potential 20%, competitive gap 20%, build feasibility 15%, organic reachability 20%.
+
+| Candidate wedge | Pain evidence | WTP potential | Competitive gap | Feasibility | Organic reachability | Rough weighted score /5 | Status |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Broad multi-client UGC agency OS | 3 | 3 | 1 | 3 | 2 | 2.4 | Reject current positioning: direct products already |
+| Rights expiry tracker (manual records) | 2 | 2 | 1 | 5 | 2 | 2.3 | Reject: low-cost competitors |
+| Live ad/license monitoring | 3 | 4 | 1 | 1 | 2 | 2.2 | Reject for zero-budget solo MVP: technical/API/access barriers, competitor |
+| Creator outreach/follow-up tracker | 3 | 3 | 1 | 4 | 2 | 2.6 | Research only; integrated CRM/sequences widespread |
+| Client approval/handoff portal for UGC | 3 | 3 | 1 | 3 | 2 | 2.4 | Research only; generic portals + agency suites |
+| Campaign reporting / metrics collection | 3 | 3 | 1 | 2 | 2 | 2.3 | Research only; many tracking/reporting tools and data/API constraints |
+| CSV/contract migration + cleanup | 2 | 2 | 2 | 4 | 3 | 2.6 | Could be a service/feature, likely weak standalone SaaS |
+| New business concept outside creator agencies | Unknown | Unknown | Unknown | Unknown | Unknown | Not scored | Recommend broad research rather than force RightsDesk |
+
+## Candidate comparison notes
+- **Broad agency OS:** AgencyUGC, Creator Offload, Bisket, UGCollab, plus suites such as Upfluence/GRIN already cover many steps.
+- **Rights tracker:** RightsRoster ($16–$64) and UGC Rights Tracker ($49–$299) make basic records/reminders hard to differentiate.
+- **Monitoring:** Lapse offers live Meta ad-license checks; monitoring requires platform access, data quality, reliable matching, evidence handling and trust.
+- **Outreach:** Influencer tools have email integrations, sequences, CRM stages, AI writing/follow-up. HypeAuditor, Influencer Hero, Upfluence, GRIN, Modash, Heepsy, Aspire etc. already overlap. General CRMs and email automation are substitutes.
+- **Reporting:** Bisket reports from campaign deliverable data; ViewTracker tracks creator videos and client reports; Buzzlytics/Nolyn and established suites offer reporting/tracking. Metrics access varies by platform and creator.
+- **Approval portal:** AgencyUGC/Creator Offload and general agency client-portal software cover client review/approval; this is unlikely to be a standalone moat.
+- **Migration/cleanup:** pain is plausible, but customers may only need a one-time migration, not recurring SaaS. Test whether service revenue or onboarding feature could work before considering.
+
+## Recommendation
+**Do not keep searching for a “RightsDesk feature gap” indefinitely.** At this stage, broad creator-agency software appears crowded and a founder without existing agency relationships has a distribution disadvantage. Finish a short evidence pass on independent reviews and buyer access, then either:
+1. conduct a few adult-supervised, non-pitch workflow interviews to validate a specific costly problem; or
+2. if the founder has no access to agencies and no clear gap, close RightsDesk and restart company discovery in a broader market.
+
+No code/prototype until the decision. Avoid sunk-cost bias.
