@@ -3,16 +3,17 @@
 ## Phase 0: Setup
 - [x] Create private repository
 - [x] Add README
-- [ ] Create foundational company documents
+- [x] Create foundational company documents
 - [ ] Confirm repository security and settings
 
-## Phase 1: Research
-- [ ] Map direct competitors and adjacent alternatives
-- [ ] Verify competitors' features and pricing from primary sources
-- [ ] Review independent user feedback
-- [ ] Research workflows of small agencies
-- [ ] Estimate reachable market and buyer economics
-- [ ] Identify acquisition channels and barriers
+## Phase 1: Competitive research (in progress)
+- [x] Map direct rights-tracking products and adjacent agency workflow tools
+- [x] Verify public features and prices from vendor pages (snapshot 1 Dec 2026)
+- [ ] Review independent user feedback / complaints / ratings
+- [ ] Research small-agency workflow from independent evidence
+- [ ] Identify reachable segment, distribution channels, and barriers
+- [ ] Research narrow product wedges, not generic feature gaps
+- [ ] Update research with sources, confidence and limitations
 
 ## Phase 2: Validation
 - [ ] Prepare interview/research log
