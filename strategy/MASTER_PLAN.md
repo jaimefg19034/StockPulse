@@ -1,45 +1,42 @@
 # RightsDesk — Company Master Plan
 
-## Misión provisional
-Reducir el trabajo administrativo y los riesgos operativos de pequeñas agencias de UGC e influencer marketing.
+## Mission (provisional)
+Reduce administrative burden and operational risk for UGC/influencer teams. This is a hypothesis, not a validated business.
 
-## Hipótesis de problema
-La información de campañas, creadores, entregables, contratos, derechos de uso, fechas, resultados y pagos puede estar dispersa en hojas de cálculo, email, drive y herramientas de gestión. Esta dispersión podría generar trabajo duplicado, errores, retrasos o incertidumbre sobre permisos.
+## Current research finding
+The initial broad scope (campaigns, clients, creators, deliverables, rights, contracts, expiry reminders) is already covered by competitors. Basic rights trackers are low-cost; agency workflow products offer client workspaces, briefs, deliverables/revisions and rights logs. **Current decision: NO BUILD. Continue research or pivot away.**
 
-Esta hipótesis aún debe validarse con evidencia primaria.
+## Problem hypothesis
+Campaign information may be scattered across Sheets, email/DM, Drive and generic tools, leading to repeated work, missed follow-ups or confusion. We have no primary interviews yet and cannot confirm severity/frequency.
 
-## Cliente inicial hipotético
-Pequeñas agencias de UGC / influencer marketing que gestionan campañas de varios creadores y marcas, con procesos operativos que todavía dependen de hojas de cálculo y herramientas genéricas. No asumir que este segmento será el definitivo.
+## Initial segment (not locked)
+Small UGC/influencer agencies running multi-client, multi-creator campaigns. Research must verify segment size, campaign frequency, workflow, willingness to pay, and ability to reach buyers without paid ads.
 
-## Producto hipotético
-Una herramienta centralizada para:
-- campañas, marcas y creadores;
-- entregables y estado;
-- permisos y uso del contenido;
-- fechas de licencia y avisos;
-- seguimiento básico de resultados;
-- informes y exportaciones.
+## Product hypothesis (not a build specification)
+A connected workspace for campaigns, brands, creators, deliverables, permissions, dates and reports. The proposed feature set is not differentiated enough to justify development today.
 
-## Modelos de monetización a evaluar
-- Suscripción SaaS por agencia / volumen.
-- Planes escalonados.
-- Configuración inicial o migración como servicio, solo si hay demanda real.
+## Candidate wedge hypotheses (research only)
+- Import/migration reliability from Sheets/CSV/contracts.
+- Client approval, handoff and evidence/reporting process.
+- A specific cross-platform permission workflow.
+- Outreach/follow-up tracking with clear lost-revenue impact.
+These are leads to investigate, not recommendations.
 
-No decidir precios sin investigación.
+## Monetization hypotheses
+Subscription, single-campaign fee, service-assisted workflow, or one-time tools/templates. Do not select pricing until buyer evidence exists.
 
-## Mercado inicial
-Investigar España, Europa y mercados de habla inglesa. Comparar tamaño accesible, competencia, canales y capacidad de pago. La elección del país no está cerrada.
+## Market / geography
+Not selected. Compare Spain/EU and US/English-speaking markets for reachable buyers, pricing, acquisition and legal/privacy considerations.
 
-## Presupuesto
-Presupuesto inicial: 0 €. Todo gasto requiere aprobación previa.
+## Budget
+0 €. No spend without approval.
 
-## Criterios de validación provisional
-- 15 conversaciones o investigaciones de workflows con agencias.
-- 5+ evidencias independientes de un problema recurrente.
-- 3+ potenciales usuarios que quieran probar un prototipo.
-- 2+ señales creíbles de disposición a pagar por un piloto.
+## Decision gates (internal criteria)
+- 15 workflow interviews/investigations.
+- 5 independent signals of same repeated problem.
+- 3 prototype-test commitments.
+- 2 credible willingness-to-pay or pilot signals.
+These are decision criteria, not results or market facts.
 
-Estos umbrales son criterios internos de decisión, no resultados ni datos de mercado.
-
-## Estado
-FASE 0 — INVESTIGACIÓN Y VALIDACIÓN. Viabilidad no demostrada.
+## Current phase
+Competitive desk research completed in first pass. Next: independent user complaints, actual workflow evidence, narrow wedge research and validation. If no clear gap emerges, abandon RightsDesk and search for another company concept.
