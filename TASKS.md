@@ -12,10 +12,10 @@
 - [x] Second pass: campaign reporting and outreach tools
 - [x] Create preliminary opportunity scorecard
 - [x] Record community/user-pain signals with caveats
-- [x] Screen alternative markets (DPP, EAA, VeriFactu, tender AI) — preliminary only
+- [x] Screen initial alternative markets: DPP, EAA, VeriFactu, tender AI, trades quotes, supplier documents, AI Act
 - [ ] Review independent user feedback / complaints more deeply
-- [ ] Research small-agency workflow from independent evidence
-- [ ] Identify reachable segment, distribution channels, and barriers
+- [ ] Research workflows from independent evidence (not only vendors)
+- [ ] Identify reachable buyer segments, distribution channels, and barriers
 - [ ] Continue broader search for less crowded, lower-complexity business opportunities
 - [ ] Update research with sources, confidence and limitations
 
