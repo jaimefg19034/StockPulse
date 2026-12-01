@@ -22,6 +22,7 @@ PlayerFrame (football highlight editing) is rejected: too narrow, labor-intensiv
 - [Rejected PlayerFrame business plan](strategy/PLAYERFRAME_BUSINESS_PLAN.md)
 - [Previous scorecard](research/OPPORTUNITY_SCORECARD.md) — legacy; scores not current recommendations
 - [Previous market rounds](research/ALTERNATIVE_MARKETS_SCAN.md)
+- [Broad consumer app landscape — Round 9](research/NINTH_ROUND_BROAD_CONSUMER_LANDSCAPE.md)
 - [Research tasks](TASKS.md)
 
 ## Guardrails
