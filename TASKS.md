@@ -1,45 +1,46 @@
-# RightsDesk — Task Board
+# Research HQ — Task Board
 
 ## Phase 0: Setup
-- [x] Create private repository
-- [x] Add README
-- [x] Create foundational company documents
+- [x] Create private repository and foundational docs
 - [ ] Confirm repository security and settings
 
-## Phase 1: Competitive / market discovery
-- [x] Map direct rights-tracking products and adjacent agency workflow tools
-- [x] Verify public features and prices from vendor pages (snapshot 1 Dec 2026)
-- [x] Second pass: campaign reporting and outreach tools
-- [x] Create preliminary opportunity scorecard
-- [x] Record community/user-pain signals with caveats
-- [x] Screen alternative markets (DPP, EAA, VeriFactu, tender AI, trades quotes, supplier documents, AI Act)
-- [x] Second-round screen: invoice reconciliation, permits, sports clubs, equipment rental, funeral software, AI automation services
-- [x] Third-round screen: AI order-entry for wholesalers/distributors
-- [x] Fourth-round screen: coworking, landlord maintenance, association admin, print-shop workflow, SMB integration
-- [x] Fifth-round screen: certification tracking, courier/ePOD, repair shop workflow, SMB integration
-- [x] Sixth-round screen: cleaning, ecommerce ops, manufacturing quoting, accountant intake, events, tutoring
-- [ ] Review independent user feedback / complaints more deeply
-- [ ] Research workflows from independent evidence (not only vendor sites)
-- [ ] Identify reachable buyer segments, distribution channels, and barriers
-- [ ] Continue broader search for less crowded, lower-complexity business opportunities
-- [ ] Update research with sources, confidence and limitations
+## Phase 1: Market discovery (desk screen completed)
+- [x] Screen RightsDesk UGC/influencer rights hypothesis
+- [x] Screen alternative regulatory/workflow markets
+- [x] Round 2: reconciliation, permits, clubs, rental, funeral software, AI automation services
+- [x] Round 3: wholesale AI order entry
+- [x] Round 4: coworking, landlord maintenance, associations, print shops, integration SMB
+- [x] Round 5: certification tracking, courier/ePOD, repair
+- [x] Round 6: cleaning, ecommerce ops, manufacturing quoting, accountant intake, events, tutoring
+- [x] Round 7: restaurant invoice audit, Amazon reimbursements, grant matching, asset tracking, cross-border market-entry
+- [x] Write final provisional shortlist and decision memo
+- [x] Record source links, competition, assumptions, limitations
+- [ ] Independent user feedback review on selected finalist
+- [ ] Validate access and channels
 
-## Phase 2: Validation
-- [ ] Prepare interview/research log
-- [ ] Collect 15 workflow interviews or equivalent investigations for a selected candidate
-- [ ] Identify recurring pain and quantify impact
-- [ ] Find prototype testers
-- [ ] Test willingness to pay
+## Phase 2: 30-day validation — US LaunchCheck (no build)
+- [ ] Define one low-regulatory-risk product niche (home/lifestyle accessories only, subject to review)
+- [ ] Create demo report using fictional/public data
+- [ ] Build repeatable research template and transparent assumptions spreadsheet
+- [ ] Identify 30 public brand prospects, qualify them
+- [ ] Prepare respectful personalized outreach; do not contact until legal/guardian setup confirmed
+- [ ] Conduct 5 meaningful buyer conversations
+- [ ] Obtain 1–2 paid pilot commitments, only if legal/guardian/payment setup permits
+- [ ] Measure time per report, value delivered, corrections, buyer action and price acceptance
+- [ ] Validation decision: continue / pivot / kill
 
-## Phase 3: Decision
-- [ ] Write evidence-based GO / PIVOT / NO-GO memo
+## Phase 3: Decision gate
+- [ ] GO only if at least 1–2 paid pilots from 30 qualified prospects and repeatable delivery under 8 hours with documented customer value
+- [ ] Pivot if conversation interest but no payment
+- [ ] Kill if no paid pilot and weak conversations after 30 qualified contacts, or delivery requires expert legal/compliance execution
+- [ ] No SaaS/software until repeatability and willingness to pay proven
 
-## Phase 4: Prototype (only if GO)
+## Phase 4: Build only after validation
 - [ ] Map validated workflow
-- [ ] Create low-fidelity prototype
+- [ ] Prototype the report/template first
 - [ ] Test with users
-- [ ] Revise and decide whether to build MVP
+- [ ] Consider lightweight tool only if repeated tasks justify it
 
 ## Spending
-- [x] Budget set to €0
+- [x] Budget = €0
 - [ ] No spending without approval
