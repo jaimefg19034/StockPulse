@@ -1,9 +1,9 @@
 # FINAL DECISION MEMO — 1 December 2026
 
 ## Decision
-**PROVISIONAL GO TO PREPARATION / VALIDATION ONLY. NO SELLING OR BUILDING YET.**
+**REJECTED — PlayerFrame is not the company direction.** It is a small, narrow, labor-intensive service limited to football players. It does not meet the desired scale, broad customer base, product-led growth, trend potential, or automation criteria. It was incorrectly selected by over-weighting 0€ startup feasibility and local reach. No selling, sample production, or pilot work will proceed.
 
-### Selected company hypothesis: PlayerFrame (working name)
+## Selected company hypothesis: PlayerFrame (working name)
 A football highlight editing service for **adult (18+) amateur football players**, initially Madrid. The player supplies authorized match footage or selected clips. We deliver a clean, position-aware highlight reel, vertical teaser, and simple player CV. It is not a scouting agency and makes no recruitment guarantees.
 
 This candidate replaces US LaunchCheck, which had direct competitors offering similar market-entry reports. PlayerFrame scores somewhat better because the customer group is geographically reachable and the work can start with free tools. This is a relative shortlist decision, **not proof that PlayerFrame is a winning business**.
