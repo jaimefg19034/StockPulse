@@ -13,33 +13,30 @@
 - [x] Round 5: certification tracking, courier/ePOD, repair
 - [x] Round 6: cleaning, ecommerce ops, manufacturing quoting, accountant intake, events, tutoring
 - [x] Round 7: restaurant invoice audit, Amazon reimbursements, grant matching, asset tracking, cross-border market-entry
-- [x] Write final provisional shortlist and decision memo
-- [x] Record source links, competition, assumptions, limitations
-- [ ] Independent user feedback review on selected finalist
-- [ ] Validate access and channels
+- [x] Round 8: PlayerFrame football highlight editing service
+- [x] Final shortlist and decision memo updated
+- [x] Record direct competitors, pricing, market signals, assumptions and risks
 
-## Phase 2: 30-day validation — US LaunchCheck (no build)
-- [ ] Define one low-regulatory-risk product niche (home/lifestyle accessories only, subject to review)
-- [ ] Create demo report using fictional/public data
-- [ ] Build repeatable research template and transparent assumptions spreadsheet
-- [ ] Identify 30 public brand prospects, qualify them
-- [ ] Prepare respectful personalized outreach; do not contact until legal/guardian setup confirmed
-- [ ] Conduct 5 meaningful buyer conversations
-- [ ] Obtain 1–2 paid pilot commitments, only if legal/guardian/payment setup permits
-- [ ] Measure time per report, value delivered, corrections, buyer action and price acceptance
-- [ ] Validation decision: continue / pivot / kill
+## Phase 2: PlayerFrame preparation and validation (no selling/build)
+- [ ] Confirm adult/guardian/legal requirements before any commercial activity
+- [ ] Obtain suitable authorized footage from an adult player or use only a static mockup
+- [ ] Create sample highlight reel and simple player CV
+- [ ] Measure Quick Reel and Match Review editing time
+- [ ] Define intake form, checklist, revision rules, deliverables and storage/deletion policy
+- [ ] Research 5 adult amateur players' current video workflow and willingness-to-pay (no sales)
+- [ ] Qualify 30 potential adult players/teams as a future prospect list; do not contact until legal/guardian setup
+- [ ] If lawful setup approved, run up to 3 paid pilots at €49–€79
+- [ ] Measure feedback, time, price acceptance, referrals
 
 ## Phase 3: Decision gate
-- [ ] GO only if at least 1–2 paid pilots from 30 qualified prospects and repeatable delivery under 8 hours with documented customer value
-- [ ] Pivot if conversation interest but no payment
-- [ ] Kill if no paid pilot and weak conversations after 30 qualified contacts, or delivery requires expert legal/compliance execution
-- [ ] No SaaS/software until repeatability and willingness to pay proven
+- [ ] Continue only if 3 paid pilots from 30 qualified prospects, delivery under 4h Quick Reel / under 4h Match Review or economics support price, and documented customer value
+- [ ] Pivot if interest but no payment
+- [ ] Kill if no paid pilots, free AI is preferred, or delivery time makes margins unattractive
 
-## Phase 4: Build only after validation
-- [ ] Map validated workflow
-- [ ] Prototype the report/template first
-- [ ] Test with users
-- [ ] Consider lightweight tool only if repeated tasks justify it
+## Phase 4: Scale only if validated
+- [ ] Test referral loop
+- [ ] Test club/group orders or agent white-label only with legal agreements
+- [ ] Consider templates/automation only after repeatability; no SaaS before demand
 
 ## Spending
 - [x] Budget = €0
