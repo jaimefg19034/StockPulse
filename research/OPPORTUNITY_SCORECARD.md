@@ -28,3 +28,6 @@ Scores are subjective research prioritization only (1 = weak, 5 = strong). “Co
 2. if the founder has no access to agencies and no clear gap, close RightsDesk and restart company discovery in a broader market.
 
 No code/prototype until the decision. Avoid sunk-cost bias.
+
+## Broader company search — market scan (1 Dec 2026)
+A first screen beyond RightsDesk has been recorded in [ALTERNATIVE_MARKETS_SCAN.md](ALTERNATIVE_MARKETS_SCAN.md). Four alternatives screened: DPP SME preparation (2.8/5 rough average, research-only), EAA accessibility generic scanner (2.2, no-go generic), VeriFactu billing product (2.0, no-go) and AI tender assistant (2.2, no-go generic). Scores are low-confidence desk estimates only, not validation. DPP is a possible research candidate because regulation creates a future catalyst, but the vendor market is already crowded and exact obligations depend on product-specific legislation. Continue broader market discovery before choosing.
