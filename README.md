@@ -11,6 +11,7 @@ This is the best low-capital test candidate from the research so far, not a vali
 
 ## Decision and research documents
 - [Final decision memo](strategy/FINAL_DECISION_MEMO.md)
+- [Business plan v0](strategy/PLAYERFRAME_BUSINESS_PLAN.md)
 - [Eighth-round PlayerFrame market research](research/EIGHTH_ROUND_PLAYERFRAME.md)
 - [Ninth-round: sports club finance dashboards](research/NINTH_ROUND_SPORTS_CLUB_FINANCE.md)
 - [Offer draft](product/PLAYERFRAME_OFFER.md)
