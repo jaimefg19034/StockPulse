@@ -66,3 +66,11 @@ Retro, Cosmos, Corner, Airbuds, The Mall and Shelf already cover private photo m
 4. Require a clear, demonstrable wedge and user acquisition experiment that can be run for free before selecting/building.
 
 **Bottom line:** this round is a useful market map, not a final company decision. The first tempting “viral app” categories are already crowded. No build or spending is authorized by this research.
+
+
+### 6) Screenshot / save-anything digital memory
+- Pool launched to organize screenshot-heavy camera rolls into searchable collections; direct TechCrunch coverage describes the general consumer behavior of screenshots used to store recipes, products, quotes, travel, and inspiration. [TechCrunch, 11 Jun 2026](https://techcrunch.com/2026/06/11/pools-new-app-turns-your-screenshots-into-something-useful/)
+- Numerous products now attack the exact pain: Sorti, Tote, Albo, Captr, Nutstash, Stash, Sieva, ScreenStash and Pinwheel; Apple Photos/Google Photos already provide baseline text/image search. [App comparison](https://gosu.team/apps/nutstash/best-screenshot-organizer-apps) [Tote comparison](https://tote.fyi/blog/best-ai-app-organize-saves)
+- Some newer products emphasize on-device processing and privacy; others accept links, screenshots, social content and extract actionable details.
+
+**Verdict:** the problem is relatable and broad, but the screenshot-organizer wave is crowded, including products with cross-platform support, privacy/on-device AI, categorization and actionable extraction. Not a clean winner without a distinct workflow (not simply “organize screenshots better”).
