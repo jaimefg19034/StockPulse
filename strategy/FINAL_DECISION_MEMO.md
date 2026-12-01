@@ -101,3 +101,16 @@ These are experiments. A buyer's payment, not a “sounds useful” response, is
 4. Validate the offer before building a website, SaaS, or AI system.
 
 **Final honest position:** This is the best candidate found so far, not an assured success. The business itself is a productized research service; software may be built only after repeatability and willingness to pay are demonstrated.
+
+## Direct competitor check — 1 December 2026 (important qualification)
+This is not a blank market. Direct substitutes now confirmed include:
+- USBrandLaunch: productized 14-day report; price page/FAQ states $599.
+- LaunchWave: Amazon US market-entry research and decision support; explicitly excludes operating the Amazon business.
+- HatchEcom “Exploration”: US-market viability, category demand, competitive position and unit economics before launch.
+- US Lead Lab: market research/product research reports starting from $449.
+- High Voltage GP: fixed-scope US audit listed at $1,500.
+- ZKK Consulting/ColemanMA and other market-research consultancies: fixed-price market/competitive research.
+- Spanish/European marketplace specialists and agencies (e.g. Pivotando, Enyo Iberia, eBrands, Digital Club) provide expansion services; many offer audits or market-entry packages.
+Sources: https://usbrandlaunch.com/about ; https://www.launchwave.us/research/ ; https://www.hatchecom.com/exploration/ ; https://usleadlab.com/market-research/ ; https://highvoltagegp.com/us-market-entry ; https://zkkconsulting.com/market-research-consultant-for-startups/ ; https://colemanma.com/services/market-research/ ; https://pivotando.es/en/services/marketplace-expansion/ ; https://enyoiberia.com/go-to-market/ ; https://www.ebrands.com/faq
+
+**Revised competition score:** 1.5/5, not 2.5. Weighted score for US LaunchCheck falls from 3.45 to approximately **3.25/5**. Its relative selection is only because it is low-capital, service-first, and possible to deliver using public research—not because it has an identified moat or is an open market. Its differentiator would have to be Spanish-language, small-brand, one-product, transparent, low-cost decision support. That positioning remains a hypothesis and may be too weak.
