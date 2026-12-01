@@ -9,7 +9,10 @@
 ## Phase 1: Competitive research (in progress)
 - [x] Map direct rights-tracking products and adjacent agency workflow tools
 - [x] Verify public features and prices from vendor pages (snapshot 1 Dec 2026)
-- [ ] Review independent user feedback / complaints / ratings
+- [x] Second pass: campaign reporting and outreach tools
+- [x] Create preliminary opportunity scorecard
+- [x] Record community/user-pain signals with caveats
+- [ ] Review independent user feedback / complaints / ratings more deeply
 - [ ] Research small-agency workflow from independent evidence
 - [ ] Identify reachable segment, distribution channels, and barriers
 - [ ] Research narrow product wedges, not generic feature gaps
