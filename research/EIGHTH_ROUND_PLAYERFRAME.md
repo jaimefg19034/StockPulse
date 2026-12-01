@@ -112,3 +112,10 @@ PlayerFrame scores slightly higher because prospect access is plausibly local an
 
 ## Verdict
 **PROVISIONAL GO TO VALIDATION; NO BUILD.** Better founder access and service feasibility than the previous US-market research candidate, but it is a low-ceiling, crowded service. Do not spend or scale before paying customers validate demand.
+
+## Demand/usage evidence — checked after initial screen
+- Recent Futboljobs postings for Spanish clubs request an updated player highlight video and sports CV, sometimes explicitly in the application requirements. This is **evidence that some recruitment contexts use video/CV**, not evidence that amateur Madrid players broadly buy editing services.
+- Talento Total's Spain trial program asks applicants to submit a 1–2 minute highlights video showing position, movement and decisions. It is an agency/trial provider; this may represent its own process rather than the whole market.
+- TransferBase and player-profile platforms offer free profiles, and amateur players can DIY using free editors; this is a serious substitute.
+- Therefore pain is plausible, paid demand remains unvalidated. Keep “paid pilots” as the only hard validation signal.
+Sources: https://futboljobs.com/oferta/futbolista-pruebas-de-acceso-a-club-de-tercera-rfef-espana-43272/ ; https://futboljobs.com/oferta/futbolistas-club-3a-rfef-espana-38826/ ; https://talentototalagency.com/ ; https://transferbase.es/oportunidades/pruebas-futbol-base
