@@ -13,6 +13,7 @@ This is the best low-capital test candidate from the research so far, not a vali
 - [Final decision memo](strategy/FINAL_DECISION_MEMO.md)
 - [Eighth-round PlayerFrame market research](research/EIGHTH_ROUND_PLAYERFRAME.md)
 - [Offer draft](product/PLAYERFRAME_OFFER.md)
+- [Blank player CV template](product/PLAYERFRAME_CV_TEMPLATE.md)
 - [Editing workflow and QA checklist](operations/PLAYERFRAME_WORKFLOW.md)
 - [Preparation and interview checklist](validation/PLAYERFRAME_PREP.md)
 - [Seventh-round shortlist and candidates](research/SEVENTH_ROUND_AND_SHORTLIST.md)
