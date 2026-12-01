@@ -6,21 +6,22 @@
 - [x] Create foundational company documents
 - [ ] Confirm repository security and settings
 
-## Phase 1: Competitive research (in progress)
+## Phase 1: Competitive / market discovery
 - [x] Map direct rights-tracking products and adjacent agency workflow tools
 - [x] Verify public features and prices from vendor pages (snapshot 1 Dec 2026)
 - [x] Second pass: campaign reporting and outreach tools
 - [x] Create preliminary opportunity scorecard
 - [x] Record community/user-pain signals with caveats
-- [ ] Review independent user feedback / complaints / ratings more deeply
+- [x] Screen alternative markets (DPP, EAA, VeriFactu, tender AI) — preliminary only
+- [ ] Review independent user feedback / complaints more deeply
 - [ ] Research small-agency workflow from independent evidence
 - [ ] Identify reachable segment, distribution channels, and barriers
-- [ ] Research narrow product wedges, not generic feature gaps
+- [ ] Continue broader search for less crowded, lower-complexity business opportunities
 - [ ] Update research with sources, confidence and limitations
 
 ## Phase 2: Validation
 - [ ] Prepare interview/research log
-- [ ] Collect 15 workflow interviews or equivalent investigations
+- [ ] Collect 15 workflow interviews or equivalent investigations for a selected candidate
 - [ ] Identify recurring pain and quantify impact
 - [ ] Find prototype testers
 - [ ] Test willingness to pay
