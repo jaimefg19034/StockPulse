@@ -19,6 +19,7 @@ Encontrar una empresa viable y diferenciada, o descartar RightsDesk sin apego al
 - [Tercera ronda: automatización de pedidos de distribuidores](research/THIRD_ROUND_MARKETS.md)
 - [Cuarta ronda: coworking, mantenimiento, asociaciones, imprentas e integración SMB](research/FOURTH_ROUND_MARKETS.md)
 - [Quinta ronda: certificaciones, courier/ePOD y reparación](research/FIFTH_ROUND_MARKETS.md)
+- [Sexta ronda: limpieza, ecommerce, fabricación, asesorías, eventos y academias](research/SIXTH_ROUND_MARKETS.md)
 - [Brief de producto provisional](product/PRODUCT_BRIEF.md)
 - [Plan de validación](validation/VALIDATION_PLAN.md)
 - [Guion de entrevista](validation/INTERVIEW_SCRIPT.md)
