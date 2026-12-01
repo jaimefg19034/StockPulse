@@ -1,12 +1,12 @@
 # RIGHTSDESK
 
-**Estado:** Investigación competitiva inicial; **NO construir todavía**  
+**Estado:** Investigación; **NO construir todavía**  
 **Presupuesto:** 0 €
 
-RightsDesk sigue siendo una hipótesis para ayudar a agencias UGC/influencer. La primera investigación encuentra competencia directa en derechos, campaign workflow, reporting y outreach. Diferenciación no demostrada.
+RightsDesk sigue siendo una hipótesis para agencias UGC/influencer. Competencia directa en derechos, campañas, reporting y outreach; diferenciación no demostrada. Estamos investigando alternativas de empresa en paralelo.
 
 ## Objetivo actual
-Investigar si existe una necesidad específica, frecuente y costosa que los productos existentes no resuelven, o descartar RightsDesk.
+Encontrar una empresa viable y diferenciada, o descartar RightsDesk sin apego al trabajo ya hecho.
 
 ## Documentación
 - [Plan de empresa](strategy/MASTER_PLAN.md)
@@ -14,6 +14,7 @@ Investigar si existe una necesidad específica, frecuente y costosa que los prod
 - [Investigación de competidores](competitors/COMPETITOR_RESEARCH.md)
 - [Evidencia de dolor de usuario](research/USER_PAIN_EVIDENCE.md)
 - [Scorecard de oportunidades](research/OPPORTUNITY_SCORECARD.md)
+- [Exploración de otros mercados](research/ALTERNATIVE_MARKETS_SCAN.md)
 - [Brief de producto provisional](product/PRODUCT_BRIEF.md)
 - [Plan de validación](validation/VALIDATION_PLAN.md)
 - [Guion de entrevista](validation/INTERVIEW_SCRIPT.md)
@@ -26,9 +27,9 @@ Investigar si existe una necesidad específica, frecuente y costosa que los prod
 - No contratar suscripciones ni comprar dominio.
 - No desarrollar hasta validar el problema.
 - Citar fuentes y separar hechos de hipótesis.
-- No guardar contratos, datos personales ni información confidencial de clientes.
+- No guardar contratos, datos personales ni información confidencial.
 - Prototipos iniciales solo con datos ficticios.
 - Si la evidencia no respalda la idea, pivotar o descartarla.
 
 ## Estado de decisión
-**NO BUILD / CONTINUE RESEARCH.** El alcance original tiene competencia directa. Investigar workflow real y un posible nicho antes de decidir.
+**NO BUILD / CONTINUE RESEARCH.** El concepto inicial no tiene una ventaja clara. Estamos ampliando búsqueda y comparando oportunidades.
