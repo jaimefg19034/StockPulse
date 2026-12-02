@@ -1,28 +1,25 @@
 # Research HQ — Task Board
 
-## Final candidate: PLAYLOOP (selected for validation only)
+## Current status: PLAYLOOP original concept paused — differentiation failed desk-research screen
 - [x] Reject PlayerFrame (too narrow)
 - [x] Broad consumer app scan (Round 9)
-- [x] Choose one final candidate: PLAYLOOP — short interactive challenge feed with shareable friend-play loop
+- [x] Select PLAYLOOP as initial validation hypothesis
 - [x] Prepare Day 1 kickoff and competitor teardown framework
-- [x] Draft three challenge-format hypotheses
-- [ ] Competitor teardown: dubdub, Gizmo, TikTok interactive, Kahoot, Quizlet, friend quiz apps, mini-game creator platforms
-- [ ] Confirm product wedge is not an existing feature/copycat
-- [ ] Finalize 3 core challenge formats based on evidence
-- [ ] Prepare free static prototype, GitHub Pages; no APIs, no spend
-- [ ] Recruit 30–50 testers (mix of non-friends and friends) and observe
-- [ ] Measure completion, share/invite rate, friend conversion, 7-day repeat use
-- [ ] Decide GO / PIVOT / KILL using validation gates in final candidate memo
+- [x] Complete first competitor desk-research screen
+- [x] Record no-go decision for original generic feed + challenge + remix proposition
+- [ ] Verify competitor availability and hands-on product flows (dubdub, Sekai, Loopit, Kahoot, Bestie, Riffgame, Wocoz, Rooms)
+- [ ] Research unmet consumer jobs and repeated frustrations beyond interactive mini-game feeds
+- [ ] Build an evidence-backed shortlist of distinct opportunity spaces
+- [ ] Score opportunities against scale, frequency, retention, distribution, defensibility, cost and feasibility
+- [ ] Select a new candidate only if evidence supports a real wedge
+- [ ] Design a zero-cost behavioral test before coding
+- [ ] Build only after the differentiated problem and test are clear
 
-## Validation targets (heuristics, not industry standards)
-- [ ] >50% first challenge completion
-- [ ] >20% share/invite among activated testers
-- [ ] >25% return within 7 days
-- [ ] Shared links produce actual friend plays
-- [ ] Feedback shows product is distinct and worth repeat use
+## Decision rule
+Do not revive the original PLAYLOOP proposition by changing its name or adding superficial features. A new direction must solve a distinct user problem or deliver a materially different outcome.
 
 ## Guardrails
 - [x] Budget = 0€
 - [ ] No spending, selling, public launch, paid API, domain, ads or payment setup before validation and explicit approval
-- [ ] Minimize personal data; no DMs or user-uploaded photos/video in MVP
+- [ ] Minimize personal data; no DMs or user-uploaded photos/video in any first prototype
 - [ ] Commercial/legal/payment steps may require guardian involvement because founder is a minor
