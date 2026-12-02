@@ -8,7 +8,7 @@
 - [x] Build first static interactive prototype with four scenario categories
 - [x] Add no-account flow, local XP/progress and shareable challenge category links
 - [x] Write product definition and 7-day validation plan
-- [x] Expand each challenge track to three decision steps
+- [x] Expand each challenge track to five decision steps (20 decision scenarios total)
 - [x] Create a neutral user-test script and anonymous scorecard
 - [ ] Run prototype on 10 target users and observe completion without coaching
 - [ ] Test shared-link friend completion
