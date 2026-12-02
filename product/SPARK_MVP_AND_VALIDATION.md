@@ -20,7 +20,7 @@ Spanish-speaking 16–30-year-olds who like competitive mobile experiences and w
 6. Compare whether the friend finished; no public profiles, chat, photo uploads or personal-data collection in the first test.
 
 ## MVP already committed
-`prototype/index.html` is a responsive, static prototype. It contains four scenario tracks, three decision steps each, local progress, XP, daily streak and share-link category routing. It uses no external API, account system or paid service. All progress stays in local browser storage.
+`prototype/index.html` is a responsive, static prototype. It contains four scenario tracks, five decision steps each, local progress, XP, daily streak and share-link category routing. It uses no external API, account system or paid service. All progress stays in local browser storage.
 
 ## What it does not yet do
 - No real multiplayer, account sync or cross-device leaderboard.
