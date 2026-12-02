@@ -1,25 +1,31 @@
-# Research HQ — Task Board
+# SPARK — Product build and validation board
 
-## Current status: PLAYLOOP original concept paused — differentiation failed desk-research screen
-- [x] Reject PlayerFrame (too narrow)
-- [x] Broad consumer app scan (Round 9)
-- [x] Select PLAYLOOP as initial validation hypothesis
-- [x] Prepare Day 1 kickoff and competitor teardown framework
-- [x] Complete first competitor desk-research screen
-- [x] Record no-go decision for original generic feed + challenge + remix proposition
-- [ ] Verify competitor availability and hands-on product flows (dubdub, Sekai, Loopit, Kahoot, Bestie, Riffgame, Wocoz, Rooms)
-- [ ] Research unmet consumer jobs and repeated frustrations beyond interactive mini-game feeds
-- [ ] Build an evidence-backed shortlist of distinct opportunity spaces
-- [ ] Score opportunities against scale, frequency, retention, distribution, defensibility, cost and feasibility
-- [ ] Select a new candidate only if evidence supports a real wedge
-- [ ] Design a zero-cost behavioral test before coding
-- [ ] Build only after the differentiated problem and test are clear
+## Current decision
+- [x] Select practical decision simulations as the next product hypothesis
+- [x] Screen direct competitors and document overlap
+- [x] Reject generic SkillUp/social-learning positioning as insufficiently differentiated
+- [x] Create a private prototype branch
+- [x] Build first static interactive prototype with four scenario categories
+- [x] Add no-account flow, local XP/progress and shareable challenge category links
+- [x] Write product definition and 7-day validation plan
+- [ ] Run prototype on 10 target users and observe completion without coaching
+- [ ] Test shared-link friend completion
+- [ ] Test voluntary repeat use over 7 days
+- [ ] Test recall/use of practical takeaways
+- [ ] Decide GO / PIVOT / NO-GO using the documented thresholds
 
-## Decision rule
-Do not revive the original PLAYLOOP proposition by changing its name or adding superficial features. A new direction must solve a distinct user problem or deliver a materially different outcome.
+## Files
+- [Prototype](prototype/index.html)
+- [Product and validation plan](product/SPARK_MVP_AND_VALIDATION.md)
+- [Competitor reality check](research/SKILLUP_COMPETITOR_REALITY_CHECK.md)
 
 ## Guardrails
-- [x] Budget = 0€
-- [ ] No spending, selling, public launch, paid API, domain, ads or payment setup before validation and explicit approval
-- [ ] Minimize personal data; no DMs or user-uploaded photos/video in any first prototype
-- [ ] Commercial/legal/payment steps may require guardian involvement because founder is a minor
+- Budget 0 €; no paid APIs, subscriptions, domain, ads or payment setup.
+- Private branch only; no public launch or selling.
+- No account system, public feed, DMs, photo/video uploads or collection of personal data in the first test.
+- No AI API dependency.
+- Avoid medical, legal, investment or crisis advice in scenarios.
+- Founder is a minor; involve a guardian before contracts, commercial launch, payments or personal-data collection.
+
+## Decision rule
+Do not expand the product until repeat use, friend completion and practical value are observed. If the thresholds fail, pivot or stop rather than adding features.
