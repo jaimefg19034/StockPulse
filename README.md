@@ -1,6 +1,6 @@
 # Research HQ — company search
 
-**Status: ORIGINAL PLAYLOOP CONCEPT PAUSED — COMPETITOR SCREEN FOUND DIRECT OVERLAP**  
+**Status: CASAALERTA SELECTED FOR €0 VALIDATION — NOT YET VALIDATED**  
 **Budget:** 0 €  
 **Research only: no selling, no spend, no public launch.**
 
@@ -8,7 +8,9 @@
 The initial PLAYLOOP idea (interactive feed + short challenges + friend sharing + creator remix) is **not differentiated enough to build**. dubdub, Sekai, Loopit, Gizmo and adjacent products already cover much of this proposition. The first competitor screen and its evidence are documented here:
 - [PLAYLOOP competitor teardown — Day 1 decision](research/PLAYLOOP_COMPETITOR_TEARDOWN_DAY1.md)
 
-PLAYLOOP remains a working research label, not a validated business or approved build. The next step is to investigate unmet consumer problems and repeated behaviors, not to copy competitors or invent a superficial differentiator.
+**Current candidate: CasaAlerta** — a Spanish-first household product-safety and recall-monitoring service using official EU/national alerts and a shared household product vault. This is selected only for free validation, not declared a proven winner. Frag Ron, ScanRecalls, RecallLookup and RecallFlag are direct/adjacent competitors; the proposed Spain/EU household workflow must be tested before any substantial build. Full decision and kill criteria: [CasaAlerta final candidate](strategy/FINAL_CANDIDATE_CASAALERTA.md).
+
+PLAYLOOP remains a rejected historical concept. Other rejected concepts remain archived; do not revive them without materially new evidence.
 
 ## Research history
 - [Original PLAYLOOP candidate memo](strategy/FINAL_CANDIDATE_PLAYLOOP.md) — historical hypothesis; original product definition paused.
