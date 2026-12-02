@@ -18,7 +18,7 @@ This is deliberately narrower than a generic learning feed, quiz app or AI tutor
 The name “SkillUp” is not cleared: an existing Skill Up app offers bite-sized social-skills lessons and AI role-play. LearnClash is also a close competitor to generic learning duels and shareable quizzes. Therefore SPARK is a temporary internal codename, and the product is not a generic quiz/AI roleplay clone.
 
 ## Prototype status
-The first static prototype has four tracks (communication, money, critical thinking and everyday decisions), two-step scenarios, immediate feedback, local XP/progress and share links. It requires no account or external API. Progress remains in the current browser's local storage. Multiplayer, cross-device sync and analytics are not implemented.
+The first static prototype has four tracks (communication, money, critical thinking and everyday decisions), five-step scenarios, immediate feedback, local XP/progress and share links. It requires no account or external API. Progress remains in the current browser's local storage. Multiplayer, cross-device sync and analytics are not implemented.
 
 ## Validation before expansion
 Test with 10 target users. Measure unassisted completion, friend-link completion, voluntary repeat use and next-day recall/use of the practical takeaway. The thresholds and kill criteria are in the validation plan. Do not build accounts, feeds, payments, AI generation or notifications before evidence.
