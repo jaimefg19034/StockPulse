@@ -8,6 +8,8 @@
 - [x] Build first static interactive prototype with four scenario categories
 - [x] Add no-account flow, local XP/progress and shareable challenge category links
 - [x] Write product definition and 7-day validation plan
+- [x] Expand each challenge track to three decision steps
+- [x] Create a neutral user-test script and anonymous scorecard
 - [ ] Run prototype on 10 target users and observe completion without coaching
 - [ ] Test shared-link friend completion
 - [ ] Test voluntary repeat use over 7 days
@@ -17,6 +19,7 @@
 ## Files
 - [Prototype](prototype/index.html)
 - [Product and validation plan](product/SPARK_MVP_AND_VALIDATION.md)
+- [User-test script](product/TEST_SESSION_SCRIPT.md)
 - [Competitor reality check](research/SKILLUP_COMPETITOR_REALITY_CHECK.md)
 
 ## Guardrails
