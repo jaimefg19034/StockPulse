@@ -1,37 +1,31 @@
-# Research HQ — company search
+# SPARK — Product lab
 
-**Status: CASAALERTA SELECTED FOR €0 VALIDATION — NOT YET VALIDATED**  
-**Budget:** 0 €  
-**Research only: no selling, no spend, no public launch.**
+**Status: private prototype built; demand not yet validated.**  
+**Budget: 0 €. Research and prototype only. No public launch, selling or paid services.**
 
-## Latest decision (2 Dec 2026)
-The initial PLAYLOOP idea (interactive feed + short challenges + friend sharing + creator remix) is **not differentiated enough to build**. dubdub, Sekai, Loopit, Gizmo and adjacent products already cover much of this proposition. The first competitor screen and its evidence are documented here:
-- [PLAYLOOP competitor teardown — Day 1 decision](research/PLAYLOOP_COMPETITOR_TEARDOWN_DAY1.md)
+## Current product hypothesis
+A practical decision-simulation experience: users practise real-life situations in short interactive scenarios, understand consequences and share the same challenge with a friend.
 
-**Current candidate: CasaAlerta** — a Spanish-first household product-safety and recall-monitoring service using official EU/national alerts and a shared household product vault. This is selected only for free validation, not declared a proven winner. Frag Ron, ScanRecalls, RecallLookup and RecallFlag are direct/adjacent competitors; the proposed Spain/EU household workflow must be tested before any substantial build. Full decision and kill criteria: [CasaAlerta final candidate](strategy/FINAL_CANDIDATE_CASAALERTA.md).
+This is deliberately narrower than a generic learning feed, quiz app or AI tutor. The initial prototype tests whether practical scenarios are more compelling and shareable than trivia.
 
-PLAYLOOP remains a rejected historical concept. Other rejected concepts remain archived; do not revive them without materially new evidence.
+## Start here
+- [Open the prototype source](prototype/index.html)
+- [Product definition and 7-day validation plan](product/SPARK_MVP_AND_VALIDATION.md)
+- [Competitor reality check](research/SKILLUP_COMPETITOR_REALITY_CHECK.md)
+- [Task board](TASKS.md)
 
-## Research history
-- [Original PLAYLOOP candidate memo](strategy/FINAL_CANDIDATE_PLAYLOOP.md) — historical hypothesis; original product definition paused.
-- [Day 1 kickoff and competitor teardown plan](strategy/PLAYLOOP_DAY1_KICKOFF.md)
-- [Challenge format hypotheses](product/PLAYLOOP_CHALLENGE_FORMATS.md) — unvalidated; do not build without redesign.
-- [Broad consumer app landscape — Round 9](research/NINTH_ROUND_BROAD_CONSUMER_LANDSCAPE.md)
-- [Research tasks](TASKS.md)
+## Important competition finding
+The name “SkillUp” is not cleared: an existing Skill Up app offers bite-sized social-skills lessons and AI role-play. LearnClash is also a close competitor to generic learning duels and shareable quizzes. Therefore SPARK is a temporary internal codename, and the product is not a generic quiz/AI roleplay clone.
 
-## Hard criteria
-- Broad addressable audience or a credible expansion path from the initial use case.
-- Frequent, meaningful user desire/problem and a reason to return.
-- Scalable product with low marginal cost.
-- Specific wedge, not a generic AI wrapper or a copy of an existing product.
-- Organic distribution that can be tested, not assumed.
-- Feasible €0 validation before spend or commercial launch.
-- Evidence must distinguish user behavior, vendor claims, anecdotes and hypotheses.
+## Prototype status
+The first static prototype has four tracks (communication, money, critical thinking and everyday decisions), five-step scenarios, immediate feedback, local XP/progress and share links. It requires no account or external API. Progress remains in the current browser's local storage. Multiplayer, cross-device sync and analytics are not implemented.
+
+## Validation before expansion
+Test with 10 target users. Measure unassisted completion, friend-link completion, voluntary repeat use and next-day recall/use of the practical takeaway. The thresholds and kill criteria are in the validation plan. Do not build accounts, feeds, payments, AI generation or notifications before evidence.
 
 ## Guardrails
-- €0 budget. No paid subscriptions, APIs, domain, ads, selling or public launch.
-- No selection based only on low competition, startup ease, trend language or “AI”.
-- No build until competitor overlap and product differentiation have been assessed.
-- Because the founder is a minor, adult involvement/legal review may be needed for public launch, contracts, accounts or monetization.
-
-**Current decision: stop the original PLAYLOOP build; continue disciplined opportunity research.**
+- 0 € spend; no paid APIs, subscriptions, domain, ads or payment setup.
+- Private branch only; no public launch or selling.
+- No DMs, public profiles, photo/video uploads or collection of personal data in the first test.
+- Avoid medical, legal, investment or crisis advice.
+- Founder is a minor; adult involvement/legal review may be needed for contracts, payments, public launch or personal-data processing.
