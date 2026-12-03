@@ -35,6 +35,11 @@
 - [ ] Browser QA: simulator sliders, mobile layout and scenario calculations
 - [x] Add Excel/CSV Data Desk with header mapping, preview, row validation and XLSX/CSV export (inventory sheet only)\n- [x] Add sales-history import (date, SKU, quantity) and calculate a transparent 30-calendar-day average demand for matching SKUs\n- [ ] Add configurable history window and incomplete-period warning/coverage checks\n- [ ] Support multi-sheet workbooks, purchase orders and supplier delivery history\n- [ ] Evaluate any future AI assistant against real tasks; never label rule-based calculations as AI
 
+
+- [x] Fix Spanish-local date parsing (avoid UTC day shift) and validate impossible calendar dates in sales history
+- [x] Refresh demand to zero for SKUs present in imported history but with no sales in the last 30 days (avoid stale demo demand)
+- [x] Unit-check ISO, Spanish date, invalid date and Excel serial parsing; full browser import QA still pending
+
 ## CEO and company organisation
 - [x] Define responsibilities and governance principles in product/STOCKPULSE_MVP.md
 - [x] Add CEO operating model and weekly cadence in company/OPERATING_MODEL.md
