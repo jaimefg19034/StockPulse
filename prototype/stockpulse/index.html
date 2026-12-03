@@ -957,7 +957,7 @@ function validatePurchaseImport(){
  if(missing.length){el.textContent="Faltan columnas obligatorias: "+missing.map(f=>f.label).join(", ")+".";
  document.getElementById("confirmPurchaseImport").disabled=true;return}
  const get=(r,k)=>mapping[k]===""||mapping[k]===undefined?"":String(r[Number(mapping[k])]??"").trim();
- const seen=new Set(),simulatedOutstanding=new Map(),simulatedDamaged=new Map();
+ const seenOrders=new Set(),receiptOccurrences=new Map(),simulatedOutstanding=new Map(),simulatedDamaged=new Map();
  purchaseImportRows.forEach((r,i)=>{
   const line=i+2;
   try{
@@ -966,15 +966,15 @@ function validatePurchaseImport(){
     const product=state.products.find(p=>String(p.sku).toLowerCase()===sku.toLowerCase()),supplierExists=state.suppliers.some(x=>x.name.toLowerCase()===supplier.toLowerCase()),key=ref.toLowerCase()+"|"+sku.toLowerCase();
     if(!ref||!supplier||!sku||!product||!supplierExists)throw Error("referencia, proveedor o SKU no reconocido");
     if(!Number.isInteger(qty)||qty<=0||!Number.isFinite(cost)||cost<0||!orderDate||!expectedDate||expectedDate<orderDate)throw Error("cantidad, coste o fechas no válidas");
-    if(seen.has(key)||state.purchaseOrders.some(o=>o.orderRef.toLowerCase()===ref.toLowerCase()&&o.sku.toLowerCase()===sku.toLowerCase()))throw Error("pedido/SKU duplicado; ya existe o aparece repetido en el archivo");
-    seen.add(key);purchaseImportValid.push({ref,supplier,sku,quantity:qty,orderDate,expectedDate,unitCost:cost});
+    if(seenOrders.has(key)||state.purchaseOrders.some(o=>o.orderRef.toLowerCase()===ref.toLowerCase()&&o.sku.toLowerCase()===sku.toLowerCase()))throw Error("pedido/SKU duplicado; ya existe o aparece repetido en el archivo");
+    seenOrders.add(key);purchaseImportValid.push({ref,supplier,sku,quantity:qty,orderDate,expectedDate,unitCost:cost});
    }else{
     const ref=get(r,"ref"),sku=get(r,"sku"),date=parseSalesDate(get(r,"date")),received=parseLocaleNumber(get(r,"received")),damagedRaw=get(r,"damaged"),damaged=damagedRaw===""?0:parseLocaleNumber(damagedRaw);
     const matches=state.purchaseOrders.filter(o=>o.orderRef.toLowerCase()===ref.toLowerCase()&&o.sku.toLowerCase()===sku.toLowerCase());
     if(!ref||!sku||matches.length!==1)throw Error("referencia + SKU no identifica una única línea de pedido");
     const o=matches[0],p=state.products.find(x=>x.sku.toLowerCase()===sku.toLowerCase()),gross=received,accepted=gross-damaged;
     if(!p||!date||date<o.orderDate||!Number.isInteger(gross)||gross<=0||!Number.isInteger(damaged)||damaged<0||damaged>gross)throw Error("fecha o cantidades recibidas/aceptadas no válidas");
-    const base=o.id+"|"+date+"|"+gross+"|"+damaged,occurrence=(seen.has(base)?seen.get(base):0)+1;seen.set(base,occurrence);
+    const base=o.id+"|"+date+"|"+gross+"|"+damaged,occurrence=(receiptOccurrences.get(base)||0)+1;receiptOccurrences.set(base,occurrence);
     const sourceKey=base+"|"+occurrence;
     if((o.receipts||[]).some(x=>x.sourceKey===sourceKey))throw Error("esta recepción ya se importó");
     const remaining=simulatedOutstanding.has(o.id)?simulatedOutstanding.get(o.id):Math.max(0,Number(o.quantity)-Number(o.acceptedQty??o.receivedQty??0)),priorDamaged=(o.receipts||[]).reduce((n,x)=>n+Number(x.damaged||0),0)+(simulatedDamaged.get(o.id)||0),maxGross=remaining>0?remaining+priorDamaged:0;
