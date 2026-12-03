@@ -1,0 +1,61 @@
+# STOCKPULSE — Product specification and build plan
+
+## Product promise
+Turn stock and sales exports into clear, explainable purchasing decisions. STOCKPULSE is a decision-support layer, not a replacement ERP.
+
+## Demo status
+The first prototype is a local, browser-only demo with fictional data. It does not connect to stores, suppliers, accounting, POS or ecommerce systems. It does not place orders or claim AI-powered forecasts.
+
+## Primary user
+Owner/operator of a small product business with physical stock, limited time, and inventory data in spreadsheets or a basic system.
+
+## MVP navigation
+1. **Command centre:** stock value, SKUs at risk, excess stock, recommendations waiting for review.
+2. **Inventory:** searchable/filterable SKU list, stock level, daily demand, cover days, lead time, reorder point and status.
+3. **Buy plan:** prioritized suggested orders with reason, quantity, supplier and estimated value; approve/edit/dismiss; export draft CSV.
+4. **Suppliers:** lead time and reliability notes (demo data only).
+5. **Insights:** demand trend, dead stock, inventory health, cash tied up.
+6. **Data desk:** sample CSV download, CSV import, validation summary, export, reset demo.
+
+## Functional requirements
+- All navigation and visible controls must work.
+- Add/edit product.
+- Record stock adjustment and sale.
+- Search, category/status filters and sorting.
+- Recalculate reorder recommendations after changes.
+- Edit reorder quantity and mark recommendation approved/dismissed.
+- Export selected purchase suggestions as CSV.
+- Import CSV with clear validation errors and preview.
+- Persist changes locally using localStorage.
+- Reset demo data with confirmation.
+- Show a clear demo-data notice and data freshness.
+- Responsive desktop/mobile layout; accessible labels and keyboard focus.
+- No fake buttons, fake integrations or automatic order sending.
+
+## Calculation model (transparent baseline)
+- Average daily demand = units sold in selected history / days in history.
+- Lead-time demand = average daily demand × supplier lead time.
+- Safety stock = average daily demand × editable buffer days (baseline buffer, not statistical service-level safety stock).
+- Reorder point = lead-time demand + safety stock.
+- Suggested quantity = max(0, target cover days × average daily demand - available stock - incoming stock).
+- Days of cover = available stock / average daily demand; if demand is zero, show "Sin ventas recientes".
+- Slow stock flag: no sales in configurable period or cover exceeds target; do not infer obsolescence without owner review.
+- Use whole units for discrete items; preserve decimals only where product unit requires it.
+- Explain every suggestion and show assumptions; no guarantee of future demand.
+
+## CEO and company organisation — later phase
+Do not appoint fictional executives or pretend the business is incorporated. Once product and pilot are validated, define responsibilities:
+- Founder / CEO: strategy, customer discovery, sales, priorities, budget and final decisions.
+- Product & technology lead: architecture, reliability, security, releases and roadmap.
+- Operations & customer success: onboarding, data quality, support and pilot outcomes.
+- Growth & partnerships: acquisition channels, content, referrals and partnerships.
+- Finance & administration: cash tracking, pricing, unit economics and legal/accounting coordination.
+Initially one founder may cover several roles; use advisors/contractors only when justified. As founder is a minor, guardian/adult support is required for legal, finance, contracts and customer-data decisions.
+Create a RACI/decision-rights table only after the actual people and availability are known.
+
+## Validation before commercialization
+- Interview 10 operators; collect no personal/business data without explicit permission.
+- Test on fictional/sanitized CSV first.
+- Secure 2 pilot expressions of interest.
+- Measure forecast error, recommendation acceptance, time saved and stockout/overstock impact.
+- No pricing claims until tested.
