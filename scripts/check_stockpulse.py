@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Fast static quality gate for the standalone STOCKPULSE prototype."""
+# Keep this dependency-free so it can run on GitHub-hosted runners.
 from html.parser import HTMLParser
 from pathlib import Path
 import re
