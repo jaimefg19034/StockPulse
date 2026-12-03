@@ -187,3 +187,8 @@
 - [ ] Añadir modelo de múltiples almacenes y saldos por almacén con migración/versionado explícito; no modificar el stock agregado hasta que la conciliación esté probada.
 - [ ] Implementar transferencias entre almacenes con estados, stock en tránsito, recepción parcial y reversión segura antes de exponerlas como operativa.
 - [ ] Seleccionar proveedor de geocodificación y routing antes de dibujar rutas viarias o mostrar distancias/ETAs. Las coordenadas actuales son manuales y no hay rutas.
+
+
+- [x] Include the primary warehouse and supplier coordinates in the full workspace backup/restore payload; validate the warehouse coordinate pair and address type before replacing local data.
+- [x] Add an "Almacenes" worksheet to the general XLSX export and include supplier WGS84 columns in the supplier worksheet.
+- [ ] Browser QA: verify the Almacenes worksheet opens correctly in Excel/LibreOffice and that legacy backups without a warehouse still restore cleanly.
