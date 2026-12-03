@@ -130,3 +130,13 @@
 
 - [x] Migrate legacy purchase records by deriving accepted quantities from saved receipt details when acceptedQty was not previously stored.
 - [x] Reconcile replacement deliveries: rejected units stay outstanding, but further gross receipts are blocked once accepted quantity fulfils the order.
+
+
+
+## Quality gate + import diagnostics — 2026-12-03
+- [x] Add downloadable CSV error reports to inventory, sales-history, purchase-order and goods-receipt validation flows. The report contains rejected-row explanations; valid rows remain separately importable.
+- [x] Add a Python static quality checker for duplicate static HTML IDs, expected inline application script, required implementation markers and Node.js syntax validation.
+- [x] Add GitHub Actions quality gate for pushes and pull requests touching STOCKPULSE or its checker.
+- [x] Add map WebGL context interruption/recovery status messaging.
+- [ ] Verify the GitHub Actions run and inspect its logs; workflow has been committed but a successful run is not yet confirmed.
+- [ ] Run real browser QA on desktop Chrome and iOS Safari; static checks do not prove map rendering, CDN availability, touch behavior or Excel compatibility.
