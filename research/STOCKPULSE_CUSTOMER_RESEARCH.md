@@ -173,3 +173,19 @@ Avoid charging per seat as the primary model if the owner values outcomes rather
 - HandiFox, [Small Business Outlook 2026](https://www.handifox.com/handifox-blog/small-business-outlook-2026-report)
 - Hack'celeration, [Software comparison](https://www.hackceleration.com/es/labs/mejor/software-gestion-inventario)
 - elige.software, [Spanish inventory software and pricing](https://elige.software/inventario/)
+
+
+## Feature benchmark refresh — 3 December 2026
+
+A current scan of small-business inventory tools reinforces that generic stock lists and low-stock alerts are table stakes, not differentiation:
+- Entry-level tools commonly advertise low-stock thresholds, reorder quantities, CSV import/export and basic reports.
+- More advanced systems compete on barcode/QR workflows, multi-location stock, purchase-order lifecycle, channel/POS synchronisation, supplier lead-time visibility and batch/serial traceability.
+- Forecasting and integrations are often tier-gated or aimed at more complex operators; trying to replicate a full ERP would expand scope and cost before product-market fit.
+
+Sources reviewed:
+- [TomsGrid — Inventory management software comparison, updated 26 Nov 2026](https://tomsgrid.com/inventory-management-software)
+- [Capterra — Inventory system capabilities and selection guidance](https://www.capterra.com/resources/recommendations-for-inventory-management-systems/)
+- [StockFlow — Product feature overview](https://www.stockflowsystems.com/)
+- [Shopify — Inventory management app features, 9 Mar 2026](https://www.shopify.com/blog/inventory-management-app)
+
+**Product decision:** keep the CSV-first decision-support wedge. Prioritise trustworthy import validation, explainable risk alerts, an audit/activity timeline, and scenario testing before barcode scanning or live integrations. Multi-location and supplier purchase-order workflows should be tested in interviews, not assumed. This is desk research, not hands-on product testing or customer validation.
