@@ -55,6 +55,10 @@
 - [x] Supplier network highlights low reliability / high delay-rate suppliers with distinct route and node styling
 - [x] Insights view and XLSX report include inbound stock value and proposed purchase spend
 - [ ] Browser QA: verify alert navigation, supplier-risk styling and six-card financial layout on mobile
+- [x] Import validates CSV/XLS/XLSX extensions and applies 20 MB / 100,000-row demo limits
+- [x] CSV export guard unit-checked against formula prefixes, ordinary text and numeric cells
+- [x] JavaScript syntax check after alert, import, map and financial analytics changes
+- [ ] Full browser E2E and real Excel/LibreOffice compatibility test remains outstanding
 ## CEO and company organisation
 - [x] Define responsibilities and governance principles in product/STOCKPULSE_MVP.md
 - [x] Add CEO operating model and weekly cadence in company/OPERATING_MODEL.md
