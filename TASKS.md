@@ -26,7 +26,7 @@
 - [x] Supplier overview and add supplier
 - [x] Insights and category capital view
 - [x] CSV inventory export and draft purchase export
-- [x] CSV template and import with quoted-field parsing and row validation\n- [x] XLSX/XLS/CSV Data Desk with automatic column mapping, editable mappings and preview\n- [x] XLSX inventory export and CSV export from Data Desk
+- [x] CSV template and import with quoted-field parsing and row validation\n- [x] XLSX/XLS/CSV Data Desk with automatic column mapping, editable mappings and preview\n- [x] XLSX inventory export and CSV export from Data Desk\n- [x] XLSX export for purchase plan and insights report
 - [x] Local browser persistence and reset demo
 - [x] Safe fallback for browser storage failures and legacy demo state
 - [ ] QA: edited purchase quantities reflected consistently in every view/export
