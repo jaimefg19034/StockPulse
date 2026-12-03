@@ -877,7 +877,7 @@ const resetBtn=document.createElement("button");resetBtn.className="btn ghost sm
   }else{
    const supplier=state.suppliers[index],node=pos(index);if(!supplier)return;
    const risk=supplier.reliability>=93?"FIABILIDAD ALTA":supplier.reliability>=85?"REVISAR FIABILIDAD":"RIESGO ELEVADO";
-   panel.innerHTML='<div class="map-detail-icon">⌖</div><div class="map-detail-copy"><span class="map-detail-kicker">PROVEEDOR · UBICACIÓN ILUSTRATIVA: '+node.city.toUpperCase()+'</span><b>'+escapeHTML(supplier.name)+'</b><small>'+escapeHTML(supplier.category)+' · Plazo '+num(supplier.lead,0)+' días · Fiabilidad '+num(supplier.reliability,0)+'% · '+num(supplier.late,0)+' retrasos registrados en datos demo.</small></div><span class="map-detail-tag">'+risk+'</span>';
+   panel.innerHTML='<div class="map-detail-icon">⌖</div><div class="map-detail-copy"><span class="map-detail-kicker">PROVEEDOR · UBICACIÓN ILUSTRATIVA: '+node.city.toUpperCase()+'</span><b>'+escapeHTML(supplier.name)+'</b><small>'+escapeHTML(supplier.category)+' · Plazo '+num(supplier.lead,0)+' días · Fiabilidad '+num(supplier.reliability,0)+'% · '+num(supplier.late,0)+' retrasos indicados en la ficha del proveedor.</small></div><span class="map-detail-tag">'+risk+'</span>';
    label.textContent="PROVEEDOR SELECCIONADO · "+node.city.toUpperCase();selected=index;
   }
   svg.querySelectorAll("[data-map-supplier],[data-map-hub]").forEach(n=>n.classList.toggle("selected",n.dataset.mapHub==="true"?selected==="hub":Number(n.dataset.mapSupplier)===selected));
