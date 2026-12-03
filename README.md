@@ -9,7 +9,7 @@ A practical decision-simulation experience: users practise real-life situations 
 This is deliberately narrower than a generic learning feed, quiz app or AI tutor. The initial prototype tests whether practical scenarios are more compelling and shareable than trivia.
 
 ## Start here
-- [Open the prototype source](prototype/index.html)
+- [Open the prototype source](prototype/index.html) (GitHub displays HTML as code; download the file and open it in a browser to run it)
 - [Product definition and 7-day validation plan](product/SPARK_MVP_AND_VALIDATION.md)
 - [Competitor reality check](research/SKILLUP_COMPETITOR_REALITY_CHECK.md)
 - [Task board](TASKS.md)
