@@ -300,7 +300,7 @@ tbody tr:hover{background:#19314955}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
-</style>
+ .coverage-check{display:flex;align-items:flex-start;gap:10px;margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0b1523;color:#b8cadd;font-size:12px;line-height:1.5}.coverage-check input{accent-color:var(--cyan);margin-top:2px;flex:none}\n</style>
 </head>
 <body>
 <div class="shell">
@@ -450,7 +450,7 @@ const seedSuppliers=[
 ];
 const KEY="stockpulse_demo_v1";
 let state=loadState(), modalAction=null;
-function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.products)&&Array.isArray(x.suppliers)){x.decisions=x.decisions&&typeof x.decisions==="object"?x.decisions:{};x.history=Array.isArray(x.history)?x.history:[];x.salesHistory=Array.isArray(x.salesHistory)?x.salesHistory:[];return x}}catch(e){}return {products:seedProducts.map(x=>({...x})),suppliers:seedSuppliers.map(x=>({...x})),decisions:{},history:[],salesHistory:[]}}
+function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.products)&&Array.isArray(x.suppliers)){x.decisions=x.decisions&&typeof x.decisions==="object"?x.decisions:{};x.history=Array.isArray(x.history)?x.history:[];x.salesHistory=Array.isArray(x.salesHistory)?x.salesHistory:[];x.salesCoverage=x.salesCoverage&&typeof x.salesCoverage==="object"?x.salesCoverage:null;return x}}catch(e){}return {products:seedProducts.map(x=>({...x})),suppliers:seedSuppliers.map(x=>({...x})),decisions:{},history:[],salesHistory:[],salesCoverage:null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast("No se pudieron guardar los cambios en este navegador.")}render()}
 function money(n){return new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n||0)}
 function num(n,d=1){return new Intl.NumberFormat("es-ES",{maximumFractionDigits:d}).format(n||0)}
@@ -547,7 +547,7 @@ function renderDataQuality(){
  const stateEl=document.getElementById("dataQualityState");
  stateEl.textContent=!hist.length?"MODO DEMO":daysSince<=3?"DATOS RECIENTES":daysSince<=14?"REVISAR ACTUALIDAD":"DATOS ANTIGUOS";
  stateEl.className="intel-state "+(!hist.length?"neutral":daysSince<=3?"fresh":daysSince<=14?"warn":"stale");
- document.getElementById("qualityCaveat").textContent=!hist.length?"Las recomendaciones actuales usan datos ficticios. Importa un historial de ventas para basar la demanda en transacciones observadas.":"La cobertura mide SKU con al menos una transacción importada, no la integridad del archivo. La media de demanda supone que el historial de los últimos 30 días está completo.";
+ document.getElementById("qualityCaveat").textContent=!hist.length?"Las recomendaciones actuales usan datos ficticios. Importa un historial de ventas para basar la demanda en transacciones observadas.":state.salesCoverage?"Periodo de cálculo: "+state.salesCoverage.start+" a "+state.salesCoverage.end+" ("+(Math.max(1,Math.round((Date.parse(state.salesCoverage.end+"T00:00:00Z")-Date.parse(state.salesCoverage.start+"T00:00:00Z"))/86400000)+1))+" días). "+(state.salesCoverage.complete?"El usuario confirmó que el archivo incluye todas las ventas y referencias; los SKU sin transacciones se calculan como cero.":"Cobertura parcial/no confirmada: solo se actualizan SKU con transacciones en el periodo. La ausencia de filas no se interpreta como demanda cero."):"La cobertura mide SKU con al menos una transacción importada, no la integridad del archivo.";
 }
 function renderInventory(){const cats=[...new Set(state.products.map(p=>p.category))];const cf=document.getElementById("categoryFilter");const selected=cf.value;cf.innerHTML='<option value="">Todas las categorías</option>'+cats.map(c=>'<option>'+c+'</option>').join("");cf.value=selected;const q=(document.getElementById("search").value||"").toLowerCase(),cat=cf.value,st=document.getElementById("statusFilter").value;let ps=state.products.filter(p=>(!q||(p.name+" "+p.sku).toLowerCase().includes(q))&&(!cat||p.category===cat)&&(!st||calc(p).status===st));document.getElementById("inventoryCount").textContent=ps.length+" referencias";document.getElementById("inventoryRows").innerHTML=ps.length?ps.map(p=>{const c=calc(p);return '<tr><td><div class="prod"><div class="picon">▦</div><div><b>'+p.name+'</b><small>'+p.sku+'</small></div></div></td><td>'+p.category+'</td><td><b>'+p.stock+'</b>'+(p.incoming?'<small style="color:#7d91a9"> +'+p.incoming+' entrantes</small>':'')+'</td><td>'+num(p.daily)+'</td><td>'+(isFinite(c.cover)?num(c.cover)+' d':'—')+'</td><td>'+num(c.point)+'</td><td>'+pill(c.status)+'</td><td><button class="btn small" data-adjust="'+p.id+'">Ajustar</button> <button class="btn small ghost" data-edit="'+p.id+'">Editar</button></td></tr>'}).join(""):'<tr><td colspan="8"><div class="empty">No hay productos con esos filtros.</div></td></tr>'}
 function renderBuy(){const ps=state.products.map(p=>({...p,c:calc(p)})).filter(p=>p.c.qty>0).sort((a,b)=>a.c.cover-b.c.cover);const pending=ps.filter(p=>!state.decisions[p.id]);const total=ps.reduce((a,p)=>a+(p._override??p.c.qty)*p.cost,0);document.getElementById("buyMetrics").innerHTML=[["REFERENCIAS A REPONER",ps.length],["PENDIENTES DE REVISIÓN",pending.length],["VALOR ESTIMADO",money(total)],["URGENTES",ps.filter(p=>p.c.status==="critical").length]].map((x,i)=>'<div class="metric"><div class="label">'+x[0]+'</div><div class="value '+(i===3?"redc":"accent")+'">'+x[1]+'</div><div class="foot">Según datos demo actuales</div></div>').join("");document.getElementById("recommendations").innerHTML=ps.length?ps.map(p=>{const d=state.decisions[p.id];return '<article class="rec"><div><h3>'+p.name+' <span class="sub">· '+p.sku+'</span></h3><p>'+p.supplier+' · '+(isFinite(p.c.cover)?num(p.c.cover)+' días de cobertura':'sin ventas')+' · plazo proveedor '+p.lead+' días</p><div class="recmeta">'+pill(p.c.status)+'<span class="pill neutral">Punto pedido: '+num(p.c.point)+'</span><span class="pill neutral">Entrante: '+p.incoming+'</span></div><p style="margin-top:8px;color:#b8cadd">Motivo: stock disponible + entrante ('+(p.stock+p.incoming)+') frente a demanda estimada durante plazo y colchón ('+num(p.c.point)+'). Objetivo: '+(p.lead+p.buffer+7)+' días de cobertura.</p></div><div class="recnum"><strong>+'+(p._override??p.c.qty)+'</strong><small>unidades sugeridas</small><div class="sub">'+money((p._override??p.c.qty)*p.cost)+'</div><div class="recactions">'+(d?'<button class="btn small ghost" data-undecide="'+p.id+'">Deshacer</button>':'<button class="btn small" data-editqty="'+p.id+'">Editar</button><button class="btn small primary" data-approve="'+p.id+'">Revisada ✓</button>')+'</div></div></article>'}).join(""):'<div class="empty">No hay reposiciones sugeridas con los datos actuales.</div>'}
@@ -666,7 +666,7 @@ let importSourceName="";
 function normHeader(s){return String(s??"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[_\-]+/g," ").replace(/\s+/g," ")}
 function guessMapping(headers){const map={};for(const field of importFields){const ix=headers.findIndex(h=>field.aliases.map(normHeader).includes(normHeader(h)));map[field.key]=ix>=0?String(ix):""}return map}
 
-let salesImportRows=[],salesImportHeaders=[],salesMapping={},salesValidated=[],salesImportWorkbook=null,salesImportSheetName="";
+let salesImportRows=[],salesImportHeaders=[],salesMapping={},salesValidated=[],salesImportWorkbook=null,salesImportSheetName="",salesCoverageValidated=null;
 function renderSalesHistory(){
  const hist=state.salesHistory||[],now=new Date(),start=new Date(now);start.setDate(start.getDate()-29);start.setHours(0,0,0,0);
  const last30=hist.filter(x=>{const d=new Date(x.date);return d>=start&&d<=now});
@@ -700,24 +700,27 @@ function openSalesMapping(){
  const sheetPicker=salesImportWorkbook&&salesImportWorkbook.SheetNames.length>1?'<div class="formrow" style="margin-bottom:12px"><label>Hoja del libro Excel</label><select class="field sales-sheet">'+salesImportWorkbook.SheetNames.map(n=>'<option value="'+escapeHTML(n)+'"'+(n===salesImportSheetName?" selected":"")+'">'+escapeHTML(n)+'</option>').join("")+'</select></div>':"";
  const opts='<option value="">— Seleccionar columna —</option>'+salesImportHeaders.map((h,i)=>'<option value="'+i+'">'+escapeHTML(h)+'</option>').join("");
  document.getElementById("importFileLabel").textContent="Historial de ventas · "+salesImportRows.length+" filas";
- document.getElementById("importWizardBody").innerHTML=sheetPicker+'<div class="notice">Asigna SKU, fecha y unidades. Se agruparán las transacciones por referencia y se calculará la demanda media de los últimos 30 días.</div><div class="formgrid">'+fields.map(([k,l])=>'<div class="formrow"><label>'+l+' · obligatorio</label><select class="field sales-map" data-field="'+k+'">'+opts+'</select></div>').join("")+'</div><div class="tablewrap" style="margin-top:14px"><table><thead><tr>'+salesImportHeaders.map(h=>'<th>'+escapeHTML(h)+'</th>').join("")+'</tr></thead><tbody>'+salesImportRows.slice(0,6).map(r=>'<tr>'+salesImportHeaders.map((_,i)=>'<td>'+escapeHTML(r[i]??"")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><div class="notice" id="salesValidation" style="margin-top:12px"></div>';
+ document.getElementById("importWizardBody").innerHTML=sheetPicker+'<div class="notice">Indica el periodo que cubre el archivo. La demanda diaria se calculará sobre esos días, no sobre un supuesto fijo de 30. Si faltan ventas o referencias, deja desmarcada la confirmación de historial completo.</div><div class="formgrid">'+fields.map(([k,l])=>'<div class="formrow"><label>'+l+' · obligatorio</label><select class="field sales-map" data-field="'+k+'">'+opts+'</select></div>').join("")+'<div class="formrow"><label>Inicio del periodo cubierto</label><input class="field" id="salesCoverageStart" type="date"></div><div class="formrow"><label>Fin del periodo cubierto</label><input class="field" id="salesCoverageEnd" type="date"></div></div><label class="coverage-check"><input id="salesCoverageComplete" type="checkbox"> Confirmo que el archivo contiene todas las ventas del periodo y todas las referencias, también las que vendieron cero unidades.</label><div class="tablewrap" style="margin-top:14px"><table><thead><tr>'+salesImportHeaders.map(h=>'<th>'+escapeHTML(h)+'</th>').join("")+'</tr></thead><tbody>'+salesImportRows.slice(0,6).map(r=>'<tr>'+salesImportHeaders.map((_,i)=>'<td>'+escapeHTML(r[i]??"")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><div class="notice" id="salesValidation" style="margin-top:12px"></div>';
  document.querySelectorAll(".sales-map").forEach(s=>s.value=salesMapping[s.dataset.field]??"");
+ const dateIndex=Number(salesMapping.date),dateKeys=salesImportRows.map(r=>parseSalesDate(r[dateIndex])).filter(Boolean).sort();
+ document.getElementById("salesCoverageStart").value=dateKeys[0]||"";document.getElementById("salesCoverageEnd").value=dateKeys[dateKeys.length-1]||"";
  document.getElementById("confirmImport").textContent="Importar ventas";
  document.getElementById("importWizard").classList.add("open");validateSalesImport();
 }
 function validateSalesImport(){
  salesMapping={};document.querySelectorAll(".sales-map").forEach(s=>salesMapping[s.dataset.field]=s.value);
  salesValidated=[];const missing=["sku","date","quantity"].filter(k=>salesMapping[k]==="");
+ const rangeStart=document.getElementById("salesCoverageStart")?.value||"",rangeEnd=document.getElementById("salesCoverageEnd")?.value||"",complete=!!document.getElementById("salesCoverageComplete")?.checked;
  const errors=[],today=new Date(),todayKey=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
- if(missing.length){document.getElementById("salesValidation").textContent="Selecciona las tres columnas obligatorias.";document.getElementById("confirmImport").disabled=true;return}
+ if(missing.length||!rangeStart||!rangeEnd||rangeStart>rangeEnd){document.getElementById("salesValidation").textContent=missing.length?"Selecciona las tres columnas obligatorias.":"Indica un periodo válido: fecha inicial y final, en ese orden.";document.getElementById("confirmImport").disabled=true;return}
  salesImportRows.forEach((r,i)=>{
   const sku=String(r[Number(salesMapping.sku)]??"").trim(),date=parseSalesDate(r[Number(salesMapping.date)]),quantity=parseLocaleNumber(r[Number(salesMapping.quantity)]);
-  if(!sku||!date||date>todayKey||!Number.isFinite(quantity)||quantity<0){errors.push("Fila "+(i+2)+(date>todayKey?" con fecha futura":" inválida"));return}
+  if(!sku||!date||date>todayKey||date<rangeStart||date>rangeEnd||!Number.isFinite(quantity)||quantity<0){errors.push("Fila "+(i+2)+(date>todayKey?" con fecha futura":date&&(date<rangeStart||date>rangeEnd)?" fuera del periodo":" inválida"));return}
   salesValidated.push({sku,date,quantity});
  });
- document.getElementById("salesValidation").textContent=salesValidated.length+" transacciones válidas · "+errors.length+" filas descartadas. "+errors.slice(0,3).join("; ");
+ salesCoverageValidated={start:rangeStart,end:rangeEnd,complete};
+ document.getElementById("salesValidation").textContent=salesValidated.length+" transacciones válidas · "+errors.length+" filas descartadas · periodo "+rangeStart+" a "+rangeEnd+(complete?" · cobertura completa confirmada":" · cobertura parcial/no confirmada")+". "+errors.slice(0,3).join("; ");
  document.getElementById("confirmImport").disabled=salesValidated.length===0;
- document.getElementById("confirmImport").textContent="Importar "+salesValidated.length+" ventas";
 }
 async function handleSalesFile(file){
  salesImportWorkbook=null;salesImportSheetName="";
@@ -732,7 +735,7 @@ async function handleSalesFile(file){
 }
 document.getElementById("uploadSales").onclick=()=>document.getElementById("salesFile").click();
 document.getElementById("salesFile").addEventListener("change",e=>{const file=e.target.files[0];if(file)handleSalesFile(file);e.target.value=""});
-document.getElementById("importWizardBody").addEventListener("change",e=>{if(e.target.matches(".sales-sheet")){salesImportSheetName=e.target.value;const rows=XLSX.utils.sheet_to_json(salesImportWorkbook.Sheets[salesImportSheetName],{header:1,defval:"",raw:false}).filter(r=>r.some(v=>String(v??"").trim()!==""));if(rows.length<2){toast("La hoja seleccionada no contiene encabezados y datos.");return}salesImportHeaders=rows[0].map((v,i)=>String(v??"").trim()||("Columna "+(i+1)));salesImportRows=rows.slice(1);salesMapping=salesGuess(salesImportHeaders);openSalesMapping()}else if(e.target.matches(".sales-map"))validateSalesImport()});
+document.getElementById("importWizardBody").addEventListener("change",e=>{if(e.target.matches("#salesCoverageStart,#salesCoverageEnd,#salesCoverageComplete"))validateSalesImport();else if(e.target.matches(".sales-sheet")){salesImportSheetName=e.target.value;const rows=XLSX.utils.sheet_to_json(salesImportWorkbook.Sheets[salesImportSheetName],{header:1,defval:"",raw:false}).filter(r=>r.some(v=>String(v??"").trim()!==""));if(rows.length<2){toast("La hoja seleccionada no contiene encabezados y datos.");return}salesImportHeaders=rows[0].map((v,i)=>String(v??"").trim()||("Columna "+(i+1)));salesImportRows=rows.slice(1);salesMapping=salesGuess(salesImportHeaders);openSalesMapping()}else if(e.target.matches(".sales-map"))validateSalesImport()});
 document.getElementById("confirmImport").addEventListener("click",()=>{
  if(!document.querySelector(".sales-map"))return;
  validateSalesImport();if(!salesValidated.length)return;
@@ -744,10 +747,11 @@ document.getElementById("confirmImport").addEventListener("click",()=>{
   const sourceKey=base+"|"+occurrences[base];
   if(!existing.has(sourceKey)){state.salesHistory.push({...x,sourceKey});existing.add(sourceKey);addedSales++}
  });
- const now=new Date(),start=new Date(now);start.setDate(start.getDate()-29);start.setHours(0,0,0,0);
- const totals={},historySkus=new Set();state.salesHistory.forEach(x=>{const key=String(x.sku).toLowerCase();historySkus.add(key);const d=new Date(x.date);if(d>=start&&d<=now)totals[key]=(totals[key]||0)+x.quantity});
- let updated=0;state.products.forEach(p=>{const key=String(p.sku).toLowerCase();if(historySkus.has(key)){p.daily=(totals[key]||0)/30;p.demandSource="sales_history_30d";updated++}});
- state.history.push({type:"sales_import",detail:addedSales+" transacciones nuevas · "+updated+" referencias actualizadas",date:new Date().toISOString()});
+ const coverage=salesCoverageValidated||{start:"",end:"",complete:false};state.salesCoverage={...coverage,importedAt:new Date().toISOString()};
+ const periodDays=Math.max(1,Math.round((Date.parse(coverage.end+"T00:00:00Z")-Date.parse(coverage.start+"T00:00:00Z"))/86400000)+1);
+ const totals={},periodSkus=new Set();state.salesHistory.forEach(x=>{const key=String(x.sku).trim().toLowerCase();if(x.date>=coverage.start&&x.date<=coverage.end){periodSkus.add(key);totals[key]=(totals[key]||0)+Number(x.quantity||0)}});
+ let updated=0;state.products.forEach(p=>{const key=String(p.sku).trim().toLowerCase();if(periodSkus.has(key)||coverage.complete){p.daily=(totals[key]||0)/periodDays;p.demandSource="sales_history_period";updated++}});
+ state.history.push({type:"sales_import",detail:addedSales+" transacciones nuevas · "+updated+" referencias actualizadas · "+coverage.start+" a "+coverage.end,date:new Date().toISOString()});
  closeImportWizard();save();renderSalesHistory();toast(addedSales+" ventas nuevas. Demanda actualizada para "+updated+" SKU.");
 });
 document.getElementById("downloadSalesTemplate").onclick=()=>download("stockpulse-plantilla-ventas.csv",csv([["date","sku","quantity"],[new Date().toISOString().slice(0,10),"SKU-001",4]]));
