@@ -78,3 +78,7 @@ The demo now has a dedicated Data Desk. It accepts .xlsx, .xls and .csv files, r
 
 ## AI integrity rule
 Do not label formulas, rule-based alerts or scenario calculations as AI. Genuine AI assistance would require a model/backend, explicit data-processing consent, security controls, cost limits and evaluation against real business workflows. Prioritise trustworthy source data, traceable calculations and measurable accuracy before adding a generative assistant.
+
+
+## Sales history import (3 December 2026)
+The Data Desk now accepts a second workbook/CSV flow for sales transactions. Required columns are SKU, date and quantity; common Spanish/English headers are suggested and can be remapped. Valid rows are stored in browser localStorage, with repeat-import protection for identical file rows. The last-30-calendar-day units are divided by 30 to calculate average daily demand for matching inventory SKUs; this replaces the previous daily-demand input for those SKUs and is tagged internally as sales-history-derived. The demand trend chart uses imported transaction dates when any sales history exists. Users can export the transaction history as CSV. This calculation assumes the imported file is a complete sales record for the selected period; partial exports will understate demand. It is not a forecast and does not infer missing sales. Manual browser QA remains required.
