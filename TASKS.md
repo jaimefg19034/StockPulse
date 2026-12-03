@@ -98,3 +98,16 @@
 - [x] Keep the map explicitly illustrative; no real coordinates, geocoding, GPS, live tracking or actual route distances are implied.
 - [ ] Browser QA: check SVG animation performance, map crop/labels on iPhone and desktop, pointer/touch drag, reduced-motion behavior and route toggle after supplier edits.
 - [ ] Visual QA: review every dashboard view at 390px, tablet and desktop widths; compare hierarchy, contrast, density, focus states and empty/error states.
+
+
+## Real geographic map v4 — 2026-12-03
+- [x] Replace the schematic Iberia SVG with MapLibre GL JS and real OpenStreetMap raster cartography.
+- [x] Start centered on the Iberian Peninsula; add a world view using MapLibre globe projection, plus zoom, navigation and scale controls.
+- [x] Keep visible OpenStreetMap attribution and use the standard HTTPS tile endpoint without bulk download or prefetch.
+- [x] Remove fictional supplier city anchors and synthetic routes. Plot supplier markers only when both valid latitude and longitude are explicitly present.
+- [x] Add optional WGS84 latitude/longitude fields to the supplier creation form and validate coordinate ranges; empty/null coordinates are not treated as 0,0.
+- [x] Add live counts for located and unlocated suppliers; resize the map when the Suppliers view becomes visible.
+- [ ] Browser QA: verify MapLibre ESM/CDN load, tile loading/CORS, WebGL on iOS Safari and desktop, globe projection, attribution visibility, map resize, marker selection and offline/error states.
+- [ ] Add an optional real warehouse/hub coordinate in company settings before drawing actual supplier-to-warehouse routes.
+- [ ] Before commercial launch or meaningful traffic, select a production tile provider or self-host; do not assume public OSM tile servers provide an SLA.
+- [ ] Consider address geocoding only after selecting a provider and complying with its usage policy; never bulk geocode the supplier list without authorization.
