@@ -38,10 +38,15 @@ with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
 required = [
     "MapLibre GL JS", "tile.openstreetmap.org", "OpenStreetMap contributors",
     "attachImportErrorReport", "validatePurchaseImport", "validateSalesImport",
-    "stockpulseRefreshMap", "webglcontextlost",
+    "stockpulseRefreshMap", "webglcontextlost", "salesUnitsLabel", "salesCoverage",
 ]
 missing = [item for item in required if item not in source]
 if missing:
     raise SystemExit("Missing required implementation markers: " + ", ".join(missing))
+
+forbidden = ["<b\' + escapeHTML", "<small\' + escapeHTML", "<td\' + escapeHTML"]
+found = [item for item in forbidden if item in source]
+if found:
+    raise SystemExit("Malformed dynamic HTML fragments remain: " + ", ".join(found))
 
 print(f"STOCKPULSE static checks passed: {len(collector.ids)} HTML IDs, {len(scripts[0])} inline JS characters.")
