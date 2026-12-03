@@ -100,3 +100,12 @@ The purchase and receiving register now accepts CSV, XLSX and XLS workbooks (20 
 Reconciliation logic permits replacement deliveries for previously rejected units while ensuring accepted stock never exceeds the ordered quantity. On-hand stock and inbound stock change only by accepted quantities. Legacy local purchase records derive accepted quantities from their saved receipt details when possible. The user must still verify that the workbook covers the intended supplier/order period and that column mappings are correct.
 
 Not yet included: automatic order-to-receipt sheet matching, multiple currencies, returns/credit notes, purchase-order status from supplier systems, multi-SKU document-level OTIF, partial shipment promises, and integrations. Manual browser QA and spreadsheet round-trip testing remain outstanding.
+
+
+
+## Import diagnostics and real-map status — 3 December 2026
+Inventory, sales-history, purchase-order and goods-receipt validation now offer a downloadable CSV report explaining rejected rows. The user can correct source data and retry rather than relying only on a short on-screen error summary. The valid rows remain independently importable. The standalone app also reports WebGL context interruption and recovery states for the map.
+
+The supplier map uses MapLibre GL JS with real OpenStreetMap raster tiles. It opens on the Iberian Peninsula and can switch to a globe view. Supplier pins are shown only for explicitly stored, range-validated WGS84 coordinates; no demo supplier is assigned a fabricated location. A user can select a map point and copy its coordinates into a new supplier record. This does not geocode an address, calculate road routes, or track shipments. Public OSM tiles are a prototype dependency, not a production SLA.
+
+A GitHub Actions static quality gate now checks duplicate static HTML IDs, the inline application script, expected implementation markers and JavaScript syntax with Node.js. It is not a browser test. The app still needs hands-on desktop and iOS Safari testing, including Excel round-trip checks. The demo remains localStorage-only with fictional data unless a user imports their own file; imported files are processed in the browser and are not uploaded to a STOCKPULSE server.
