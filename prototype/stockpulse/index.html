@@ -425,11 +425,11 @@ function openSalesMapping(){
 function validateSalesImport(){
  salesMapping={};document.querySelectorAll(".sales-map").forEach(s=>salesMapping[s.dataset.field]=s.value);
  salesValidated=[];const missing=["sku","date","quantity"].filter(k=>salesMapping[k]==="");
- const errors=[];
+ const errors=[],today=new Date(),todayKey=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
  if(missing.length){document.getElementById("salesValidation").textContent="Selecciona las tres columnas obligatorias.";document.getElementById("confirmImport").disabled=true;return}
  salesImportRows.forEach((r,i)=>{
   const sku=String(r[Number(salesMapping.sku)]??"").trim(),date=parseSalesDate(r[Number(salesMapping.date)]),quantity=parseLocaleNumber(r[Number(salesMapping.quantity)]);
-  if(!sku||!date||!Number.isFinite(quantity)||quantity<0){errors.push("Fila "+(i+2)+" inválida");return}
+  if(!sku||!date||date>todayKey||!Number.isFinite(quantity)||quantity<0){errors.push("Fila "+(i+2)+(date>todayKey?" con fecha futura":" inválida"));return}
   salesValidated.push({sku,date,quantity});
  });
  document.getElementById("salesValidation").textContent=salesValidated.length+" transacciones válidas · "+errors.length+" filas descartadas. "+errors.slice(0,3).join("; ");
