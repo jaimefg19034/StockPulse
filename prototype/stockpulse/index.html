@@ -504,9 +504,9 @@ tbody tr:hover{background:#19314955}
 <div class="panel" style="margin-top:16px"><div class="panelhead"><div><h2>Historial de ventas</h2><div class="sub">Importa transacciones reales para calcular la demanda media de cada SKU</div></div><span class="pill good" id="salesHistoryBadge">SIN HISTORIAL</span></div>
 <div class="toolbar"><button class="btn primary" id="uploadSales">↑ Importar historial de ventas</button><button class="btn" id="downloadSalesTemplate">↓ Plantilla ventas</button><button class="btn" id="exportSalesXlsx">↓ Ventas Excel</button><button class="btn" id="exportSalesCsv">↓ Ventas CSV</button></div>
 <input id="salesFile" type="file" accept=".xlsx,.xls,.csv,text/csv" hidden>
-<div class="grid4" style="margin-top:14px"><div class="metric"><div class="label">TRANSACCIONES</div><div class="value" id="salesTransactionCount">0</div><div class="foot">Filas válidas importadas</div></div><div class="metric"><div class="label">UNIDADES (30 DÍAS)</div><div class="value" id="salesUnits30">0</div><div class="foot">Ventas con fecha en los últimos 30 días</div></div><div class="metric"><div class="label">SKUS CON VENTAS</div><div class="value" id="salesSkuCount">0</div><div class="foot">Referencias identificadas</div></div><div class="metric"><div class="label">ÚLTIMA FECHA</div><div class="value" id="salesLastDate">—</div><div class="foot">Última transacción importada</div></div></div>
+<div class="grid4" style="margin-top:14px"><div class="metric"><div class="label">TRANSACCIONES</div><div class="value" id="salesTransactionCount">0</div><div class="foot">Filas válidas importadas</div></div><div class="metric"><div class="label" id="salesUnitsLabel">UNIDADES (30 DÍAS)</div><div class="value" id="salesUnits30">0</div><div class="foot" id="salesUnitsFoot">Ventas registradas en los últimos 30 días</div></div><div class="metric"><div class="label">SKUS CON VENTAS</div><div class="value" id="salesSkuCount">0</div><div class="foot">Referencias identificadas</div></div><div class="metric"><div class="label">ÚLTIMA FECHA</div><div class="value" id="salesLastDate">—</div><div class="foot">Última transacción importada</div></div></div>
 <div class="notice" style="margin-top:12px">Al importar, STOCKPULSE calcula la media diaria con los últimos 30 días naturales hasta hoy y actualiza la demanda diaria de los SKU coincidentes. Si el historial no cubre 30 días completos, la media puede infravalorar la demanda: revisa el periodo antes de tomar decisiones. No se inventan ventas para días sin registros.</div>
-<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>SKU</th><th>Unidades 30 días</th><th>Media diaria</th><th>Periodo observado</th></tr></thead><tbody id="salesHistoryRows"></tbody></table></div></div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>SKU</th><th id="salesPeriodUnitsHead">Unidades del periodo</th><th id="salesPeriodAvgHead">Media diaria</th><th id="salesPeriodObservedHead">Periodo observado</th></tr></thead><tbody id="salesHistoryRows"></tbody></table></div></div>
 <div class="panel" style="margin-top:16px" id="purchaseControlPanel">
 <div class="panelhead"><div><h2>Órdenes de compra y recepciones</h2><div class="sub">Registra pedidos reales, recepciones parciales y diferencias. El stock solo aumenta con unidades aceptadas.</div></div><span class="pill neutral" id="poCountBadge">0 LÍNEAS</span></div>
 <div class="toolbar"><button class="btn primary" id="createPurchaseOrder">＋ Registrar pedido</button><button class="btn" id="importPurchaseWorkbook">↑ Importar pedidos / recepciones</button><button class="btn" id="downloadPurchaseOrderTemplate">↓ Plantilla pedidos</button><button class="btn" id="downloadPurchaseReceiptTemplate">↓ Plantilla recepciones</button><input id="purchaseWorkbookFile" type="file" accept=".xlsx,.xls,.csv,text/csv" hidden><button class="btn" id="exportPurchasingCsv">↓ Exportar CSV</button><button class="btn" id="exportPurchasingXlsx">↓ Exportar Excel</button></div>
@@ -785,17 +785,28 @@ function guessMapping(headers){const map={};for(const field of importFields){con
 
 let salesImportRows=[],salesImportHeaders=[],salesMapping={},salesValidated=[],salesImportWorkbook=null,salesImportSheetName="",salesCoverageValidated=null;
 function renderSalesHistory(){
- const hist=state.salesHistory||[],now=new Date(),start=new Date(now);start.setDate(start.getDate()-29);start.setHours(0,0,0,0);
- const last30=hist.filter(x=>{const d=new Date(x.date);return d>=start&&d<=now});
- const units=last30.reduce((a,x)=>a+x.quantity,0),skus=new Set(last30.map(x=>x.sku));
- const latest=hist.map(x=>new Date(x.date)).filter(d=>!isNaN(d)).sort((a,b)=>b-a)[0];
+ const hist=Array.isArray(state.salesHistory)?state.salesHistory:[];
+ const coverage=state.salesCoverage;
+ const nowKey=parseSalesDate(new Date());
+ const startKey=coverage?.start||(()=>{const d=new Date();d.setDate(d.getDate()-29);return parseSalesDate(d)})();
+ const endKey=coverage?.end||nowKey;
+ const periodDays=Math.max(1,Math.round((Date.parse(endKey+"T00:00:00Z")-Date.parse(startKey+"T00:00:00Z"))/86400000)+1);
+ const periodRows=hist.filter(x=>x.date>=startKey&&x.date<=endKey);
+ const units=periodRows.reduce((a,x)=>a+Number(x.quantity||0),0),skus=new Set(periodRows.map(x=>x.sku));
+ const latest=hist.map(x=>String(x.date||"")).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort().at(-1);
  document.getElementById("salesTransactionCount").textContent=hist.length;
  document.getElementById("salesUnits30").textContent=num(units,0);
  document.getElementById("salesSkuCount").textContent=skus.size;
- document.getElementById("salesLastDate").textContent=latest?latest.toLocaleDateString("es-ES"):"—";
+ document.getElementById("salesLastDate").textContent=latest?new Date(latest+"T12:00:00").toLocaleDateString("es-ES"):"—";
  document.getElementById("salesHistoryBadge").textContent=hist.length?hist.length+" REGISTROS":"SIN HISTORIAL";
- const grouped={};last30.forEach(x=>{grouped[x.sku]=(grouped[x.sku]||0)+x.quantity});
- document.getElementById("salesHistoryRows").innerHTML=Object.entries(grouped).map(([sku,q])=>'<tr><td>'+escapeHTML(sku)+'</td><td>'+num(q,0)+'</td><td>'+num(q/30,2)+'</td><td>30 días naturales</td></tr>').join("")||'<tr><td colspan="4"><div class="empty">Importa un historial para ver la demanda real.</div></td></tr>';
+ const label=document.getElementById("salesUnitsLabel"),foot=document.getElementById("salesUnitsFoot"),head=document.getElementById("salesPeriodUnitsHead"),avg=document.getElementById("salesPeriodAvgHead"),period=document.getElementById("salesPeriodObservedHead");
+ if(label)label.textContent=coverage?"UNIDADES (PERIODO)":"UNIDADES (30 DÍAS)";
+ if(foot)foot.textContent=coverage?startKey+" → "+endKey+" · "+periodDays+" días declarados":"Ventas registradas en los últimos 30 días";
+ if(head)head.textContent="Unidades del periodo";
+ if(avg)avg.textContent="Media diaria";
+ if(period)period.textContent=periodDays+" días · "+startKey+" → "+endKey;
+ const grouped={};periodRows.forEach(x=>{grouped[x.sku]=(grouped[x.sku]||0)+Number(x.quantity||0)});
+ document.getElementById("salesHistoryRows").innerHTML=Object.entries(grouped).map(([sku,q])=>'<tr><td>'+escapeHTML(sku)+'</td><td>'+num(q,0)+'</td><td>'+num(q/periodDays,2)+'</td><td>'+periodDays+' días</td></tr>').join("")||'<tr><td colspan="4"><div class="empty">Importa un historial para ver la demanda del periodo.</div></td></tr>';
 }
 function parseSalesDate(v){
  const toKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
