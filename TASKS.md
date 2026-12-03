@@ -160,3 +160,7 @@
 - [x] Require explicit user confirmation before merging an overlapping sales-history period; display the existing record count and warn about potential duplicates.
 - [ ] Browser QA: test WebGL2-disabled / hardware-acceleration-disabled cases, CDN failures, OSM tile failures and retry behavior.
 - [ ] Browser QA: test same-file re-import, exact overlapping exports, partial overlaps, identical same-day transactions and the confirmation gate.
+
+
+- [x] Handle MapLibre GPUInitializationError events after map creation and offer recovery messaging if WebGL2 context recreation fails.
+- [x] Latest GitHub Actions static-quality run completed successfully after the GPU recovery change: https://github.com/jaimefg19034/rightsdesk/actions/runs/47209330877
