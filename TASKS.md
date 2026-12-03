@@ -50,6 +50,11 @@
 - [x] Unit-check ISO, Spanish date, invalid date and Excel serial parsing; full browser import QA still pending
 - [x] Reject future-dated sales transactions during import validation
 
+- [x] Inventory import preview reports valid rows, rejected rows, new SKUs and existing SKUs to update
+- [x] Case-insensitive duplicate SKU detection within inventory imports
+- [x] Supplier network highlights low reliability / high delay-rate suppliers with distinct route and node styling
+- [x] Insights view and XLSX report include inbound stock value and proposed purchase spend
+- [ ] Browser QA: verify alert navigation, supplier-risk styling and six-card financial layout on mobile
 ## CEO and company organisation
 - [x] Define responsibilities and governance principles in product/STOCKPULSE_MVP.md
 - [x] Add CEO operating model and weekly cadence in company/OPERATING_MODEL.md
