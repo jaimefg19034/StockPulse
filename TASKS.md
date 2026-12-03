@@ -10,6 +10,9 @@
 - [x] Write product definition and 7-day validation plan
 - [x] Expand each challenge track to five decision steps (20 decision scenarios total)
 - [x] Create a neutral user-test script and anonymous scorecard
+- [x] Prevent repeat XP farming and use local-calendar streak dates
+- [x] Align the validation documents with the five-step prototype
+- [ ] Create a convenient visual preview without making the private repository public
 - [ ] Run prototype on 10 target users and observe completion without coaching
 - [ ] Test shared-link friend completion
 - [ ] Test voluntary repeat use over 7 days
