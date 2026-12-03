@@ -717,7 +717,7 @@ function validateSalesImport(){
  document.getElementById("confirmImport").disabled=salesValidated.length===0;
  document.getElementById("confirmImport").textContent="Importar "+salesValidated.length+" ventas";
 }
-async async function handleSalesFile(file){
+async function handleSalesFile(file){
  salesImportWorkbook=null;salesImportSheetName="";
  try{
   if(file.size>20*1024*1024)throw Error("El archivo supera 20 MB.");
