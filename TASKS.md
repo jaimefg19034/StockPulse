@@ -90,3 +90,11 @@
 - [x] Sales imports now require an explicit coverage window; partial exports cannot silently reset demand or turn absent rows into zero sales.
 - [x] Imported product and supplier text is HTML-escaped in the principal dashboard, inventory, purchasing, simulator and supplier-card templates to reduce stored markup/script injection risk.
 - [ ] Security QA: inject harmless HTML-like strings in SKU, product, supplier and contact fields, then verify every rendered view and exported file treats them as text.
+
+
+## Network map + visual system v3 — 2026-12-03
+- [x] Rework supplier network map with layered ocean/grid/terrain styling, restrained HUD overlays, improved map panel hierarchy and responsive controls.
+- [x] Add animated route pulses and a pulsing central hub; retain selectable supplier nodes, risk styling, route toggle, pan/zoom and keyboard selection.
+- [x] Keep the map explicitly illustrative; no real coordinates, geocoding, GPS, live tracking or actual route distances are implied.
+- [ ] Browser QA: check SVG animation performance, map crop/labels on iPhone and desktop, pointer/touch drag, reduced-motion behavior and route toggle after supplier edits.
+- [ ] Visual QA: review every dashboard view at 390px, tablet and desktop widths; compare hierarchy, contrast, density, focus states and empty/error states.
