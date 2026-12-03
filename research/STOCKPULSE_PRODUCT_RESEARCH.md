@@ -127,3 +127,15 @@ STOCKPULSE now supports CSV/XLS/XLSX imports for purchase-order lines and goods 
 Security research: OWASP warns that CSV formula injection is not universally neutralized by a single escaping approach and that Excel may normalize some mitigations after save/reopen. STOCKPULSE currently prefixes formula-like text with a tab for human-facing CSV exports, but this remains a compatibility trade-off and must be tested in the actual target spreadsheet applications. The new workbook import path does not execute formulas intentionally; workbook parsing is performed client-side through SheetJS. Source: https://owasp.org/www-project-web-security-testing-guide/latest/11-Client-side_Testing/20-Testing_for_CSV_Injection/ ; https://owasp.org/www-community/attacks/CSV_Injection .
 
 QA still required: run actual XLSX/CSV samples through Chrome and iOS Safari, test multi-sheet workbooks, repeated import, damaged-only deliveries, replacement receipts, imported date formats, formula-like strings, Excel and LibreOffice export/reopen behavior. Static JavaScript syntax validation is not browser end-to-end testing.
+
+
+
+## Import diagnostics, automated checks and map reliability — 2026-12-03
+
+The inventory, sales-history, purchase-order and goods-receipt import validators now expose downloadable CSV error reports listing rejected rows and reasons. This makes correction and re-import auditable without implying that invalid rows were silently accepted. The importer continues to process files in the browser and only applies validated rows.
+
+A repository quality gate was added: a Python checker detects duplicate static HTML IDs, verifies the inline app script and key implementation markers, and invokes Node.js syntax checking. GitHub Actions runs it on relevant pushes and pull requests. The workflow is committed, but its first successful run must be verified in Actions. This is a static quality gate, not a replacement for end-to-end testing.
+
+The real map uses MapLibre GL JS 6.20.0 and OpenStreetMap raster tiles. MapLibre's official documentation describes its browser WebGL renderer, CDN quickstart and globe projection. MapLibre v6 requires WebGL2; unsupported devices need a visible fallback. The app now surfaces WebGL context interruption/recovery state, but actual iOS Safari/desktop rendering still needs hands-on testing. The OSM public tile endpoint must be treated as best-effort, not a commercial SLA. Sources: https://maplibre.org/maplibre-gl-js/docs/ ; https://maplibre.org/maplibre-gl-js/docs/examples/add-a-raster-tile-source/ ; https://maplibre.org/maplibre-gl-js/docs/examples/display-a-globe-with-a-vector-map/ .
+
+Next implementation priorities remain: warehouse coordinates and verified supplier-to-hub routing (only after choosing a routing provider), multi-warehouse stock transfers, import overlap/completeness controls, richer PO-level OTIF and browser-based security/compatibility QA. Do not invent distances or ETAs. No live integrations, backend, multi-user sync or AI forecasting are present.
