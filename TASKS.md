@@ -195,3 +195,11 @@
 
 
 - [x] Reuse the map's manually selected coordinate for warehouse configuration, with a separate action from the supplier workflow; keep the point visibly user-selected until saved.
+
+
+## Reposición a pedido — 2026-12-03
+- [x] Add a "Preparar pedido" action to each replenishment recommendation.
+- [x] Prefill SKU, assigned supplier, suggested quantity and unit cost in the purchase-order form; allow review/edit before registration.
+- [x] Generate a draft reference and prevent duplicate order reference + SKU lines.
+- [x] Require a registered supplier assignment; do not silently assign a different supplier.
+- [ ] Browser QA: check prefilled values, edit quantities, missing supplier, duplicate reference, and ensure the order only changes inbound stock after explicit registration.
