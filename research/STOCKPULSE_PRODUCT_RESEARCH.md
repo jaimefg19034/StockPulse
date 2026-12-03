@@ -66,3 +66,7 @@ Before charging customers or connecting live business systems:
 
 ## Sales-history completeness control — 2026-12-03
 A sales export is not necessarily a complete observation window. The import workflow now requires the user to state the covered start/end dates. Daily demand is normalized by the inclusive number of covered calendar days, not a hard-coded 30-day denominator. The user must separately confirm either (a) that history is complete for each SKU represented, or (b) that the export covers the full catalogue, including SKUs with zero sales. With neither confirmation, imported transactions remain available for the chart/history but existing demand inputs are preserved; the import cannot silently change reorder recommendations. A full-catalogue confirmation permits absent SKUs to be set to zero for that period. This is still an explicit user assertion, not an independently verified completeness check. Browser testing with overlapping periods and duplicate exports remains outstanding.
+
+
+## Imported-text rendering safety — 2026-12-03
+Product and supplier fields can originate in user-supplied CSV/XLSX files. Dynamic values in the main inventory, command-centre queue, purchasing recommendations, scenario table and supplier cards are now HTML-escaped before insertion into markup. This reduces stored HTML/script injection risk in those principal views. It is not a complete security audit: all render paths, attributes, map labels, modal content and future features still require a systematic review and browser-based harmless-payload testing.
