@@ -17,6 +17,7 @@
 - [x] Command centre and KPI cards
 - [x] Demand trend SVG chart and stock-health donut
 - [x] Schematic supplier network map with route layers (fictional locations)
+- [x] Interactive what-if simulator for demand shocks and supplier delays
 - [x] Inventory list, search and filters
 - [x] Add/edit products
 - [x] Stock adjustments
@@ -24,10 +25,12 @@
 - [x] Supplier overview and add supplier
 - [x] Insights and category capital view
 - [x] CSV inventory export and draft purchase export
-- [x] CSV template and import
+- [x] CSV template and import with quoted-field parsing and row validation
 - [x] Local browser persistence and reset demo
 - [ ] QA: edited purchase quantities reflected consistently in every view/export
-- [ ] QA: robust quoted CSV parsing and validation
+- [x] Parser unit check: semicolon CSV, quoted commas and escaped quotes
+- [ ] Browser QA: malformed CSV edge cases and full import workflow
+- [ ] Browser QA: simulator sliders, mobile layout and scenario calculations
 - [ ] Add sales-history import and actual forecast evaluation
 
 ## CEO and company organisation
