@@ -192,3 +192,6 @@
 - [x] Include the primary warehouse and supplier coordinates in the full workspace backup/restore payload; validate the warehouse coordinate pair and address type before replacing local data.
 - [x] Add an "Almacenes" worksheet to the general XLSX export and include supplier WGS84 columns in the supplier worksheet.
 - [ ] Browser QA: verify the Almacenes worksheet opens correctly in Excel/LibreOffice and that legacy backups without a warehouse still restore cleanly.
+
+
+- [x] Reuse the map's manually selected coordinate for warehouse configuration, with a separate action from the supplier workflow; keep the point visibly user-selected until saved.
