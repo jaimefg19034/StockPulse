@@ -70,3 +70,13 @@ A sales export is not necessarily a complete observation window. The import work
 
 ## Imported-text rendering safety — 2026-12-03
 Product and supplier fields can originate in user-supplied CSV/XLSX files. Dynamic values in the main inventory, command-centre queue, purchasing recommendations, scenario table and supplier cards are now HTML-escaped before insertion into markup. This reduces stored HTML/script injection risk in those principal views. It is not a complete security audit: all render paths, attributes, map labels, modal content and future features still require a systematic review and browser-based harmless-payload testing.
+
+
+## Network visualization and visual system — 2026-12-03
+The supplier network view has been upgraded as a stylized operational visualization: layered ocean/grid/terrain textures, restrained HUD metadata, stronger panel hierarchy, animated route pulses, a pulsing central hub, and more deliberate node/risk styling. Existing interactions remain: selecting a supplier, route visibility, pan/zoom, keyboard selection, and risk coloration based on manually entered supplier fields.
+
+This remains a conceptual network map. City anchors are illustrative and are not geocoded supplier addresses. Animated route particles are decorative direction cues, not vehicle/shipment telemetry. Do not describe the map as a real geographic map or live tracking. A true map iteration should begin only after collecting supplier addresses/coordinates with permission and selecting a tile provider with clear attribution, privacy, and usage terms. MapLibre GL JS is a credible open-source rendering option for a future genuine vector map; it renders vector tiles in-browser and supports custom styles and interactive controls (https://maplibre.org/maplibre-gl-js/docs/; https://maplibre.org/projects/gl-js/). A tile source and its terms are still required; the library itself does not provide production map data.
+
+Design direction follows decision-centric dashboard principles: calm density, strong typographic hierarchy, restrained color, purposeful motion, and fewer decorative elements that do not help interpret operational state. Motion must remain optional through the prefers-reduced-motion media query. References: https://www.thisisuntapped.com/insights/dashboard-and-digital-product-trends-for-2026 ; https://www.aydesign.ai/blog/saas-ui-design-trends-2026 ; https://www.triamorphsystems.com/insights/ui-ux-design-saas-dashboards-data-visualization .
+
+Outstanding: browser-based visual QA on desktop and iPhone; validate touch drag and SVG animation performance; inspect all views for consistency and contrast. No screenshot-based visual QA has been completed in this iteration.
