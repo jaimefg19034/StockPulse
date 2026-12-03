@@ -77,3 +77,12 @@
 - No autonomous buying and no claim that simple baseline estimates are AI forecasts.
 - No paid APIs, subscriptions, domain, ads or payment setup.
 - Founder is a minor; involve a guardian before contracts, paid services, public commercial launch or processing real business data.
+
+
+## Data reliability update — 2026-12-03
+- [x] Sales-history import requires an explicit covered date range and rejects transactions outside it.
+- [x] Demand averages use the declared inclusive coverage window rather than assuming every import spans 30 days.
+- [x] Partial/unverified sales imports are retained for analysis but do not alter demand or purchase recommendations.
+- [x] Separate confirmations distinguish complete history for listed SKUs from a complete catalogue export; only the latter can set absent SKUs to zero demand.
+- [x] Dashboard data-quality caveat records the period and completeness assumption.
+- [ ] Browser QA: verify both completeness paths with representative partial and full exports, including overlapping imports and duplicate rows.
