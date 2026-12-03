@@ -723,10 +723,10 @@ async function handleSalesFile(file){
  salesImportWorkbook=null;salesImportSheetName="";
  try{
   if(file.size>20*1024*1024)throw Error("El archivo supera 20 MB.");
-  let rows;const ext=file.name.toLowerCase().split(".").pop();
+  let rows;const ext=file.name.toLowerCase().split(".").pop();if(!["csv","xlsx","xls"].includes(ext))throw Error("Formato no compatible. Usa CSV, XLSX o XLS.");
   if(ext==="csv")rows=parseCSV(await file.text());
   else{if(!window.XLSX)throw Error("No se pudo cargar el lector Excel.");salesImportWorkbook=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});salesImportSheetName=salesImportWorkbook.SheetNames[0];if(!salesImportSheetName)throw Error("El libro no contiene hojas.");rows=XLSX.utils.sheet_to_json(salesImportWorkbook.Sheets[salesImportSheetName],{header:1,defval:"",raw:false});}
-  rows=(rows||[]).filter(r=>r.some(v=>String(v??"").trim()!==""));if(rows.length<2)throw Error("El archivo necesita encabezados y al menos una transacción.");
+  rows=(rows||[]).filter(r=>r.some(v=>String(v??"").trim()!==""));if(rows.length<2)throw Error("El archivo necesita encabezados y al menos una transacción.");if(rows.length>100001)throw Error("El archivo supera el límite de 100.000 filas de esta demo.");
   salesImportHeaders=rows[0].map((v,i)=>String(v??"").trim()||("Columna "+(i+1)));salesImportRows=rows.slice(1);salesMapping=salesGuess(salesImportHeaders);openSalesMapping();
  }catch(e){toast("No se pudo leer el historial: "+e.message)}
 }
@@ -810,7 +810,7 @@ function parseLocaleNumber(v){
 function closeImportWizard(){document.getElementById("importWizard").classList.remove("open")}
 async function readImportFile(file){
  importWorkbook=null;importSheetName="";importSourceName=file.name;
- const ext=file.name.toLowerCase().split(".").pop();
+ const ext=file.name.toLowerCase().split(".").pop();if(!["csv","xlsx","xls"].includes(ext))throw Error("Formato no compatible. Usa CSV, XLSX o XLS.");
  let rows;
  if(ext==="csv"){rows=parseCSV(await file.text())}
  else{
@@ -821,7 +821,7 @@ async function readImportFile(file){
   rows=rows.filter(r=>r.some(v=>String(v??"").trim()!==""));
   importSourceName=file.name+" · hoja "+sheetName;
  }
- if(!rows||rows.length<2)throw Error("El archivo necesita una fila de encabezados y al menos una fila de datos.");
+ if(!rows||rows.length<2)throw Error("El archivo necesita una fila de encabezados y al menos una fila de datos.");if(rows.length>100001)throw Error("El archivo supera el límite de 100.000 filas de esta demo.");
  importHeaders=rows[0].map((v,i)=>String(v??"").trim()||("Columna "+(i+1)));
  importRows=rows.slice(1).filter(r=>r.some(v=>String(v??"").trim()!==""));
  importMapping=guessMapping(importHeaders);
