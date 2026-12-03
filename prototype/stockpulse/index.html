@@ -123,7 +123,7 @@ td{font-variant-numeric:tabular-nums}
 <div class="notice">Las estimaciones usan datos ficticios y reglas transparentes. Comprueba siempre los datos físicos antes de realizar un pedido.</div>
 </section>
 <section class="view" id="view-buy">
-<div class="hero"><div><div class="eyebrow">Procurement intelligence / 03</div><h1>Plan de compra</h1><p>Recomendaciones priorizadas, con el motivo y la cantidad sugerida. Tú mantienes el control.</p></div><div class="actions"><button class="btn" id="exportPO">↓ Exportar borrador CSV</button><button class="btn primary" id="recalc">↻ Recalcular</button></div></div>
+<div class="hero"><div><div class="eyebrow">Procurement intelligence / 03</div><h1>Plan de compra</h1><p>Recomendaciones priorizadas, con el motivo y la cantidad sugerida. Tú mantienes el control.</p></div><div class="actions"><button class="btn" id="exportPO">↓ CSV</button><button class="btn" id="exportPOXlsx">↓ Excel</button><button class="btn primary" id="recalc">↻ Recalcular</button></div></div>
 <div class="grid4" id="buyMetrics"></div><div class="recommendations" id="recommendations"></div>
 <div class="notice">Aprobar una recomendación solo la marca como revisada en esta demo. No se envían pedidos ni se contacta con proveedores.</div>
 </section>
@@ -187,7 +187,7 @@ td{font-variant-numeric:tabular-nums}
 <div class="panel"><div class="panelhead"><div><h2>Datos dentro de STOCKPULSE</h2><div class="sub">Los registros importados alimentan el inventario, las métricas y el plan de compra de esta demo.</div></div><span class="pill neutral" id="dataStatus">DEMO / LOCAL</span></div><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Producto</th><th>Categoría</th><th>Stock</th><th>Coste</th><th>Demanda/día</th><th>Proveedor</th></tr></thead><tbody id="dataRows"></tbody></table></div></div>
 </section>
 <section class="view" id="view-insights">
-<div class="hero"><div><div class="eyebrow">Business intelligence / 05</div><h1>Insights</h1><p>Identifica dónde se queda inmovilizado el capital y qué referencias necesitan una decisión.</p></div><div class="actions"><button class="btn" id="exportInsights">↓ Descargar informe</button></div></div>
+<div class="hero"><div><div class="eyebrow">Business intelligence / 05</div><h1>Insights</h1><p>Identifica dónde se queda inmovilizado el capital y qué referencias necesitan una decisión.</p></div><div class="actions"><button class="btn" id="exportInsights">↓ CSV</button><button class="btn" id="exportInsightsXlsx">↓ Informe Excel</button></div></div>
 <div class="insightgrid" id="insightsGrid"></div>
 <div class="panel" style="margin-top:13px"><div class="panelhead"><h2>Capital inmovilizado por categoría</h2><span class="pill neutral">ESTIMACIÓN DEMO</span></div><div id="categoryCapital"></div></div>
 <div class="panel" style="margin-top:13px"><div class="panelhead"><div><h2>Registro de actividad</h2><div class="sub">Trazabilidad local de los últimos cambios y revisiones</div></div><span class="pill neutral">AUDIT LOG</span></div><div id="activityLog" class="activity-log"></div></div>
@@ -321,7 +321,22 @@ function csv(rows){return rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'"
 function download(name,content,type="text/csv"){const blob=new Blob(["\ufeff"+content],{type});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
 function exportProducts(){download("stockpulse-inventario.csv",csv([["SKU","Producto","Categoría","Stock","Coste","Demanda diaria","Plazo días","Proveedor","Entrante"],...state.products.map(p=>[p.sku,p.name,p.category,p.stock,p.cost,p.daily,p.lead,p.supplier,p.incoming])]));toast("CSV de inventario exportado")}
 function exportPO(){const rows=state.products.filter(p=>calc(p).qty>0).map(p=>[p.supplier,p.sku,p.name,p._override??calc(p).qty,p.cost,(p._override??calc(p).qty)*p.cost]);download("stockpulse-borrador-pedidos.csv",csv([["Proveedor","SKU","Producto","Cantidad propuesta","Coste unitario","Total estimado"],...rows]));toast("Borrador CSV descargado. No se ha enviado ningún pedido.")}
-document.getElementById("exportOverview").onclick=exportProducts;document.getElementById("exportInventory").onclick=exportProducts;document.getElementById("exportPO").onclick=exportPO;document.getElementById("exportInsights").onclick=()=>{const lines=[["Métrica","Valor"],["Valor inventario",state.products.reduce((a,p)=>a+p.stock*p.cost,0)],["Productos",state.products.length],["Riesgos",state.products.filter(p=>calc(p).status==="critical").length],["Capital exceso",state.products.filter(p=>calc(p).status==="excess").reduce((a,p)=>a+p.stock*p.cost,0)]];download("stockpulse-insights.csv",csv(lines));toast("Informe exportado")};
+document.getElementById("exportOverview").onclick=exportProducts;document.getElementById("exportInventory").onclick=exportProducts;document.getElementById("exportPO").onclick=exportPO;
+function exportWorkbook(filename,sheets){
+ if(!window.XLSX){toast("Lector Excel no disponible. Usa exportación CSV.");return}
+ const wb=XLSX.utils.book_new();
+ sheets.forEach(s=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s.rows),s.name));
+ XLSX.writeFile(wb,filename);toast("Archivo Excel descargado.");
+}
+function purchaseRows(){
+ return [["Proveedor","SKU","Producto","Cantidad propuesta","Coste unitario","Total estimado"],...state.products.filter(p=>(p._override??calc(p).qty)>0).map(p=>[p.supplier,p.sku,p.name,p._override??calc(p).qty,p.cost,(p._override??calc(p).qty)*p.cost])];
+}
+function insightRows(){
+ return [["Métrica","Valor"],["Valor inventario",state.products.reduce((a,p)=>a+p.stock*p.cost,0)],["Productos",state.products.length],["Riesgos",state.products.filter(p=>calc(p).status==="critical").length],["Capital exceso",state.products.filter(p=>calc(p).status==="excess").reduce((a,p)=>a+p.stock*p.cost,0)]];
+}
+document.getElementById("exportPOXlsx").onclick=()=>exportWorkbook("stockpulse-plan-de-compra.xlsx",[{name:"Plan de compra",rows:purchaseRows()}]);
+document.getElementById("exportInsightsXlsx").onclick=()=>exportWorkbook("stockpulse-informe.xlsx",[{name:"Indicadores",rows:insightRows()},{name:"Inventario",rows:[["SKU","Producto","Stock","Coste","Estado"],...state.products.map(p=>[p.sku,p.name,p.stock,p.cost,label(calc(p).status)])]}]);
+document.getElementById("exportInsights").onclick=()=>{const lines=[["Métrica","Valor"],["Valor inventario",state.products.reduce((a,p)=>a+p.stock*p.cost,0)],["Productos",state.products.length],["Riesgos",state.products.filter(p=>calc(p).status==="critical").length],["Capital exceso",state.products.filter(p=>calc(p).status==="excess").reduce((a,p)=>a+p.stock*p.cost,0)]];download("stockpulse-insights.csv",csv(lines));toast("Informe exportado")};
 document.getElementById("quickAdd").onclick=()=>{showView("inventory");openProduct()};document.getElementById("exportOverview").onclick=exportProducts;
 document.getElementById("recalc").onclick=()=>{state.decisions={};state.products.forEach(p=>delete p._override);save();toast("Recomendaciones recalculadas")};
 document.getElementById("addSupplier").onclick=openSupplier;
