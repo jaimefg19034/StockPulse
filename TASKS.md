@@ -21,8 +21,8 @@
 - [ ] Visual QA: inspect every view at desktop/tablet/mobile widths and correct overflow, contrast, spacing and interaction inconsistencies
 - [x] Command centre and KPI cards
 - [x] Demand trend SVG chart and stock-health donut
-- [x] Futuristic interactive supplier network map: selectable nodes, supplier detail, route toggle, pan/zoom, keyboard access (illustrative locations only)
-- [ ] Browser QA: map interactions, touch gestures, zoom boundaries and small-screen layout
+- [x] Dynamic supplier network map: nodes and routes are generated from the supplier list; selectable details, route toggle, pan/zoom and keyboard access (illustrative locations only)
+- [ ] Browser QA: map interactions, touch gestures, zoom boundaries and small-screen layout\n- [x] Map refreshes when suppliers are added/edited and shows every supplier as a selectable node
 - [x] Interactive what-if simulator for demand shocks and supplier delays
 - [x] Local audit/activity timeline for stock adjustments, reviews, product/supplier changes and CSV imports
 - [x] Inventory list, search and filters
@@ -32,14 +32,14 @@
 - [x] Supplier overview and add supplier
 - [x] Insights and category capital view
 - [x] CSV inventory export and draft purchase export
-- [x] CSV template and import with quoted-field parsing and row validation\n- [x] XLSX/XLS/CSV Data Desk with automatic column mapping, editable mappings and preview\n- [x] XLSX inventory export and CSV export from Data Desk\n- [x] XLSX export for purchase plan and insights report
+- [x] CSV template and import with quoted-field parsing and row validation\n- [x] XLSX/XLS/CSV Data Desk with automatic column mapping, editable mappings and preview\n- [x] Multi-sheet Excel import: choose the worksheet for inventory and sales-history files\n- [x] Multi-sheet Excel export: inventory, sales history and supplier directory\n- [x] Excel export for purchase plan, insights and sales history; CSV fallback remains available
 - [x] Local browser persistence and reset demo
 - [x] Safe fallback for browser storage failures and legacy demo state
 - [ ] QA: edited purchase quantities reflected consistently in every view/export
 - [x] Parser unit check: semicolon CSV, quoted commas and escaped quotes
-- [ ] Browser QA: malformed CSV/Excel edge cases and full import workflow\n- [ ] Verify XLSX library CDN availability and workbook import on desktop/mobile browsers
+- [ ] Browser QA: malformed CSV/Excel edge cases and full import workflow\n- [x] Upgrade SheetJS to official 0.20.3 browser build and add export error handling / safer file download\n- [ ] Verify XLSX library CDN availability and workbook import/export on desktop/mobile browsers
 - [ ] Browser QA: simulator sliders, mobile layout and scenario calculations
-- [x] Add Excel/CSV Data Desk with header mapping, preview, row validation and XLSX/CSV export (inventory sheet only)\n- [x] Add sales-history import (date, SKU, quantity) and calculate a transparent 30-calendar-day average demand for matching SKUs\n- [ ] Add configurable history window and incomplete-period warning/coverage checks\n- [ ] Support multi-sheet workbooks, purchase orders and supplier delivery history\n- [ ] Evaluate any future AI assistant against real tasks; never label rule-based calculations as AI
+- [x] Add Excel/CSV Data Desk with header mapping, preview, row validation and XLSX/CSV export (inventory sheet only)\n- [x] Add sales-history import (date, SKU, quantity) and calculate a transparent 30-calendar-day average demand for matching SKUs\n- [ ] Add configurable history window and incomplete-period warning/coverage checks\n- [ ] Add structured purchase-order and supplier delivery-history imports with validation\n- [ ] Evaluate any future AI assistant against real tasks; never label rule-based calculations as AI
 
 
 - [x] Fix Spanish-local date parsing (avoid UTC day shift) and validate impossible calendar dates in sales history
