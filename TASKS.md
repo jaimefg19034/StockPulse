@@ -124,6 +124,7 @@
 - [x] Export purchase and receipt history to CSV and multi-sheet XLSX.
 - [ ] Browser QA: purchase workbook import in Safari/Chrome, multi-sheet selection, repeated-file idempotency, damaged/replacement receipt edge cases, legacy localStorage migration, and CSV/XLSX exports.
 - [x] Add CSV/XLS/XLSX import for purchase-order lines and goods receipts, including sheet selection, column mapping, preview, validation, duplicate checks and local-only processing.
+- [x] Add ready-to-use CSV templates for purchase-order lines and goods receipts.
 - [ ] Later: aggregate line-level performance to PO-level OTIF; model returns, credit notes, landed cost and supplier-confirmed date changes.
 
 
