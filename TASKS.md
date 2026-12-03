@@ -1,37 +1,33 @@
-# SPARK — Product build and validation board
+# LEADBACK — Build and validation board
 
 ## Current decision
-- [x] Select practical decision simulations as the next product hypothesis
-- [x] Screen direct competitors and document overlap
-- [x] Reject generic SkillUp/social-learning positioning as insufficiently differentiated
-- [x] Create a private prototype branch
-- [x] Build first static interactive prototype with four scenario categories
-- [x] Add no-account flow, local XP/progress and shareable challenge category links
-- [x] Write product definition and 7-day validation plan
-- [x] Expand each challenge track to five decision steps (20 decision scenarios total)
-- [x] Create a neutral user-test script and anonymous scorecard
-- [x] Prevent repeat XP farming and use local-calendar streak dates
-- [x] Align the validation documents with the five-step prototype
-- [x] Create a downloadable visual preview without making the private repository public
-- [ ] Run prototype on 10 target users and observe completion without coaching
-- [ ] Test shared-link friend completion
-- [ ] Test voluntary repeat use over 7 days
-- [ ] Test recall/use of practical takeaways
-- [ ] Decide GO / PIVOT / NO-GO using the documented thresholds
+- [x] Stop SPARK as the active product direction
+- [x] Archive the old SPARK prototype as reference
+- [x] Select lead follow-up automation for service businesses as the next hypothesis
+- [x] Review evidence for SMB admin/automation pain and missed-enquiry revenue leakage
+- [x] Identify direct competition and avoid claiming the market is empty
+- [ ] Build a genuinely usable, responsive demo with fictional data and working controls
+- [ ] Define a repeatable first offer using free tools
+- [ ] Interview 10 business owners about their current enquiry and quote follow-up process
+- [ ] Find 2 businesses willing to test a workflow with their permission
+- [ ] Measure reply time, follow-up completion and recovered opportunities
+- [ ] Decide GO / PIVOT / NO-GO before investing in integrations or SaaS infrastructure
 
-## Files
-- [Prototype](prototype/index.html)
-- [Product and validation plan](product/SPARK_MVP_AND_VALIDATION.md)
-- [User-test script](product/TEST_SESSION_SCRIPT.md)
-- [Competitor reality check](research/SKILLUP_COMPETITOR_REALITY_CHECK.md)
+## Active files
+- [New direction research](research/LEADBACK_DIRECTION_RESEARCH.md)
+- [MVP and validation plan](product/LEADBACK_MVP.md)
+
+## Archived
+- [SPARK prototype](prototype/index.html)
+- [SPARK product plan](product/SPARK_MVP_AND_VALIDATION.md)
+- [SPARK competitor review](research/SKILLUP_COMPETITOR_REALITY_CHECK.md)
 
 ## Guardrails
 - Budget 0 €; no paid APIs, subscriptions, domain, ads or payment setup.
-- Private branch only; no public launch or selling.
-- No account system, public feed, DMs, photo/video uploads or collection of personal data in the first test.
-- No AI API dependency.
-- Avoid medical, legal, investment or crisis advice in scenarios.
-- Founder is a minor; involve a guardian before contracts, commercial launch, payments or personal-data collection.
+- Demo uses fictional data only; no real inbox or client data.
+- No WhatsApp/SMS/voice integration until cost, permission and technical feasibility are proven.
+- No claims of AI automation unless it is actually implemented and tested.
+- Founder is a minor; involve a guardian before contracts, paid services, public commercial launch or processing personal data.
 
 ## Decision rule
-Do not expand the product until repeat use, friend completion and practical value are observed. If the thresholds fail, pivot or stop rather than adding features.
+Do not build a full CRM. First prove that businesses have a repeated follow-up problem, that existing tools do not solve it adequately for the target buyer, and that someone will let us install a workflow and pay for the result.
