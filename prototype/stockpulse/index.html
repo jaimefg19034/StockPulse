@@ -294,8 +294,8 @@ document.getElementById("addSupplier").onclick=openSupplier;
 function downloadTemplate(){download("stockpulse-plantilla-inventario.csv",csv([["sku","name","category","stock","cost","daily","lead","supplier","incoming","buffer"],["SKU-001","Producto ejemplo","General",20,10,1.5,5,"Proveedor demo",0,3]]))}
 const dataBtn=document.createElement("button");dataBtn.className="btn";dataBtn.textContent="↓ Plantilla CSV";dataBtn.onclick=downloadTemplate;document.getElementById("exportInventory").parentElement.appendChild(dataBtn);
 function parseCSV(text){
- const raw=String(text).replace(/^\\uFEFF/,"");
- const first=raw.split(/\\r?\\n/,1)[0]||"";
+ const raw=String(text).replace(/^\uFEFF/,"");
+ const first=raw.split(/\r?\n/,1)[0]||"";
  const countSep=sep=>{let q=false,n=0;for(let i=0;i<first.length;i++){if(first[i]==='"'&&first[i+1]==='"'){i++;continue}if(first[i]==='"')q=!q;else if(!q&&first[i]===sep)n++}return n};
  const sep=countSep(";")>=countSep(",")?";":",";
  const rows=[];let row=[],cell="",quoted=false;
@@ -304,7 +304,7 @@ function parseCSV(text){
   if(c==='"'&&quoted&&raw[i+1]==='"'){cell+='"';i++}
   else if(c==='"'){quoted=!quoted}
   else if(c===sep&&!quoted){row.push(cell);cell=""}
-  else if((c==="\\n"||c==="\\r")&&!quoted){if(c==="\\r"&&raw[i+1]==="\\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}
+  else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&raw[i+1]==="\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}
   else cell+=c;
  }
  if(quoted)throw Error("El CSV contiene comillas sin cerrar.");
