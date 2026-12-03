@@ -31,13 +31,13 @@
 - [x] Reorder recommendations and review state
 - [x] Supplier overview and add supplier
 - [x] Insights and category capital view
-- [x] CSV inventory export and draft purchase export
+- [x] CSV inventory export and draft purchase export\n- [x] CSV formula-injection guard for suspicious text cells (tab-prefixed in spreadsheet-oriented exports)\n- [x] Deterministic operational alert centre for critical stock, reorder point, excess cover and supplier warning signals
 - [x] CSV template and import with quoted-field parsing and row validation\n- [x] XLSX/XLS/CSV Data Desk with automatic column mapping, editable mappings and preview\n- [x] Multi-sheet Excel import: choose the worksheet for inventory and sales-history files\n- [x] Multi-sheet Excel export: inventory, sales history and supplier directory\n- [x] Excel export for purchase plan, insights and sales history; CSV fallback remains available
 - [x] Local browser persistence and reset demo
 - [x] Safe fallback for browser storage failures and legacy demo state
 - [ ] QA: edited purchase quantities reflected consistently in every view/export
 - [x] Parser unit check: semicolon CSV, quoted commas and escaped quotes
-- [ ] Browser QA: malformed CSV/Excel edge cases and full import workflow\n- [x] Upgrade SheetJS to official 0.20.3 browser build and add export error handling / safer file download\n- [ ] Verify XLSX library CDN availability and workbook import/export on desktop/mobile browsers
+- [ ] Browser QA: malformed CSV/Excel edge cases and full import workflow\n- [ ] Verify CSV formula guard behavior in Excel and LibreOffice; tab prefix is a viewing mitigation, not a universal interchange format\n- [x] Upgrade SheetJS to official 0.20.3 browser build and add export error handling / safer file download\n- [ ] Verify XLSX library CDN availability and workbook import/export on desktop/mobile browsers
 - [ ] Browser QA: simulator sliders, mobile layout and scenario calculations
 - [x] Add Excel/CSV Data Desk with header mapping, preview, row validation and XLSX/CSV export (inventory sheet only)\n- [x] Add sales-history import (date, SKU, quantity) and calculate a transparent 30-calendar-day average demand for matching SKUs\n- [ ] Add configurable history window and incomplete-period warning/coverage checks\n- [ ] Add structured purchase-order and supplier delivery-history imports with validation\n- [ ] Evaluate any future AI assistant against real tasks; never label rule-based calculations as AI
 
@@ -55,7 +55,7 @@
 - [ ] Adult/guardian support for contracts, money, legal/accounting and customer-data decisions
 
 ## Active files
-- [Customer research](research/STOCKPULSE_CUSTOMER_RESEARCH.md)
+- [Customer research](research/STOCKPULSE_CUSTOMER_RESEARCH.md)\n- [Product and implementation research](research/STOCKPULSE_PRODUCT_RESEARCH.md)
 - [MVP specification and company organisation](product/STOCKPULSE_MVP.md)
 - [Functional demo](prototype/stockpulse/index.html)
 
