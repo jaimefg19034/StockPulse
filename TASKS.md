@@ -73,7 +73,7 @@
 
 ## Guardrails
 - Demo uses fictional data; localStorage only.
-- No live supplier connections, purchase ordering, POS, accounting or ecommerce integrations.
+- No live supplier connections, supplier portal, external order transmission, POS, accounting or ecommerce integrations. A manual local purchase-order/receipt register exists; it does not send orders.
 - No autonomous buying and no claim that simple baseline estimates are AI forecasts.
 - No paid APIs, subscriptions, domain, ads or payment setup.
 - Founder is a minor; involve a guardian before contracts, paid services, public commercial launch or processing real business data.
@@ -113,3 +113,16 @@
 - [ ] Consider address geocoding only after selecting a provider and complying with its usage policy; never bulk geocode the supplier list without authorization.
 
 - [x] Add click-to-select coordinates on the real map; users can pass the selected WGS84 point into the new-supplier form without a separate geocoding service.
+
+
+## Purchase orders and receipts — 2026-12-03
+- [x] Add manual purchase-order line registration with supplier, SKU, quantity, order date, promised date and unit cost.
+- [x] Add partial goods-receipt recording with gross, accepted and damaged/rejected quantities.
+- [x] Increase on-hand stock only by accepted quantities; reduce inbound and supplier outstanding quantities only by accepted units.
+- [x] Keep rejected quantities outstanding until accepted replacement stock arrives.
+- [x] Derive line-level on-time completion and actual lead time from fully accepted lines; show sample count.
+- [x] Export purchase and receipt history to CSV and multi-sheet XLSX.
+- [ ] Browser QA: partial receipt, damaged-only receipt, replacement receipt, duplicate/overlapping PO references, legacy localStorage migration, and exports.
+- [ ] Later: workbook import for purchase orders and receipts with column mapping, row validation and duplicate IDs.
+- [ ] Later: aggregate line-level performance to PO-level OTIF; model returns, credit notes, landed cost and supplier-confirmed date changes.
+
