@@ -399,11 +399,15 @@ function renderSalesHistory(){
  document.getElementById("salesHistoryRows").innerHTML=Object.entries(grouped).map(([sku,q])=>'<tr><td>'+escapeHTML(sku)+'</td><td>'+num(q,0)+'</td><td>'+num(q/30,2)+'</td><td>30 días naturales</td></tr>').join("")||'<tr><td colspan="4"><div class="empty">Importa un historial para ver la demanda real.</div></td></tr>';
 }
 function parseSalesDate(v){
- if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
+ const toKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ if(v instanceof Date&&!isNaN(v))return toKey(v);
+ if(typeof v==="number"&&Number.isFinite(v)&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*86400000);return d.toISOString().slice(0,10)}
  const s=String(v??"").trim();if(!s)return null;
- let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
- if(m){let y=Number(m[3]);if(y<100)y+=2000;const d=new Date(y,Number(m[2])-1,Number(m[1]));return !isNaN(d)&&d.getFullYear()===y&&d.getMonth()===Number(m[2])-1&&d.getDate()===Number(m[1])?d.toISOString().slice(0,10):null}
- const d=new Date(s);return !isNaN(d)?d.toISOString().slice(0,10):null;
+ let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/);
+ if(m){const y=Number(m[1]),mo=Number(m[2]),day=Number(m[3]),d=new Date(y,mo-1,day);return d.getFullYear()===y&&d.getMonth()===mo-1&&d.getDate()===day?y+"-"+String(mo).padStart(2,"0")+"-"+String(day).padStart(2,"0"):null}
+ m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
+ if(m){let y=Number(m[3]);if(y<100)y+=2000;const mo=Number(m[2]),day=Number(m[1]),d=new Date(y,mo-1,day);return d.getFullYear()===y&&d.getMonth()===mo-1&&d.getDate()===day?y+"-"+String(mo).padStart(2,"0")+"-"+String(day).padStart(2,"0"):null}
+ const d=new Date(s);return !isNaN(d)?toKey(d):null;
 }
 function salesGuess(headers){
  const find=aliases=>{const i=headers.findIndex(h=>aliases.includes(normHeader(h)));return i<0?"":String(i)};
@@ -457,8 +461,8 @@ document.getElementById("confirmImport").addEventListener("click",()=>{
   if(!existing.has(sourceKey)){state.salesHistory.push({...x,sourceKey});existing.add(sourceKey);addedSales++}
  });
  const now=new Date(),start=new Date(now);start.setDate(start.getDate()-29);start.setHours(0,0,0,0);
- const totals={};state.salesHistory.forEach(x=>{const d=new Date(x.date);if(d>=start&&d<=now)totals[x.sku]=(totals[x.sku]||0)+x.quantity});
- let updated=0;state.products.forEach(p=>{const match=Object.keys(totals).find(k=>k.toLowerCase()===p.sku.toLowerCase());if(match!==undefined){p.daily=totals[match]/30;p.demandSource="sales_history_30d";updated++}});
+ const totals={},historySkus=new Set();state.salesHistory.forEach(x=>{const key=String(x.sku).toLowerCase();historySkus.add(key);const d=new Date(x.date);if(d>=start&&d<=now)totals[key]=(totals[key]||0)+x.quantity});
+ let updated=0;state.products.forEach(p=>{const key=String(p.sku).toLowerCase();if(historySkus.has(key)){p.daily=(totals[key]||0)/30;p.demandSource="sales_history_30d";updated++}});
  state.history.push({type:"sales_import",detail:addedSales+" transacciones nuevas · "+updated+" referencias actualizadas",date:new Date().toISOString()});
  closeImportWizard();save();renderSalesHistory();toast(addedSales+" ventas nuevas. Demanda actualizada para "+updated+" SKU.");
 });
