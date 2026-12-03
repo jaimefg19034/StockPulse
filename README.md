@@ -15,7 +15,7 @@ It is **not** a replacement for POS, accounting, ecommerce or ERP systems. The i
 - [Build and validation board](TASKS.md)
 
 ## Demo
-Open `prototype/stockpulse/index.html` in a browser. It is a standalone, browser-only prototype with fictional data and localStorage persistence. It includes a responsive command centre, inventory management, reorder suggestions, supplier cards, a schematic supplier-network map, SVG demand and stock-health charts, a what-if scenario simulator for demand shocks and supplier delays, insights, a local audit timeline, product editing, stock adjustments, quoted-field CSV import with row validation, CSV export and demo reset.
+Open `prototype/stockpulse/index.html` in a browser. It is a standalone, browser-only prototype with fictional data and localStorage persistence. It includes a responsive command centre, inventory management, reorder suggestions, supplier cards, a schematic supplier-network map, SVG demand and stock-health charts, a what-if scenario simulator for demand shocks and supplier delays, insights, a local audit timeline, product editing, stock adjustments, quoted-field CSV import with row validation, an Excel/CSV Data Desk with automatic column mapping and preview-before-import, XLSX/CSV export and demo reset. Excel parsing uses a browser-side SheetJS library; the first worksheet is read and the workbook is not uploaded to a STOCKPULSE server.
 
 No real integrations, supplier orders, external API calls or AI forecasting are connected. Suggestions use a transparent baseline formula and are not guarantees. The scenario simulator is an assumption-based stress test, not a predictive model; changing its sliders does not modify inventory or send orders.
 
