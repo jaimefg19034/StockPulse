@@ -856,15 +856,15 @@ document.getElementById("exportSalesXlsx").onclick=()=>exportWorkbook("stockpuls
 
 
 function isoToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function orderOutstanding(o){return Math.max(0,Number(o.quantity||0)-Number(o.receivedQty||0))}
+function orderOutstanding(o){return Math.max(0,Number(o.quantity||0)-Number(o.acceptedQty??o.receivedQty??0))}
 function orderCompleteDate(o){if(orderOutstanding(o)>0)return null;const dates=(o.receipts||[]).map(r=>r.date).filter(Boolean).sort();return dates.length?dates[dates.length-1]:null}
 function renderPurchasing(){
  const orders=Array.isArray(state.purchaseOrders)?state.purchaseOrders:[],open=orders.filter(o=>orderOutstanding(o)>0),closed=orders.filter(o=>orderOutstanding(o)===0);
- const outstandingValue=open.reduce((sum,o)=>sum+orderOutstanding(o)*Number(o.unitCost||0),0),receivedValue=orders.reduce((sum,o)=>sum+Number(o.receivedQty||0)*Number(o.unitCost||0),0);
+ const outstandingValue=open.reduce((sum,o)=>sum+orderOutstanding(o)*Number(o.unitCost||0),0),receivedValue=orders.reduce((sum,o)=>sum+Number(o.acceptedQty??o.receivedQty??0)*Number(o.unitCost||0),0);
  const metrics=[["LÍNEAS ABIERTAS",open.length,"Pedidos aún no recibidos por completo"],["UNIDADES PENDIENTES",num(open.reduce((a,o)=>a+orderOutstanding(o),0),0),"Unidades pendientes"],["VALOR PENDIENTE",money(outstandingValue),"Al coste unitario del pedido"],["VALOR RECIBIDO",money(receivedValue),"Valor bruto antes de rechazos"]];
  document.getElementById("purchasingMetrics").innerHTML=metrics.map(x=>'<div class="metric"><div class="label">'+x[0]+'</div><div class="value">'+x[1]+'</div><div class="foot">'+x[2]+'</div></div>').join("");
  document.getElementById("poCountBadge").textContent=orders.length+" LÍNEAS";
- const rows=orders.slice().sort((a,b)=>(b.orderDate||"").localeCompare(a.orderDate||"")).map(o=>{const left=orderOutstanding(o),status=left===0?"Completada":(o.expectedDate&&o.expectedDate<isoToday()?"Atrasada":"Abierta"),tone=left===0?"good":status==="Atrasada"?"bad":"warn";return '<tr><td><b>'+escapeHTML(o.orderRef)+'</b><br><small>'+escapeHTML(o.orderDate||"")+'</small></td><td>'+escapeHTML(o.supplier)+'</td><td>'+escapeHTML(o.sku)+'</td><td>'+num(o.quantity,0)+'</td><td>'+num(o.receivedQty||0,0)+'</td><td>'+num(left,0)+'</td><td>'+escapeHTML(o.expectedDate||"—")+'</td><td><span class="pill '+tone+'">'+status+'</span></td><td>'+(left>0?'<button class="btn small primary" data-receive-order="'+escapeHTML(o.id)+'">Registrar recepción</button>':'<span class="sub">Sin pendiente</span>')+'</td></tr>'}).join("");
+ const rows=orders.slice().sort((a,b)=>(b.orderDate||"").localeCompare(a.orderDate||"")).map(o=>{const left=orderOutstanding(o),status=left===0?"Completada":(o.expectedDate&&o.expectedDate<isoToday()?"Atrasada":"Abierta"),tone=left===0?"good":status==="Atrasada"?"bad":"warn";return '<tr><td><b>'+escapeHTML(o.orderRef)+'</b><br><small>'+escapeHTML(o.orderDate||"")+'</small></td><td>'+escapeHTML(o.supplier)+'</td><td>'+escapeHTML(o.sku)+'</td><td>'+num(o.quantity,0)+'</td><td>'+num(o.acceptedQty??o.receivedQty??0,0)+'</td><td>'+num(left,0)+'</td><td>'+escapeHTML(o.expectedDate||"—")+'</td><td><span class="pill '+tone+'">'+status+'</span></td><td>'+(left>0?'<button class="btn small primary" data-receive-order="'+escapeHTML(o.id)+'">Registrar recepción</button>':'<span class="sub">Sin pendiente</span>')+'</td></tr>'}).join("");
  document.getElementById("purchaseOrderRows").innerHTML=rows||'<tr><td colspan="9"><div class="empty">Todavía no hay pedidos registrados.</div></td></tr>';
  const stats=state.suppliers.map(s=>{const sample=closed.filter(o=>o.supplier===s.name);if(!sample.length)return null;const onTime=sample.filter(o=>{const done=orderCompleteDate(o);return done&&o.expectedDate&&done<=o.expectedDate}).length;const lead=sample.map(o=>{const a=Date.parse(o.orderDate+"T00:00:00Z"),b=Date.parse(orderCompleteDate(o)+"T00:00:00Z");return Number.isFinite(a)&&Number.isFinite(b)?Math.max(0,(b-a)/86400000):null}).filter(x=>x!==null);const avg=lead.length?lead.reduce((a,b)=>a+b,0)/lead.length:null;return '<article class="insight"><b>'+escapeHTML(s.name)+'</b><strong>'+(onTime/sample.length*100).toFixed(0)+'% OTIF</strong><p>'+sample.length+' líneas completas · '+(avg===null?"Sin plazo calculable":num(avg,1)+" días reales de media")+'. OTIF = línea completa recibida antes o en fecha prometida.</p></article>'}).filter(Boolean);
  document.getElementById("supplierActualMetrics").innerHTML=stats.join("")||'<div class="empty" style="grid-column:1/-1">Aún no hay líneas completas. El rendimiento real aparecerá al registrar pedidos y recepciones.</div>';
@@ -874,14 +874,14 @@ function createPurchaseOrder(){
  openModal("Registrar línea de pedido",[
   {name:"orderRef",label:"Referencia del pedido"},
   {name:"supplier",label:"Proveedor",options:state.suppliers.map(s=>s.name)},
-  {name:"sku",label:"Producto / SKU",options:state.products.map(p=>p.sku+" · "+p.name)},
+  {name:"sku",label:"Producto / SKU",options:state.products.map(p=>p.sku)},
   {name:"quantity",label:"Unidades pedidas",type:"number",value:1},
   {name:"orderDate",label:"Fecha del pedido",type:"date",value:isoToday()},
   {name:"expectedDate",label:"Fecha prometida",type:"date",value:isoToday()},
   {name:"unitCost",label:"Coste unitario (€)",type:"number",value:0}
- ],d=>{const qty=Number(d.quantity),cost=Number(d.unitCost),product=state.products.find(p=>p.sku===d.sku.split(" · ")[0]),supplier=state.suppliers.find(x=>x.name===d.supplier);
+ ],d=>{const qty=Number(d.quantity),cost=Number(d.unitCost),product=state.products.find(p=>p.sku===d.sku),supplier=state.suppliers.find(x=>x.name===d.supplier);
   if(!d.orderRef.trim()||!product||!supplier||!Number.isInteger(qty)||qty<=0||!Number.isFinite(cost)||cost<0||!d.orderDate||!d.expectedDate||d.expectedDate<d.orderDate){toast("Pedido no guardado: revisa referencia, SKU, cantidades, coste y fechas.");return}
-  const o={id:"po_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),orderRef:d.orderRef.trim(),supplier:d.supplier,sku:product.sku,productName:product.name,quantity:qty,receivedQty:0,unitCost:cost,orderDate:d.orderDate,expectedDate:d.expectedDate,receipts:[]};
+  const o={id:"po_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),orderRef:d.orderRef.trim(),supplier:d.supplier,sku:product.sku,productName:product.name,quantity:qty,receivedQty:0,acceptedQty:0,unitCost:cost,orderDate:d.orderDate,expectedDate:d.expectedDate,receipts:[]};
   state.purchaseOrders.push(o);product.incoming=Number(product.incoming||0)+qty;state.history.push({type:"purchase_order_added",name:o.orderRef+" · "+o.sku,detail:qty+" unidades · "+o.supplier,date:new Date().toISOString()});toast("Pedido registrado. El stock disponible no ha cambiado.");
  });
 }
@@ -890,14 +890,14 @@ function receivePurchaseOrder(id){
  openModal("Registrar recepción · "+o.orderRef,[{name:"received",label:"Unidades recibidas en esta entrega",type:"number",value:left},{name:"damaged",label:"Unidades dañadas / rechazadas",type:"number",value:0},{name:"date",label:"Fecha de recepción",type:"date",value:isoToday()}],d=>{
   const received=Number(d.received),damaged=Number(d.damaged),date=d.date;
   if(!Number.isInteger(received)||received<=0||received>left||!Number.isInteger(damaged)||damaged<0||damaged>received||!date||date<o.orderDate){toast("Recepción no aplicada. Pendiente máximo: "+left+".");return}
-  const accepted=received-damaged;o.receivedQty=Number(o.receivedQty||0)+received;o.receipts=Array.isArray(o.receipts)?o.receipts:[];o.receipts.push({date,quantity:received,damaged,accepted});
-  p.incoming=Math.max(0,Number(p.incoming||0)-received);p.stock=Number(p.stock||0)+accepted;
+  const accepted=received-damaged;o.receivedQty=Number(o.receivedQty||0)+received;o.acceptedQty=Number(o.acceptedQty??0)+accepted;o.receipts=Array.isArray(o.receipts)?o.receipts:[];o.receipts.push({date,quantity:received,damaged,accepted});
+  p.incoming=Math.max(0,Number(p.incoming||0)-accepted);p.stock=Number(p.stock||0)+accepted;
   state.history.push({type:"goods_receipt",name:o.orderRef+" · "+o.sku,detail:received+" recibidas · "+accepted+" aceptadas · "+damaged+" rechazadas",date:new Date().toISOString()});toast("Recepción aplicada: +"+accepted+" unidades aceptadas. Pendientes: "+orderOutstanding(o)+".");
  });
 }
 document.getElementById("createPurchaseOrder").addEventListener("click",createPurchaseOrder);
 document.getElementById("purchaseOrderRows").addEventListener("click",e=>{const b=e.target.closest("[data-receive-order]");if(b)receivePurchaseOrder(b.dataset.receiveOrder)});
-function purchasingRows(){return [["Referencia","Proveedor","SKU","Producto","Unidades pedidas","Unidades recibidas","Pendientes","Coste unitario","Fecha pedido","Fecha prometida","Fecha última recepción","Estado"],...state.purchaseOrders.map(o=>[o.orderRef,o.supplier,o.sku,o.productName,o.quantity,o.receivedQty||0,orderOutstanding(o),o.unitCost,o.orderDate,o.expectedDate,orderCompleteDate(o)||"",orderOutstanding(o)===0?"Completada":o.expectedDate<isoToday()?"Atrasada":"Abierta"])]}
+function purchasingRows(){return [["Referencia","Proveedor","SKU","Producto","Unidades pedidas","Unidades aceptadas","Unidades recibidas brutas","Pendientes","Coste unitario","Fecha pedido","Fecha prometida","Fecha última recepción","Estado"],...state.purchaseOrders.map(o=>[o.orderRef,o.supplier,o.sku,o.productName,o.quantity,o.acceptedQty??o.receivedQty??0,o.receivedQty||0,orderOutstanding(o),o.unitCost,o.orderDate,o.expectedDate,orderCompleteDate(o)||"",orderOutstanding(o)===0?"Completada":o.expectedDate<isoToday()?"Atrasada":"Abierta"])]}
 document.getElementById("exportPurchasingCsv").onclick=()=>download("stockpulse-pedidos-y-recepciones.csv",csv(purchasingRows()));
 document.getElementById("exportPurchasingXlsx").onclick=()=>exportWorkbook("stockpulse-pedidos-y-recepciones.xlsx",[{name:"Pedidos",rows:purchasingRows()},{name:"Recepciones",rows:[["Pedido","Proveedor","SKU","Fecha","Recibidas","Aceptadas","Rechazadas"],...state.purchaseOrders.flatMap(o=>(o.receipts||[]).map(r=>[o.orderRef,o.supplier,o.sku,r.date,r.quantity,r.accepted,r.damaged]))]}]);
 
