@@ -300,7 +300,57 @@ tbody tr:hover{background:#19314955}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
- .coverage-check{display:flex;align-items:flex-start;gap:10px;margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0b1523;color:#b8cadd;font-size:12px;line-height:1.5}.coverage-check input{accent-color:var(--cyan);margin-top:2px;flex:none}\n</style>
+ .coverage-check{display:flex;align-items:flex-start;gap:10px;margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0b1523;color:#b8cadd;font-size:12px;line-height:1.5}.coverage-check input{accent-color:var(--cyan);margin-top:2px;flex:none}\n
+/* STOCKPULSE / Network visualization v3 */
+.network-panel{position:relative;isolation:isolate;overflow:hidden;border-color:#29475d;background:linear-gradient(145deg,#0d1b2b,#0a1421 70%);box-shadow:0 24px 70px #0004,inset 0 1px #ffffff08}
+.network-panel:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 82% 0%,#56dfe20c,transparent 42%),linear-gradient(115deg,transparent 35%,#55e5e105 50%,transparent 65%);z-index:-1}
+.network-panel>.panelhead{padding-bottom:15px}
+.network-panel>.panelhead h2{font-size:15px;letter-spacing:-.02em}
+.network-panel>.panelhead .sub{font-size:10px;letter-spacing:.015em}
+.network-panel>.panelhead .pill{border-color:#3a6373;background:#102b39;color:#8ce9e5}
+.map-toolbar{min-height:48px;padding:10px 14px;background:linear-gradient(90deg,#0e2031,#10273a 55%,#0d1c2b);border-color:#2b4a60}
+.map-toolbar-left{font-size:9px;letter-spacing:.16em;color:#a8c0d2}
+.map-live-dot{background:#74edbd;box-shadow:0 0 0 4px #74edbd18,0 0 17px #74edbd99}
+.map-control{height:31px;min-width:34px;border-radius:8px;background:#10273a;border-color:#35536b;color:#b9d1e1;transition:all .18s ease}
+.map-control:hover,.map-control.active{background:#123a49;border-color:#5de1e6;color:#9af7f0;box-shadow:0 0 16px #55e5e11b}
+.network-map{min-height:360px;border-color:#29485e;border-top:0;border-radius:0 0 13px 13px;background:#081522;touch-action:pan-y}
+.network-map:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#07142120,transparent 18%,transparent 78%,#07142188),repeating-linear-gradient(0deg,#9de6e408 0,#9de6e408 1px,transparent 1px,transparent 5px);opacity:.42}
+.network-map:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#07142144,transparent 14%,transparent 86%,#07142144),radial-gradient(ellipse at center,transparent 48%,#06101b99 100%)}
+.network-map svg{position:relative;z-index:0;width:100%;height:360px;display:block;overflow:visible;transform-origin:50% 50%;will-change:transform}
+.map-land{fill:url(#mapTerrain);stroke:#4a8795;stroke-width:1.35;filter:drop-shadow(0 10px 18px #0007)}
+.map-grid{stroke:#47718a;stroke-width:.65;opacity:.27;stroke-dasharray:2 8}
+.map-route{stroke:#62e8e4;stroke-width:2.1;stroke-dasharray:3 7;opacity:.82;filter:drop-shadow(0 0 4px #55e5e177);animation:routeFlow 12s linear infinite}
+.map-route.alt{stroke:#ffcb78;opacity:.68}
+.map-route.risk{stroke:#ff7885;opacity:.95;filter:drop-shadow(0 0 5px #ff788599)}
+.map-node{r:7;stroke:#0a2b36;stroke-width:4;filter:drop-shadow(0 0 8px #c8f36aaa)}
+.map-node-group:hover .map-node{r:10}
+.map-node-group.selected .map-node{r:10;stroke:#eaffff;stroke-width:3}
+.map-node-group:focus-visible{outline:none}
+.map-hub{filter:url(#mapGlow);stroke:#b9ffff;stroke-width:2}
+.map-label{font-size:10px;letter-spacing:.025em;fill:#e7f8ff;stroke:#081522;stroke-width:4px}
+.map-caption{font-size:8px;letter-spacing:.1em;fill:#759bb0}
+.map-overlay-hint{z-index:3;top:auto;bottom:40px;left:13px;border-color:#315a70;background:#071522d9;color:#9ab4c8;font-size:7px;letter-spacing:.08em}
+.map-hud-top,.map-hud-bottom{position:absolute;z-index:3;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;font-size:7px;letter-spacing:.14em;color:#88a7bc}
+.map-hud-top{top:12px}.map-hud-bottom{bottom:12px;color:#7190a7}
+.map-hud-top span{display:flex;align-items:center;gap:8px}
+.map-hud-top i{width:6px;height:6px;border-radius:50%;background:#71e8cf;box-shadow:0 0 10px #71e8cf}
+.map-hud-top b{font-size:7px;font-weight:800;color:#b5d3e2;border:1px solid #41647a;background:#0a1c2bcc;padding:5px 8px;border-radius:5px}
+.map-hud-bottom b{color:#c6e7ed;font-weight:800}
+.map-detail{margin-top:11px;padding:13px 14px;border:1px solid #2a4b60;border-radius:11px;background:linear-gradient(100deg,#102b3b,#0e1e2d 68%,#101b2a);box-shadow:inset 0 1px #ffffff08}
+.map-detail-icon{background:linear-gradient(145deg,#164352,#102d3e);border-color:#4b9ca0;color:#83f1e8;box-shadow:0 0 20px #55e5e115}
+.map-detail-kicker{color:#78e7df}
+.map-detail-tag{border-color:#477887;background:#0e2b38;color:#a4f3e8}
+.map-legend{gap:20px;margin-top:14px;font-size:9px;color:#a0b7c8}
+.map-legend i{box-shadow:0 0 9px currentColor}
+.map-stats{gap:9px;margin-top:13px}
+.map-stat{position:relative;overflow:hidden;padding:13px 14px;border-color:#2a4359;border-radius:11px;background:linear-gradient(145deg,#102338,#0d1b2b);box-shadow:inset 0 1px #ffffff08}
+.map-stat:after{content:"";position:absolute;right:-18px;top:-25px;width:62px;height:62px;border:1px solid #5de1e614;border-radius:50%;box-shadow:0 0 0 9px #5de1e608,0 0 0 18px #5de1e605}
+.map-stat b{font-size:21px;color:#e9fbff;letter-spacing:-.04em}
+.map-stat small{font-size:8px;letter-spacing:.09em;text-transform:uppercase;color:#829fb5}
+@media(max-width:700px){.network-map{min-height:310px}.network-map svg{height:310px}.map-hud-top,.map-hud-bottom{left:9px;right:9px}.map-overlay-hint{bottom:35px;left:9px;font-size:6px}.map-label{font-size:9px}.map-legend{gap:10px;font-size:8px}.map-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.map-stat{padding:10px 8px}.map-stat b{font-size:17px}.map-stat small{font-size:7px;letter-spacing:.04em}}
+@media(prefers-reduced-motion:reduce){.map-route,.map-live-dot{animation:none!important}}
+
+</style>
 </head>
 <body>
 <div class="shell">
@@ -361,16 +411,34 @@ tbody tr:hover{background:#19314955}
  <div class="map-toolbar-left"><span class="map-live-dot"></span><span id="mapSelectionLabel">RED DE SUMINISTRO · VISTA GENERAL</span></div>
  <div class="map-toolbar-actions"><button class="map-control active" id="mapRoutes" type="button" aria-pressed="true">Rutas</button><button class="map-control" id="mapZoomOut" type="button" aria-label="Alejar mapa">−</button><button class="map-control" id="mapZoomIn" type="button" aria-label="Acercar mapa">+</button><button class="map-control" id="mapReset" type="button">Centrar</button></div>
 </div>
-<div class="network-map" id="networkMap"><svg id="networkMapSvg" viewBox="0 0 760 310" role="img" aria-label="Mapa conceptual interactivo de proveedores y conexiones en España">
-<defs><pattern id="mapDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#35536a" opacity=".5"/></pattern></defs>
-<rect width="760" height="310" fill="url(#mapDots)"/>
-<path class="map-grid" d="M0 75H760M0 155H760M0 235H760M125 0V310M250 0V310M375 0V310M500 0V310M625 0V310"/>
+<div class="network-map" id="networkMap"><svg id="networkMapSvg" viewBox="0 0 760 360" role="img" aria-label="Visualización conceptual interactiva de la red de proveedores en España">
+<defs>
+ <pattern id="mapDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#4a718c" opacity=".48"/></pattern>
+ <pattern id="mapMicroGrid" width="76" height="62" patternUnits="userSpaceOnUse"><path d="M76 0H0V62" fill="none" stroke="#31536c" stroke-width=".7" opacity=".55"/></pattern>
+ <linearGradient id="mapOcean" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b2234"/><stop offset=".52" stop-color="#0a1828"/><stop offset="1" stop-color="#07111e"/></linearGradient>
+ <linearGradient id="mapTerrain" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1b5261"/><stop offset=".48" stop-color="#17394d"/><stop offset="1" stop-color="#10283c"/></linearGradient>
+ <radialGradient id="mapCore"><stop stop-color="#55e5e1" stop-opacity=".22"/><stop offset="1" stop-color="#55e5e1" stop-opacity="0"/></radialGradient>
+ <filter id="mapGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="mapTerrainLines" width="100" height="70" patternUnits="userSpaceOnUse"><path d="M-20 40Q10 4 45 34T110 26M-15 58Q15 22 50 52T115 44" fill="none" stroke="#63d5d3" stroke-width=".7" opacity=".13"/></pattern>
+</defs>
+<rect width="760" height="360" fill="url(#mapOcean)"/>
+<rect width="760" height="360" fill="url(#mapDots)"/>
+<rect width="760" height="360" fill="url(#mapMicroGrid)" opacity=".75"/>
+<circle cx="374" cy="145" r="205" fill="url(#mapCore)"/>
+<path class="map-grid" d="M0 75H760M0 155H760M0 235H760M0 315H760M125 0V360M250 0V360M375 0V360M500 0V360M625 0V360"/>
+<path d="M40 42H115M40 42V72M720 42H650M720 42V72M40 315H115M40 315V285M720 315H650M720 315V285" fill="none" stroke="#4d8198" stroke-width="1" opacity=".6"/>
+<g fill="none" stroke="#3b8790" stroke-width="1" opacity=".2"><path d="M95 90C170 5 290 15 350 63S535 95 660 52"/><path d="M80 118C160 33 278 42 345 88S535 122 680 78"/><path d="M80 245C155 180 250 190 325 238S520 270 675 210"/><path d="M92 270C168 205 255 220 335 264S520 296 660 236"/></g>
 <path class="map-land" d="M119 67L167 43 229 51 270 35 324 52 367 43 418 60 461 48 510 69 557 75 604 108 592 143 616 169 588 203 548 211 522 248 470 259 427 245 391 270 342 251 299 261 263 232 224 238 192 208 151 199 134 165 101 145Z"/>
+<path d="M119 67L167 43 229 51 270 35 324 52 367 43 418 60 461 48 510 69 557 75 604 108 592 143 616 169 588 203 548 211 522 248 470 259 427 245 391 270 342 251 299 261 263 232 224 238 192 208 151 199 134 165 101 145Z" fill="url(#mapTerrainLines)" pointer-events="none"/>
+<path d="M146 91Q205 60 255 78T365 91T482 88T575 119M164 165Q235 130 300 151T432 163T550 179M207 207Q280 185 345 208T473 218" fill="none" stroke="#6ac8c2" stroke-width="1" opacity=".22" stroke-dasharray="3 7"/>
 <path class="map-land" d="M629 204l26-9 20 9-5 20-25 5-18-11Z" opacity=".7"/>
 <g id="mapDynamicLayer"></g>
-<text class="map-caption" x="22" y="286">REPRESENTACIÓN CONCEPTUAL · NO ES CARTOGRAFÍA NI TRACKING REAL</text>
+<text class="map-caption" x="22" y="342">VISUALIZACIÓN CONCEPTUAL · UBICACIONES Y CONEXIONES ILUSTRATIVAS</text>
+<text class="map-caption" x="620" y="342" text-anchor="end">STOCKPULSE / NETWORK 01</text>
 </svg>
 <div class="map-overlay-hint">ARRASTRA PARA MOVER · CTRL + RUEDA O + / − PARA ZOOM · SELECCIONA UN NODO</div>
+<div class="map-hud-top"><span><i></i> NETWORK VISUALIZER</span><b>ES · PENÍNSULA</b></div>
+<div class="map-hud-bottom"><span>COORDINACIÓN CENTRAL <b>MADRID / HUB</b></span><span>CAPA <b>PROVEEDORES</b></span></div>
 </div>
 <div class="map-detail" id="mapDetail" aria-live="polite"><div class="map-detail-icon">◎</div><div class="map-detail-copy"><span class="map-detail-kicker">CENTRO DE OPERACIONES</span><b>Madrid · Hub central</b><small>Selecciona un nodo para consultar sus datos de proveedor. Las ubicaciones son ilustrativas.</small></div><span class="map-detail-tag">HUB</span></div>
 <div class="map-legend"><span><i style="background:#55e5e1"></i>Centro de distribución</span><span><i style="background:#c8f36a"></i>Proveedor / nodo</span><span><i style="background:#ffbd69"></i>Ruta alternativa</span></div>
@@ -888,9 +956,9 @@ const resetBtn=document.createElement("button");resetBtn.className="btn ghost sm
  };
  const renderNodes=()=>{
   const suppliers=Array.isArray(state.suppliers)?state.suppliers:[];
-  const routes=suppliers.map((s,i)=>{const p=pos(i),midX=(p.x+hub.x)/2,midY=(p.y+hub.y)/2-18,risk=Number(s.reliability)<85||(Number(s.orders)>0&&Number(s.late)/Number(s.orders)>=.2);return '<path class="map-route '+(i%2?"alt ":"")+(risk?"risk":"")+'" d="M'+hub.x+' '+hub.y+' Q'+midX+' '+midY+' '+p.x+' '+p.y+'"/>'}).join("");
+  const routes=suppliers.map((s,i)=>{const p=pos(i),midX=(p.x+hub.x)/2,midY=(p.y+hub.y)/2-18,risk=Number(s.reliability)<85||(Number(s.orders)>0&&Number(s.late)/Number(s.orders)>=.2);const d="M"+hub.x+" "+hub.y+" Q"+midX+" "+midY+" "+p.x+" "+p.y;return '<path id="map-route-'+i+'" class="map-route '+(i%2?"alt ":"")+(risk?"risk":"")+'" d="'+d+'"/><circle r="2.7" fill="'+(risk?"#ff8b98":i%2?"#ffd18a":"#a6fff4")+'" filter="url(#mapGlow)"><animateMotion dur="'+(8+(i%4)*2)+'s" begin="'+(-i*1.7)+'s" repeatCount="indefinite" path="'+d+'"/></circle>'}).join("");
   const nodes=suppliers.map((s,i)=>{const p=pos(i),risk=Number(s.reliability)<85||(Number(s.orders)>0&&Number(s.late)/Number(s.orders)>=.2);return '<g class="map-interactive map-node-group" data-map-supplier="'+i+'" tabindex="0" role="button" aria-label="Seleccionar '+escapeHTML(s.name)+' · ubicación ilustrativa en '+p.city+(risk?" · fiabilidad a revisar":"")+'"><circle class="map-node '+(risk?"map-risk":"")+'" cx="'+p.x+'" cy="'+p.y+'" r="7"/><text class="map-label" x="'+(p.x+10)+'" y="'+(p.y-9)+'">'+escapeHTML(p.city)+'</text></g>'}).join("");
-  layer.innerHTML=routes+'<circle class="map-hub map-interactive" data-map-hub="true" tabindex="0" role="button" aria-label="Seleccionar centro de operaciones de Madrid" cx="'+hub.x+'" cy="'+hub.y+'" r="8"/><text class="map-label" x="'+(hub.x+12)+'" y="'+(hub.y-9)+'">Madrid · HUB</text>'+nodes;
+  layer.innerHTML=routes+'<circle cx="'+hub.x+'" cy="'+hub.y+'" r="24" fill="none" stroke="#55e5e1" stroke-width="1" opacity=".3"><animate attributeName="r" values="15;29;15" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".4;.05;.4" dur="4s" repeatCount="indefinite"/></circle><circle cx="'+hub.x+'" cy="'+hub.y+'" r="15" fill="none" stroke="#55e5e1" stroke-width="1" stroke-dasharray="2 5" opacity=".7"/><circle class="map-hub map-interactive" data-map-hub="true" tabindex="0" role="button" aria-label="Seleccionar centro de operaciones de Madrid" cx="'+hub.x+'" cy="'+hub.y+'" r="8"/><text class="map-label" x="'+(hub.x+12)+'" y="'+(hub.y-9)+'">Madrid · HUB</text>'+nodes;
   const count=document.getElementById("mapSupplierCount"),routeCount=document.getElementById("mapRouteCount");
   if(count)count.textContent=String(suppliers.length+1).padStart(2,"0");
   if(routeCount)routeCount.textContent=String(suppliers.length).padStart(2,"0");
