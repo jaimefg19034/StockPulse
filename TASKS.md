@@ -111,3 +111,5 @@
 - [ ] Add an optional real warehouse/hub coordinate in company settings before drawing actual supplier-to-warehouse routes.
 - [ ] Before commercial launch or meaningful traffic, select a production tile provider or self-host; do not assume public OSM tile servers provide an SLA.
 - [ ] Consider address geocoding only after selecting a provider and complying with its usage policy; never bulk geocode the supplier list without authorization.
+
+- [x] Add click-to-select coordinates on the real map; users can pass the selected WGS84 point into the new-supplier form without a separate geocoding service.
