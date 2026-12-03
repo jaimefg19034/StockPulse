@@ -91,3 +91,12 @@ The Data Desk now includes a local purchase-order and receiving register. Each r
 Completed lines contribute to a supplier performance panel showing on-time completion and actual elapsed lead time with sample count. It is a provisional line-level OTIF measure and must not be treated as a robust supplier rating when the sample is small. CSV and multi-sheet XLSX exports include order lines and receipt history. Records persist in localStorage and are not synchronized across devices or users.
 
 Manual browser QA remains outstanding. The workflow does not yet import external PO/receipt workbooks, aggregate multiple SKU lines into a single PO lifecycle, handle returns/credit notes, landed costs, multi-currency, supplier acknowledgements or replacement-order linkage.
+
+
+## Purchase workbook import — 3 December 2026
+
+The purchase and receiving register now accepts CSV, XLSX and XLS workbooks (20 MB / 100,000 data-row demo limits). The user chooses whether the selected sheet contains purchase-order lines or goods receipts, can select a worksheet in multi-sheet workbooks, maps columns manually with Spanish/English header suggestions, and reviews a sample before validation. Order imports require an existing product SKU and supplier; duplicate order-reference/SKU lines are rejected. Receipt imports require a unique order-reference/SKU match and validate dates, integer quantities, damaged units and outstanding accepted quantities. Re-imported receipt rows are protected by deterministic source keys; order rows are checked against existing reference/SKU pairs. Invalid rows are skipped and reported, valid rows are imported. The workflow runs in the browser and does not upload source files.
+
+Reconciliation logic permits replacement deliveries for previously rejected units while ensuring accepted stock never exceeds the ordered quantity. On-hand stock and inbound stock change only by accepted quantities. Legacy local purchase records derive accepted quantities from their saved receipt details when possible. The user must still verify that the workbook covers the intended supplier/order period and that column mappings are correct.
+
+Not yet included: automatic order-to-receipt sheet matching, multiple currencies, returns/credit notes, purchase-order status from supplier systems, multi-SKU document-level OTIF, partial shipment promises, and integrations. Manual browser QA and spreadsheet round-trip testing remain outstanding.
