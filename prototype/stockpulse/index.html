@@ -493,7 +493,8 @@ tbody tr:hover{background:#19314955}
 <div class="panel"><div class="panelhead"><div><h2>Importar tus archivos</h2><div class="sub">Elige un Excel o CSV desde tu dispositivo</div></div><span class="pill good">LOCAL · PRIVADO</span></div>
 <div id="dropZone" style="border:1px dashed #3c7180;background:linear-gradient(145deg,#102b3b,#0b1725);border-radius:14px;padding:27px;text-align:center;cursor:pointer"><div style="font-size:30px;color:var(--cyan)">⇧</div><b style="display:block;margin:7px 0">Arrastra tu archivo aquí</b><span class="sub">o pulsa para seleccionar · .xlsx, .xls, .csv</span><div class="sub" style="margin-top:9px">El archivo se procesa en tu navegador; esta demo no lo envía a un servidor.</div></div>
 <input id="workbookFile" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
-<div class="toolbar" style="margin-top:14px"><button class="btn" id="downloadTemplate">↓ Descargar plantilla</button><button class="btn" id="exportXlsx">↓ Exportar inventario Excel</button><button class="btn" id="exportDataCsv">↓ Exportar CSV</button></div></div>
+<div class="toolbar" style="margin-top:14px"><button class="btn" id="downloadTemplate">↓ Descargar plantilla</button><button class="btn" id="exportXlsx">↓ Exportar inventario Excel</button><button class="btn" id="exportDataCsv">↓ Exportar CSV</button></div>
+<div class="toolbar" style="margin-top:9px"><button class="btn" id="exportBackup">↓ Copia de seguridad completa (JSON)</button><button class="btn" id="importBackup">↑ Restaurar copia de seguridad</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div><div class="sub" style="line-height:1.6">La copia incluye inventario, proveedores, ventas, compras, recepciones, decisiones e historial. Se guarda y restaura localmente; restaurar sustituye el espacio de trabajo actual.</div></div>
 <div class="panel"><div class="panelhead"><div><h2>Qué puede leer</h2><div class="sub">Importación inicial de catálogo e inventario</div></div></div>
 <div class="queue">
 <div class="qitem"><div class="qicon">▦</div><div class="qbody"><b>Productos e inventario</b><small>SKU, nombre, categoría, stock, coste, demanda y proveedor</small></div><span class="pill good">Ahora</span></div>
@@ -713,6 +714,42 @@ function attachImportErrorReport(el,errors,filename){
  el.appendChild(btn);
 }
 
+function createBackup(){
+ const snapshot={format:"stockpulse-backup",version:1,exportedAt:new Date().toISOString(),state:JSON.parse(JSON.stringify(state))};
+ download("stockpulse-backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(snapshot,null,2),"application/json;charset=utf-8");
+ toast("Copia de seguridad completa descargada.");
+}
+function validateBackup(payload){
+ if(!payload||payload.format!=="stockpulse-backup"||![1].includes(Number(payload.version))||!payload.state||typeof payload.state!=="object")throw Error("El archivo no es una copia de STOCKPULSE compatible.");
+ const x=payload.state;
+ if(!Array.isArray(x.products)||!Array.isArray(x.suppliers)||!Array.isArray(x.purchaseOrders)||!Array.isArray(x.salesHistory)||!Array.isArray(x.history))throw Error("Faltan secciones obligatorias o tienen un formato incorrecto.");
+ if(x.products.length>100000||x.suppliers.length>10000||x.purchaseOrders.length>100000||x.salesHistory.length>1000000||x.history.length>1000000)throw Error("La copia supera los límites de seguridad.");
+ const ids=new Set(),skus=new Set();
+ x.products.forEach((p,i)=>{
+  if(!p||typeof p!=="object"||!String(p.sku||"").trim()||!String(p.name||"").trim())throw Error("Producto inválido en la fila "+(i+1)+".");
+  const sku=String(p.sku).trim().toLowerCase();if(skus.has(sku))throw Error("SKU duplicado en la copia: "+p.sku);skus.add(sku);
+  ["stock","cost","daily","lead","buffer","incoming"].forEach(k=>{if(p[k]!==undefined&&(!Number.isFinite(Number(p[k]))||Number(p[k])<0))throw Error("Valor numérico no válido ("+k+") para "+p.sku+".")});
+  if(p.id!==undefined){const id=String(p.id);if(ids.has(id))throw Error("Identificador de producto duplicado: "+id);ids.add(id)}
+ });
+ x.suppliers.forEach((v,i)=>{if(!v||typeof v!=="object"||!String(v.name||"").trim())throw Error("Proveedor inválido en la fila "+(i+1)+".");if(v.latitude!==undefined&&v.latitude!==null&&v.latitude!==""&&(!Number.isFinite(Number(v.latitude))||Number(v.latitude)<-90||Number(v.latitude)>90))throw Error("Latitud no válida para "+v.name+".");if(v.longitude!==undefined&&v.longitude!==null&&v.longitude!==""&&(!Number.isFinite(Number(v.longitude))||Number(v.longitude)<-180||Number(v.longitude)>180))throw Error("Longitud no válida para "+v.name+".")});
+ x.purchaseOrders.forEach((o,i)=>{if(!o||typeof o!=="object"||!Array.isArray(o.receipts||[]))throw Error("Pedido o recepción inválidos en la fila "+(i+1)+".")});
+ return x;
+}
+async function restoreBackup(file){
+ if(!file)return;
+ if(file.size>20*1024*1024){toast("La copia supera el límite de 20 MB.");return}
+ try{
+  const payload=JSON.parse(await file.text()),incoming=validateBackup(payload);
+  const summary=incoming.products.length+" productos · "+incoming.suppliers.length+" proveedores · "+incoming.purchaseOrders.length+" líneas de pedido · "+incoming.salesHistory.length+" ventas";
+  if(!window.confirm("Se ha validado la copia ("+summary+"). Restaurarla sustituirá TODOS los datos locales actuales de STOCKPULSE. Descarga primero una copia actual si quieres conservarlos. ¿Continuar?"))return;
+  state={...incoming,decisions:incoming.decisions&&typeof incoming.decisions==="object"?incoming.decisions:{},salesCoverage:incoming.salesCoverage&&typeof incoming.salesCoverage==="object"?incoming.salesCoverage:null};
+  state.purchaseOrders.forEach(o=>{o.receipts=Array.isArray(o.receipts)?o.receipts:[];if(o.acceptedQty===undefined||o.acceptedQty===null)o.acceptedQty=o.receipts.reduce((n,r)=>n+Number(r.accepted??Math.max(0,Number(r.quantity||0)-Number(r.damaged||0))),0);o.receivedQty=Number(o.receivedQty??o.acceptedQty??0)});
+  save();toast("Copia restaurada en este navegador.");
+ }catch(e){console.error("STOCKPULSE backup restore",e);toast("No se pudo restaurar: "+String(e.message||"archivo no válido").slice(0,150))}
+}
+document.getElementById("exportBackup").addEventListener("click",createBackup);
+document.getElementById("importBackup").addEventListener("click",()=>document.getElementById("backupFile").click());
+document.getElementById("backupFile").addEventListener("change",e=>{const file=e.target.files?.[0];restoreBackup(file).finally(()=>{e.target.value=""})});
 function exportProducts(){download("stockpulse-inventario.csv",csv([["SKU","Producto","Categoría","Stock","Coste","Demanda diaria","Plazo días","Proveedor","Entrante"],...state.products.map(p=>[p.sku,p.name,p.category,p.stock,p.cost,p.daily,p.lead,p.supplier,p.incoming])]));toast("CSV de inventario exportado")}
 function exportPO(){const rows=state.products.filter(p=>calc(p).qty>0).map(p=>[p.supplier,p.sku,p.name,p._override??calc(p).qty,p.cost,(p._override??calc(p).qty)*p.cost]);download("stockpulse-borrador-pedidos.csv",csv([["Proveedor","SKU","Producto","Cantidad propuesta","Coste unitario","Total estimado"],...rows]));toast("Borrador CSV descargado. No se ha enviado ningún pedido.")}
 document.getElementById("exportOverview").onclick=exportProducts;document.getElementById("exportInventory").onclick=exportProducts;document.getElementById("exportPO").onclick=exportPO;
