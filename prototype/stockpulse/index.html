@@ -184,6 +184,12 @@ td{font-variant-numeric:tabular-nums}
 <div class="qitem"><div class="qicon">⌂</div><div class="qbody"><b>Compras y entregas</b><small>Pedidos, fechas prometidas y recibidas para evaluar proveedores</small></div><span class="pill warn">Siguiente fase</span></div>
 </div><div class="notice">La primera versión importa una hoja de inventario por archivo. No modifica el Excel original. Las demás hojas se conservan en tu archivo original, pero aún no se incorporan al modelo.</div></div>
 </div>
+<div class="panel" style="margin-top:16px"><div class="panelhead"><div><h2>Historial de ventas</h2><div class="sub">Importa transacciones reales para calcular la demanda media de cada SKU</div></div><span class="pill good" id="salesHistoryBadge">SIN HISTORIAL</span></div>
+<div class="toolbar"><button class="btn primary" id="uploadSales">↑ Importar historial de ventas</button><button class="btn" id="downloadSalesTemplate">↓ Plantilla ventas</button><button class="btn" id="exportSalesCsv">↓ Exportar historial</button></div>
+<input id="salesFile" type="file" accept=".xlsx,.xls,.csv,text/csv" hidden>
+<div class="grid4" style="margin-top:14px"><div class="metric"><div class="label">TRANSACCIONES</div><div class="value" id="salesTransactionCount">0</div><div class="foot">Filas válidas importadas</div></div><div class="metric"><div class="label">UNIDADES (30 DÍAS)</div><div class="value" id="salesUnits30">0</div><div class="foot">Ventas con fecha en los últimos 30 días</div></div><div class="metric"><div class="label">SKUS CON VENTAS</div><div class="value" id="salesSkuCount">0</div><div class="foot">Referencias identificadas</div></div><div class="metric"><div class="label">ÚLTIMA FECHA</div><div class="value" id="salesLastDate">—</div><div class="foot">Última transacción importada</div></div></div>
+<div class="notice" style="margin-top:12px">Al importar, STOCKPULSE calcula la media diaria con los últimos 30 días naturales hasta hoy y actualiza la demanda diaria de los SKU coincidentes. Si el historial no cubre 30 días completos, la media puede infravalorar la demanda: revisa el periodo antes de tomar decisiones. No se inventan ventas para días sin registros.</div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>SKU</th><th>Unidades 30 días</th><th>Media diaria</th><th>Periodo observado</th></tr></thead><tbody id="salesHistoryRows"></tbody></table></div></div>
 <div class="panel"><div class="panelhead"><div><h2>Datos dentro de STOCKPULSE</h2><div class="sub">Los registros importados alimentan el inventario, las métricas y el plan de compra de esta demo.</div></div><span class="pill neutral" id="dataStatus">DEMO / LOCAL</span></div><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Producto</th><th>Categoría</th><th>Stock</th><th>Coste</th><th>Demanda/día</th><th>Proveedor</th></tr></thead><tbody id="dataRows"></tbody></table></div></div>
 </section>
 <section class="view" id="view-insights">
@@ -217,7 +223,7 @@ const seedSuppliers=[
 ];
 const KEY="stockpulse_demo_v1";
 let state=loadState(), modalAction=null;
-function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.products)&&Array.isArray(x.suppliers)){x.decisions=x.decisions&&typeof x.decisions==="object"?x.decisions:{};x.history=Array.isArray(x.history)?x.history:[];return x}}catch(e){}return {products:seedProducts.map(x=>({...x})),suppliers:seedSuppliers.map(x=>({...x})),decisions:{},history:[]}}
+function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.products)&&Array.isArray(x.suppliers)){x.decisions=x.decisions&&typeof x.decisions==="object"?x.decisions:{};x.history=Array.isArray(x.history)?x.history:[];x.salesHistory=Array.isArray(x.salesHistory)?x.salesHistory:[];return x}}catch(e){}return {products:seedProducts.map(x=>({...x})),suppliers:seedSuppliers.map(x=>({...x})),decisions:{},history:[],salesHistory:[]}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast("No se pudieron guardar los cambios en este navegador.")}render()}
 function money(n){return new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n||0)}
 function num(n,d=1){return new Intl.NumberFormat("es-ES",{maximumFractionDigits:d}).format(n||0)}
@@ -272,7 +278,7 @@ function render(){renderMetrics();renderOverview();renderInventory();renderBuy()
 function renderMetrics(){const ps=state.products;const value=ps.reduce((a,p)=>a+p.stock*p.cost,0);const critical=ps.filter(p=>calc(p).status==="critical").length;const excess=ps.filter(p=>calc(p).status==="excess").reduce((a,p)=>a+p.stock*p.cost,0);const recs=ps.filter(p=>calc(p).qty>0&&!state.decisions[p.id]).length;document.getElementById("metrics").innerHTML=[
 ["VALOR DE INVENTARIO",money(value),"Coste estimado de existencias","accent"],["RIESGO DE ROTURA",critical,"Referencias en nivel crítico","redc"],["CAPITAL EN EXCESO",money(excess),"Productos con cobertura > 90 días","warnc"],["DECISIONES PENDIENTES",recs,"Reposiciones por revisar","accent"]
 ].map(x=>'<div class="metric"><div class="label">'+x[0]+'</div><div class="value '+x[3]+'">'+x[1]+'</div><div class="foot">'+x[2]+'</div></div>').join("")}
-function renderOverview(){const days=["L","M","X","J","V","S","D"];const totals=Array.from({length:7},(_,i)=>state.products.reduce((a,p)=>a+(p.sold7?.[i]||0),0));const max=Math.max(...totals,1);document.getElementById("salesBars").innerHTML=totals.map((v,i)=>'<div class="barcol"><div class="bar" style="height:'+Math.max(4,v/max*125)+'px"></div><small>'+days[i]+'</small></div>').join("");document.getElementById("salesTotal").textContent=totals.reduce((a,b)=>a+b,0)+" unidades";
+function renderOverview(){const days=["L","M","X","J","V","S","D"];const totals=Array.from({length:7},(_,i)=>{if((state.salesHistory||[]).length){const d=new Date();d.setDate(d.getDate()-(6-i));d.setHours(0,0,0,0);const key=d.toISOString().slice(0,10);return state.salesHistory.filter(x=>x.date===key).reduce((a,x)=>a+x.quantity,0)}return state.products.reduce((a,p)=>a+(p.sold7?.[i]||0),0)});const max=Math.max(...totals,1);document.getElementById("salesBars").innerHTML=totals.map((v,i)=>'<div class="barcol"><div class="bar" style="height:'+Math.max(4,v/max*125)+'px"></div><small>'+days[i]+'</small></div>').join("");document.getElementById("salesTotal").textContent=totals.reduce((a,b)=>a+b,0)+" unidades";
 const pending=state.products.filter(p=>calc(p).qty>0&&!state.decisions[p.id]).sort((a,b)=>calc(a).cover-calc(b).cover).slice(0,4);document.getElementById("queueCount").textContent=pending.length+" pendientes";document.getElementById("queue").innerHTML=pending.length?pending.map(p=>'<div class="qitem"><div class="qicon">↗</div><div class="qbody"><b>'+p.name+'</b><small>'+p.sku+' · '+num(calc(p).cover)+' días de cobertura</small></div><div class="qnum">+'+calc(p).qty+'</div></div>').join(""):'<div class="empty">No hay decisiones pendientes.</div>';
 const attention=state.products.filter(p=>["critical","reorder","excess"].includes(calc(p).status)).sort((a,b)=>calc(a).cover-calc(b).cover).slice(0,6);document.getElementById("attentionRows").innerHTML=attention.length?attention.map(p=>'<tr><td><div class="prod"><div class="picon">▦</div><div><b>'+p.name+'</b><small>'+p.sku+'</small></div></div></td><td>'+p.stock+'</td><td>'+ (isFinite(calc(p).cover)?num(calc(p).cover)+' días':'—')+'</td><td>'+num(calc(p).point)+'</td><td>'+pill(calc(p).status)+'</td></tr>').join(""):'<tr><td colspan="5"><div class="empty">Todo en orden.</div></td></tr>'}
 function renderInventory(){const cats=[...new Set(state.products.map(p=>p.category))];const cf=document.getElementById("categoryFilter");const selected=cf.value;cf.innerHTML='<option value="">Todas las categorías</option>'+cats.map(c=>'<option>'+c+'</option>').join("");cf.value=selected;const q=(document.getElementById("search").value||"").toLowerCase(),cat=cf.value,st=document.getElementById("statusFilter").value;let ps=state.products.filter(p=>(!q||(p.name+" "+p.sku).toLowerCase().includes(q))&&(!cat||p.category===cat)&&(!st||calc(p).status===st));document.getElementById("inventoryCount").textContent=ps.length+" referencias";document.getElementById("inventoryRows").innerHTML=ps.length?ps.map(p=>{const c=calc(p);return '<tr><td><div class="prod"><div class="picon">▦</div><div><b>'+p.name+'</b><small>'+p.sku+'</small></div></div></td><td>'+p.category+'</td><td><b>'+p.stock+'</b>'+(p.incoming?'<small style="color:#7d91a9"> +'+p.incoming+' entrantes</small>':'')+'</td><td>'+num(p.daily)+'</td><td>'+(isFinite(c.cover)?num(c.cover)+' d':'—')+'</td><td>'+num(c.point)+'</td><td>'+pill(c.status)+'</td><td><button class="btn small" data-adjust="'+p.id+'">Ajustar</button> <button class="btn small ghost" data-edit="'+p.id+'">Editar</button></td></tr>'}).join(""):'<tr><td colspan="8"><div class="empty">No hay productos con esos filtros.</div></td></tr>'}
@@ -281,7 +287,7 @@ function renderSuppliers(){document.getElementById("supplierCards").innerHTML=st
 function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function renderActivity(){
  const entries=(Array.isArray(state.history)?state.history:[]).slice().reverse().slice(0,8);
- const names={adjustment:"Ajuste de existencias",review:"Recomendación revisada",review_undone:"Revisión deshecha",product_added:"Producto añadido",product_updated:"Producto actualizado",supplier_added:"Proveedor añadido",csv_import:"Importación CSV"};
+ const names={adjustment:"Ajuste de existencias",review:"Recomendación revisada",review_undone:"Revisión deshecha",product_added:"Producto añadido",product_updated:"Producto actualizado",supplier_added:"Proveedor añadido",csv_import:"Importación de inventario",sales_import:"Importación de ventas"};
  const details=e=>{if(e.type==="adjustment")return (e.sku||"")+ " · "+(Number(e.delta)>0?"+":"")+e.delta+" uds. · "+(e.reason||"Ajuste");if(e.type==="review"||e.type==="review_undone"){const p=state.products.find(x=>x.id===e.id);return p?p.name+" · "+p.sku:"Referencia "+e.id}return e.name||e.sku||e.detail||"Cambio registrado"};
  document.getElementById("activityLog").innerHTML=entries.length?entries.map(e=>'<div class="activity-item"><div class="activity-icon">'+(e.type==="adjustment"?"↕":e.type==="review"?"✓":e.type==="csv_import"?"⇧":"•")+'</div><div class="activity-copy"><b>'+escapeHTML(names[e.type]||"Actividad")+'</b><small>'+escapeHTML(details(e))+'</small></div><span class="activity-time">'+(e.date?new Date(e.date).toLocaleString("es-ES",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"")+'</span></div>').join(""):'<div class="empty">Todavía no hay actividad. Los cambios aparecerán aquí.</div>';
 }
@@ -377,7 +383,85 @@ const importFields=[
 let importSourceName="";
 function normHeader(s){return String(s??"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[_\-]+/g," ").replace(/\s+/g," ")}
 function guessMapping(headers){const map={};for(const field of importFields){const ix=headers.findIndex(h=>field.aliases.map(normHeader).includes(normHeader(h)));map[field.key]=ix>=0?String(ix):""}return map}
+
+let salesImportRows=[],salesImportHeaders=[],salesMapping={},salesValidated=[];
+function renderSalesHistory(){
+ const hist=state.salesHistory||[],now=new Date(),start=new Date(now);start.setDate(start.getDate()-29);start.setHours(0,0,0,0);
+ const last30=hist.filter(x=>{const d=new Date(x.date);return d>=start&&d<=now});
+ const units=last30.reduce((a,x)=>a+x.quantity,0),skus=new Set(last30.map(x=>x.sku));
+ const latest=hist.map(x=>new Date(x.date)).filter(d=>!isNaN(d)).sort((a,b)=>b-a)[0];
+ document.getElementById("salesTransactionCount").textContent=hist.length;
+ document.getElementById("salesUnits30").textContent=num(units,0);
+ document.getElementById("salesSkuCount").textContent=skus.size;
+ document.getElementById("salesLastDate").textContent=latest?latest.toLocaleDateString("es-ES"):"—";
+ document.getElementById("salesHistoryBadge").textContent=hist.length?hist.length+" REGISTROS":"SIN HISTORIAL";
+ const grouped={};last30.forEach(x=>{grouped[x.sku]=(grouped[x.sku]||0)+x.quantity});
+ document.getElementById("salesHistoryRows").innerHTML=Object.entries(grouped).map(([sku,q])=>'<tr><td>'+escapeHTML(sku)+'</td><td>'+num(q,0)+'</td><td>'+num(q/30,2)+'</td><td>30 días naturales</td></tr>').join("")||'<tr><td colspan="4"><div class="empty">Importa un historial para ver la demanda real.</div></td></tr>';
+}
+function parseSalesDate(v){
+ if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
+ const s=String(v??"").trim();if(!s)return null;
+ let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
+ if(m){let y=Number(m[3]);if(y<100)y+=2000;const d=new Date(y,Number(m[2])-1,Number(m[1]));return !isNaN(d)&&d.getFullYear()===y&&d.getMonth()===Number(m[2])-1&&d.getDate()===Number(m[1])?d.toISOString().slice(0,10):null}
+ const d=new Date(s);return !isNaN(d)?d.toISOString().slice(0,10):null;
+}
+function salesGuess(headers){
+ const find=aliases=>{const i=headers.findIndex(h=>aliases.includes(normHeader(h)));return i<0?"":String(i)};
+ return {sku:find(["sku","product sku","item code","referencia","codigo","código"]),date:find(["date","fecha","sale date","order date","fecha venta","fecha de venta"]),quantity:find(["quantity","qty","units","units sold","unidades","cantidad","unidades vendidas","ventas"])};
+}
+function openSalesMapping(){
+ const fields=[["sku","SKU"],["date","Fecha de venta"],["quantity","Unidades vendidas"]];
+ const opts='<option value="">— Seleccionar columna —</option>'+salesImportHeaders.map((h,i)=>'<option value="'+i+'">'+escapeHTML(h)+'</option>').join("");
+ document.getElementById("importFileLabel").textContent="Historial de ventas · "+salesImportRows.length+" filas";
+ document.getElementById("importWizardBody").innerHTML='<div class="notice">Asigna SKU, fecha y unidades. Se agruparán las transacciones por referencia y se calculará la demanda media de los últimos 30 días.</div><div class="formgrid">'+fields.map(([k,l])=>'<div class="formrow"><label>'+l+' · obligatorio</label><select class="field sales-map" data-field="'+k+'">'+opts+'</select></div>').join("")+'</div><div class="tablewrap" style="margin-top:14px"><table><thead><tr>'+salesImportHeaders.map(h=>'<th>'+escapeHTML(h)+'</th>').join("")+'</tr></thead><tbody>'+salesImportRows.slice(0,6).map(r=>'<tr>'+salesImportHeaders.map((_,i)=>'<td>'+escapeHTML(r[i]??"")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><div class="notice" id="salesValidation" style="margin-top:12px"></div>';
+ document.querySelectorAll(".sales-map").forEach(s=>s.value=salesMapping[s.dataset.field]??"");
+ document.getElementById("confirmImport").textContent="Importar ventas";
+ document.getElementById("importWizard").classList.add("open");validateSalesImport();
+}
+function validateSalesImport(){
+ salesMapping={};document.querySelectorAll(".sales-map").forEach(s=>salesMapping[s.dataset.field]=s.value);
+ salesValidated=[];const missing=["sku","date","quantity"].filter(k=>salesMapping[k]==="");
+ const errors=[];
+ if(missing.length){document.getElementById("salesValidation").textContent="Selecciona las tres columnas obligatorias.";document.getElementById("confirmImport").disabled=true;return}
+ salesImportRows.forEach((r,i)=>{
+  const sku=String(r[Number(salesMapping.sku)]??"").trim(),date=parseSalesDate(r[Number(salesMapping.date)]),quantity=parseLocaleNumber(r[Number(salesMapping.quantity)]);
+  if(!sku||!date||!Number.isFinite(quantity)||quantity<0){errors.push("Fila "+(i+2)+" inválida");return}
+  salesValidated.push({sku,date,quantity});
+ });
+ document.getElementById("salesValidation").textContent=salesValidated.length+" transacciones válidas · "+errors.length+" filas descartadas. "+errors.slice(0,3).join("; ");
+ document.getElementById("confirmImport").disabled=salesValidated.length===0;
+ document.getElementById("confirmImport").textContent="Importar "+salesValidated.length+" ventas";
+}
+async function handleSalesFile(file){
+ try{
+  if(file.size>20*1024*1024)throw Error("El archivo supera 20 MB.");
+  let rows;const ext=file.name.toLowerCase().split(".").pop();
+  if(ext==="csv")rows=parseCSV(await file.text());
+  else{if(!window.XLSX)throw Error("No se pudo cargar el lector Excel.");const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});const sn=wb.SheetNames[0];if(!sn)throw Error("El libro no contiene hojas.");rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:"",raw:false});}
+  rows=(rows||[]).filter(r=>r.some(v=>String(v??"").trim()!==""));if(rows.length<2)throw Error("El archivo necesita encabezados y al menos una transacción.");
+  salesImportHeaders=rows[0].map((v,i)=>String(v??"").trim()||("Columna "+(i+1)));salesImportRows=rows.slice(1);salesMapping=salesGuess(salesImportHeaders);openSalesMapping();
+ }catch(e){toast("No se pudo leer el historial: "+e.message)}
+}
+document.getElementById("uploadSales").onclick=()=>document.getElementById("salesFile").click();
+document.getElementById("salesFile").addEventListener("change",e=>{const file=e.target.files[0];if(file)handleSalesFile(file);e.target.value=""});
+document.getElementById("importWizardBody").addEventListener("change",e=>{if(e.target.matches(".sales-map"))validateSalesImport()});
+document.getElementById("confirmImport").addEventListener("click",()=>{
+ if(!document.querySelector(".sales-map"))return;
+ validateSalesImport();if(!salesValidated.length)return;
+ const existing=new Map((state.salesHistory||[]).map(x=>[x.sku+"|"+x.date+"|"+x.quantity,x]));
+ salesValidated.forEach(x=>existing.set(x.sku+"|"+x.date+"|"+x.quantity,x));
+ state.salesHistory=[...existing.values()];
+ const now=new Date(),start=new Date(now);start.setDate(start.getDate()-29);start.setHours(0,0,0,0);
+ const totals={};state.salesHistory.forEach(x=>{const d=new Date(x.date);if(d>=start&&d<=now)totals[x.sku]=(totals[x.sku]||0)+x.quantity});
+ let updated=0;state.products.forEach(p=>{const match=Object.keys(totals).find(k=>k.toLowerCase()===p.sku.toLowerCase());if(match!==undefined){p.daily=totals[match]/30;p.demandSource="sales_history_30d";updated++}});
+ state.history.push({type:"sales_import",detail:salesValidated.length+" transacciones · "+updated+" referencias actualizadas",date:new Date().toISOString()});
+ closeImportWizard();save();renderSalesHistory();toast("Ventas importadas. Demanda actualizada para "+updated+" SKU.");
+});
+document.getElementById("downloadSalesTemplate").onclick=()=>download("stockpulse-plantilla-ventas.csv",csv([["date","sku","quantity"],[new Date().toISOString().slice(0,10),"SKU-001",4]]));
+document.getElementById("exportSalesCsv").onclick=()=>download("stockpulse-historial-ventas.csv",csv([["Fecha","SKU","Unidades"],...(state.salesHistory||[]).map(x=>[x.date,x.sku,x.quantity])]));
+
 function renderDataDesk(){
+ renderSalesHistory();
  document.getElementById("dataProductCount").textContent=state.products.length;
  document.getElementById("dataRows").innerHTML=state.products.slice(0,30).map(p=>'<tr><td>'+escapeHTML(p.sku)+'</td><td>'+escapeHTML(p.name)+'</td><td>'+escapeHTML(p.category)+'</td><td>'+num(p.stock,0)+'</td><td>'+money(p.cost)+'</td><td>'+num(p.daily,2)+'</td><td>'+escapeHTML(p.supplier||"—")+'</td></tr>').join("")||'<tr><td colspan="7"><div class="empty">Todavía no hay datos cargados.</div></td></tr>';
  document.getElementById("dataStatus").textContent=state.products.length+" REFERENCIAS";
