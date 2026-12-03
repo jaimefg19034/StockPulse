@@ -784,15 +784,16 @@ function validateImport(){
   const line=i+2;
   if(!sku||!name){importErrors.push("Fila "+line+": falta SKU o nombre.");return}
   if(!Number.isFinite(stock)||stock<0){importErrors.push("Fila "+line+": stock inválido.");return}
-  if(seen.has(sku)){importErrors.push("Fila "+line+": SKU duplicado dentro del archivo ("+sku+").");return}
-  seen.add(sku);
+  const normalizedSku=sku.toLocaleLowerCase("es");if(seen.has(normalizedSku)){importErrors.push("Fila "+line+": SKU duplicado dentro del archivo ("+sku+").");return}
+  seen.add(normalizedSku);
   const numeric=(key,fallback)=>{const raw=get(key);if(!raw)return fallback;const n=parseLocaleNumber(raw);if(!Number.isFinite(n)||n<0)throw Error("valor inválido en "+key);return n};
   try{
    importValid.push({sku,name,category:get("category")||"Importado",stock,cost:numeric("cost",0),daily:numeric("daily",0),lead:numeric("lead",5),supplier:get("supplier")||"Sin asignar",incoming:numeric("incoming",0),buffer:numeric("buffer",3)});
   }catch(e){importErrors.push("Fila "+line+": "+e.message+".")}
  });
  const el=document.getElementById("importValidation");
- el.textContent=importValid.length+" filas válidas · "+importErrors.length+" filas con errores. "+(importErrors.slice(0,3).join(" "));
+ const existingCount=importValid.filter(d=>state.products.some(p=>String(p.sku).toLocaleLowerCase("es")===d.sku.toLocaleLowerCase("es"))).length;const newCount=importValid.length-existingCount;
+ el.textContent=importValid.length+" filas válidas · "+newCount+" nuevas · "+existingCount+" actualizarán productos existentes · "+importErrors.length+" filas con errores. "+(importErrors.slice(0,3).join(" "));
  el.style.borderColor=importErrors.length?"#765334":"#41664d";
  document.getElementById("confirmImport").disabled=importValid.length===0;
  document.getElementById("confirmImport").textContent="Importar "+importValid.length+" filas válidas";
