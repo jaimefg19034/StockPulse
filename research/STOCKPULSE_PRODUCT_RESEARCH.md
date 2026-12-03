@@ -145,3 +145,12 @@ Next implementation priorities remain: warehouse coordinates and verified suppli
 A code-level pass over dynamic `innerHTML` renderers found malformed HTML tag construction in product rows and supplier cards, as well as insufficient escaping in modal form values and category options. The affected templates were repaired and imported text is escaped at those insertion points. This was a targeted review rather than a complete security audit; browser-based payload testing remains mandatory, especially for every future dynamic template and attribute.
 
 The sales-history summary now uses the explicitly declared inclusive import coverage period for units, per-SKU grouping and daily average. It no longer labels a custom period as 30 days or divides its units by a hard-coded 30. When no coverage metadata exists, it uses and labels the last-30-calendar-day fallback.
+
+
+## Map resilience and overlapping sales exports — 2026-12-03
+
+The MapLibre initialization flow now performs a compatibility check, reports the initialization error and offers a manual retry. Repeated initial tile/network failures can also reveal a retry state. MapLibre GL JS v6 requires WebGL2; a device without a working WebGL2 context cannot render the map. Source: https://maplibre.org/maplibre-gl-js/docs/guides/v5-to-v6-migration-guide/ . The browser's actual GPU/context behavior still requires device-level QA.
+
+The sales-history importer now detects existing rows inside the new file's declared coverage window and requires explicit confirmation before merging. It reports the existing-row count and warns about potential duplication. It deliberately does not pretend to deduplicate every overlapping transaction: SKU, date and quantity do not uniquely identify a sale, and identical rows may be valid separate transactions. A robust production import would need source transaction IDs or a controlled replace/merge reconciliation workflow.
+
+OpenStreetMap's public tile service requires visible attribution, normal caching behavior and no bulk tile prefetch; availability is best-effort without an SLA. These conditions are respected in the current prototype at a basic level, but a production deployment should select a dedicated tile provider or host tiles itself. Source: https://operations.osmfoundation.org/policies/tiles/ .
