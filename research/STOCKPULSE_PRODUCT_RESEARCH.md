@@ -80,3 +80,26 @@ This remains a conceptual network map. City anchors are illustrative and are not
 Design direction follows decision-centric dashboard principles: calm density, strong typographic hierarchy, restrained color, purposeful motion, and fewer decorative elements that do not help interpret operational state. Motion must remain optional through the prefers-reduced-motion media query. References: https://www.thisisuntapped.com/insights/dashboard-and-digital-product-trends-for-2026 ; https://www.aydesign.ai/blog/saas-ui-design-trends-2026 ; https://www.triamorphsystems.com/insights/ui-ux-design-saas-dashboards-data-visualization .
 
 Outstanding: browser-based visual QA on desktop and iPhone; validate touch drag and SVG animation performance; inspect all views for consistency and contrast. No screenshot-based visual QA has been completed in this iteration.
+
+
+## Real geospatial map architecture — 2026-12-03
+
+### Implementation in the prototype
+The former hand-drawn Iberia silhouette and fictional supplier-city anchors have been removed. The Suppliers view now loads MapLibre GL JS 6.20.0 from its official ESM CDN and uses a real OpenStreetMap raster tile layer (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`). The initial camera is centered on the Iberian Peninsula. The view switch changes to a world-scale globe projection. Map navigation, zoom, scale, live center/zoom readout, attribution, and a darkened low-saturation raster treatment are included.
+
+Supplier markers are no longer fabricated. Existing demo supplier records have no verified coordinates and therefore remain unplotted. New supplier records can optionally include WGS84 latitude and longitude; only a valid pair in geographic range is rendered. The map shows counts for located and unlocated suppliers. Routes are intentionally absent until a real warehouse/hub coordinate and a routing source exist. This avoids presenting a decorative line as a real logistics route.
+
+### Data, licensing and operational constraints
+- MapLibre GL JS is an open-source WebGL map renderer; it does not itself supply map data. The implementation uses a real raster tile source. Official docs: https://maplibre.org/maplibre-gl-js/docs/ and https://maplibre.org/maplibre-gl-js/docs/examples/.
+- OpenStreetMap data is open, but the public `tile.openstreetmap.org` servers are a separate community service. Their usage policy requires the HTTPS endpoint, visible attribution, appropriate caching, and prohibits bulk downloading/prefetching. Availability is best-effort and there is no SLA. This prototype makes ordinary interactive requests only; a production business with material traffic should use a provider with suitable terms/SLA or self-host tiles. Policy: https://operations.osmfoundation.org/policies/tiles/.
+- CARTO's current Basemaps offer requires a CARTO-issued key and visible `© OpenStreetMap contributors, © CARTO` attribution. Its published 2026 terms describe free monthly limits of up to 1M tile requests for commercial use and 5M for non-commercial use; usage above commercial limits requires a paid plan. Keys are per-customer and must not be shared. This is a candidate for later evaluation, not currently integrated: https://carto.com/basemaps/apikey/ ; https://www.carto.com/legal/basemap-terms/ ; https://carto.com/attribution/.
+- Natural Earth is another public-domain source for country polygons and is useful for low-dependency world outlines, but it is not a street-level basemap. Its 1:10m Admin-0 countries download is about 4.7 MB and 1:110m is about 210 KB: https://www.naturalearthdata.com/downloads/10m-cultural-vectors/ ; https://www.naturalearthdata.com/downloads/110m-cultural-vectors/.
+
+### Next engineering steps
+1. Browser QA on iPhone Safari and desktop: ESM import, WebGL support, OSM tile CORS/load, hidden-tab resize, touch gestures, globe projection, attribution visibility, marker focus/selection and offline states.
+2. Add company/warehouse geolocation to settings, with a clear distinction between manually entered coordinates and geocoded addresses.
+3. Choose an address-geocoding provider and review its usage policy before implementing address lookup. Avoid relying on public demo geocoders for production or bulk imports.
+4. Add supplier-to-hub route lines only when both endpoints have verified coordinates and a real routing provider is selected. Distinguish straight-line distance from routed distance and never invent ETAs.
+5. Choose a production tile service or self-hosted stack before commercial launch; the public OSM tile server is not a guaranteed production service.
+
+No screenshot-based or browser end-to-end QA has been completed in this iteration. JavaScript syntax was checked, but actual map rendering and tile-provider behavior remain to be verified in a browser.
