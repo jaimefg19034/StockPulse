@@ -174,3 +174,16 @@
 - [x] Extend the static quality gate to require backup/restore implementation markers.
 - [ ] Browser QA: export a populated workspace, clear/reset, restore, compare all records and check purchases/receipts, sales coverage, history and supplier coordinates; test malformed JSON, unsupported versions, oversized files and cancellation.
 - [ ] Add a migration/version strategy before changing the backup schema or introducing multi-warehouse balances.
+
+
+## Almacén principal y base geográfica — 2026-12-03
+- [x] Añadir un almacén principal opcional al estado local, manteniendo compatibilidad con espacios de trabajo antiguos sin ese campo.
+- [x] Permitir configurar/editar nombre, referencia de dirección y coordenadas WGS84 verificadas manualmente.
+- [x] Validar latitud y longitud dentro de sus rangos y exigir ambas coordenadas antes de guardar.
+- [x] Representar el almacén con un marcador visual distinto de los proveedores en el mapa real.
+- [x] Mostrar sus datos y permitir centrar el mapa en el hub.
+- [x] Añadir la ubicación del almacén al registro local de actividad.
+- [ ] Browser QA: crear, editar y eliminar el almacén; comprobar persistencia al recargar, marcador y vista móvil.
+- [ ] Añadir modelo de múltiples almacenes y saldos por almacén con migración/versionado explícito; no modificar el stock agregado hasta que la conciliación esté probada.
+- [ ] Implementar transferencias entre almacenes con estados, stock en tránsito, recepción parcial y reversión segura antes de exponerlas como operativa.
+- [ ] Seleccionar proveedor de geocodificación y routing antes de dibujar rutas viarias o mostrar distancias/ETAs. Las coordenadas actuales son manuales y no hay rutas.
