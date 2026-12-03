@@ -737,6 +737,7 @@ function validateBackup(payload){
   if(p.id!==undefined){const id=String(p.id);if(ids.has(id))throw Error("Identificador de producto duplicado: "+id);ids.add(id)}
  });
  x.suppliers.forEach((v,i)=>{if(!v||typeof v!=="object"||!String(v.name||"").trim())throw Error("Proveedor inválido en la fila "+(i+1)+".");if(v.latitude!==undefined&&v.latitude!==null&&v.latitude!==""&&(!Number.isFinite(Number(v.latitude))||Number(v.latitude)<-90||Number(v.latitude)>90))throw Error("Latitud no válida para "+v.name+".");if(v.longitude!==undefined&&v.longitude!==null&&v.longitude!==""&&(!Number.isFinite(Number(v.longitude))||Number(v.longitude)<-180||Number(v.longitude)>180))throw Error("Longitud no válida para "+v.name+".")});
+ if(x.warehouse!==undefined&&x.warehouse!==null){const w=x.warehouse;if(!w||typeof w!=="object"||!String(w.name||"").trim()||!Number.isFinite(Number(w.latitude))||!Number.isFinite(Number(w.longitude))||Number(w.latitude)<-90||Number(w.latitude)>90||Number(w.longitude)<-180||Number(w.longitude)>180)throw Error("La ubicación del almacén principal no es válida.");if(w.address!==undefined&&typeof w.address!=="string")throw Error("La dirección del almacén debe ser texto.")}
  x.purchaseOrders.forEach((o,i)=>{if(!o||typeof o!=="object"||!Array.isArray(o.receipts||[]))throw Error("Pedido o recepción inválidos en la fila "+(i+1)+".")});
  return x;
 }
@@ -1192,7 +1193,8 @@ document.getElementById("exportDataCsv").onclick=exportProducts;
 document.getElementById("exportXlsx").onclick=()=>exportWorkbook("stockpulse-datos.xlsx",[
  {name:"Inventario",rows:[["SKU","Producto","Categoría","Stock","Coste unitario","Demanda diaria","Plazo días","Proveedor","Stock entrante","Colchón días"],...state.products.map(p=>[p.sku,p.name,p.category,p.stock,p.cost,p.daily,p.lead,p.supplier,p.incoming,p.buffer])]},
  {name:"Ventas",rows:[["Fecha","SKU","Unidades"],...(state.salesHistory||[]).map(x=>[x.date,x.sku,x.quantity])]},
- {name:"Proveedores",rows:[["Proveedor","Categoría","Plazo días","Fiabilidad %","Pedidos","Retrasos","Contacto"],...state.suppliers.map(x=>[x.name,x.category,x.lead,x.reliability,x.orders,x.late,x.contact]) ]}
+ {name:"Proveedores",rows:[["Proveedor","Categoría","Plazo días","Fiabilidad %","Pedidos","Retrasos","Contacto","Latitud WGS84","Longitud WGS84"],...state.suppliers.map(x=>[x.name,x.category,x.lead,x.reliability,x.orders,x.late,x.contact,x.latitude??"",x.longitude??""])]},
+ {name:"Almacenes",rows:[["Nombre","Dirección / referencia","Latitud WGS84","Longitud WGS84","Actualizado"],...(state.warehouse?[[state.warehouse.name,state.warehouse.address||"",state.warehouse.latitude,state.warehouse.longitude,state.warehouse.updatedAt||""]]:[])]}
 ]);
 function reset(){if(confirm("¿Restablecer toda la demo y borrar los cambios guardados en este navegador?")){try{localStorage.removeItem(KEY)}catch(e){toast("No se pudo borrar el almacenamiento local.");return}state=loadState();render();toast("Demo restablecida")}}
 document.getElementById("resetDemoTop").onclick=reset;
