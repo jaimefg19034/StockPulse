@@ -14,6 +14,9 @@
 - [ ] Make GO / PIVOT / NO-GO decision before live integrations or SaaS infrastructure
 
 ## Demo functionality
+- [x] Dashboard: panel de calidad de señal con cobertura por SKU, antigüedad del último registro y referencias sin ventas recientes
+- [x] Dashboard: demanda semanal y gráfico de tendencia usan fechas locales y ventas importadas cuando existen
+- [x] Visual refinement: control-room styling, layered panels, improved charts and horizontal mobile navigation
 - [x] Command centre and KPI cards
 - [x] Demand trend SVG chart and stock-health donut
 - [x] Schematic supplier network map with route layers (fictional locations)
