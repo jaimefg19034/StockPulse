@@ -164,3 +164,13 @@
 
 - [x] Handle MapLibre GPUInitializationError events after map creation and offer recovery messaging if WebGL2 context recreation fails.
 - [x] Latest GitHub Actions static-quality run completed successfully after the GPU recovery change: https://github.com/jaimefg19034/rightsdesk/actions/runs/47209330877
+
+
+## Workspace backup and recovery — 2026-12-03
+- [x] Add full local JSON backup export for inventory, suppliers, sales history, purchase orders/receipts, decisions and activity history.
+- [x] Add restore flow with file-size cap, format/version checks, required-section checks, row-count limits, product/SKU validation, numeric bounds and supplier coordinate bounds.
+- [x] Require explicit confirmation before replacing the current local workspace; imported backup is processed locally and is not uploaded.
+- [x] Handle UTF-8 BOM emitted by the browser download helper when reading JSON backups.
+- [x] Extend the static quality gate to require backup/restore implementation markers.
+- [ ] Browser QA: export a populated workspace, clear/reset, restore, compare all records and check purchases/receipts, sales coverage, history and supplier coordinates; test malformed JSON, unsupported versions, oversized files and cancellation.
+- [ ] Add a migration/version strategy before changing the backup schema or introducing multi-warehouse balances.
