@@ -71,3 +71,10 @@ The standalone demo now includes a responsive operational command centre, an SVG
 A sixth workspace view allows users to stress-test demand from 50% to 200% and add up to 21 days of supplier delay. It recomputes stock coverage, critical/reorder status, suggested replenishment quantities and estimated purchase value per SKU without modifying inventory. Results are illustrative and depend entirely on the current demo or imported data.
 
 The activity timeline is stored locally in the browser alongside the demo state. It is not a multi-user audit log and should not be treated as an immutable compliance record.
+
+
+## Excel / CSV Data Desk update (3 December 2026)
+The demo now has a dedicated Data Desk. It accepts .xlsx, .xls and .csv files, reads the first worksheet in Excel workbooks, suggests column mappings from common Spanish/English headers, lets the user correct mappings, previews source rows, validates required SKU/name/stock fields, rejects invalid rows and duplicate SKUs within a file, and upserts valid records by SKU into the local inventory. It exports inventory as XLSX or CSV and provides a CSV template. The Excel reader is loaded client-side from a third-party CDN (SheetJS); files are processed in the browser and are not uploaded to a STOCKPULSE backend. The first version imports inventory/catalog data only; sales history, purchase orders and multi-sheet ingestion remain future work. A browser connection is needed to load the library, and no backend storage or company accounts exist yet.
+
+## AI integrity rule
+Do not label formulas, rule-based alerts or scenario calculations as AI. Genuine AI assistance would require a model/backend, explicit data-processing consent, security controls, cost limits and evaluation against real business workflows. Prioritise trustworthy source data, traceable calculations and measurable accuracy before adding a generative assistant.
