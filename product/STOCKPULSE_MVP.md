@@ -124,3 +124,7 @@ Sales-history import now checks whether the declared coverage window already con
 
 
 MapLibre GPU context errors are also handled after map creation: when MapLibre reports a GPUInitializationError, STOCKPULSE changes the map status, explains that the device cannot render the map, and offers a retry. The static quality workflow passed after this change. This still does not verify the actual map in Safari or Chrome on physical devices.
+
+
+## Full workspace backup and restore — 3 December 2026
+The Data Desk can export a versioned JSON snapshot containing the current local workspace: products, suppliers, sales history and coverage declaration, purchase orders and receipt details, decisions and activity history. Restore checks the format/version, required sections, row-count and file-size limits, product identifiers/SKUs, basic non-negative numeric fields and supplier coordinate ranges. It shows a summary and requires confirmation because restoring replaces the existing local workspace. The file is read in the browser and is not uploaded. The feature is a recovery convenience, not encrypted backup storage or a cloud-sync mechanism; users should store exported files securely. Manual round-trip and malformed-file browser tests remain outstanding.
