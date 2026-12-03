@@ -39,6 +39,7 @@
 - [x] Fix Spanish-local date parsing (avoid UTC day shift) and validate impossible calendar dates in sales history
 - [x] Refresh demand to zero for SKUs present in imported history but with no sales in the last 30 days (avoid stale demo demand)
 - [x] Unit-check ISO, Spanish date, invalid date and Excel serial parsing; full browser import QA still pending
+- [x] Reject future-dated sales transactions during import validation
 
 ## CEO and company organisation
 - [x] Define responsibilities and governance principles in product/STOCKPULSE_MVP.md
