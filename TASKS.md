@@ -86,3 +86,7 @@
 - [x] Separate confirmations distinguish complete history for listed SKUs from a complete catalogue export; only the latter can set absent SKUs to zero demand.
 - [x] Dashboard data-quality caveat records the period and completeness assumption.
 - [ ] Browser QA: verify both completeness paths with representative partial and full exports, including overlapping imports and duplicate rows.
+
+- [x] Sales imports now require an explicit coverage window; partial exports cannot silently reset demand or turn absent rows into zero sales.
+- [x] Imported product and supplier text is HTML-escaped in the principal dashboard, inventory, purchasing, simulator and supplier-card templates to reduce stored markup/script injection risk.
+- [ ] Security QA: inject harmless HTML-like strings in SKU, product, supplier and contact fields, then verify every rendered view and exported file treats them as text.
