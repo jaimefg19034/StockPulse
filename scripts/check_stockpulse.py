@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Fast static quality gate for the standalone STOCKPULSE prototype."""
+from html.parser import HTMLParser
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = ROOT / "prototype" / "stockpulse" / "index.html"
+source = HTML.read_text(encoding="utf-8")
+
+class IdCollector(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = []
+    def handle_starttag(self, tag, attrs):
+        value = dict(attrs).get("id")
+        if value:
+            self.ids.append(value)
+
+collector = IdCollector()
+collector.feed(source)
+duplicates = sorted({item for item in collector.ids if collector.ids.count(item) > 1})
+if duplicates:
+    raise SystemExit("Duplicate static HTML IDs: " + ", ".join(duplicates))
+
+scripts = re.findall(r"<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script\\s*>", source, re.I)
+if len(scripts) != 1 or not scripts[0].strip():
+    raise SystemExit(f"Expected exactly one non-empty inline application script; found {len(scripts)}")
+
+with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
+    handle.write(scripts[0])
+    handle.flush()
+    subprocess.run(["node", "--check", handle.name], check=True)
+
+required = [
+    "MapLibre GL JS", "tile.openstreetmap.org", "OpenStreetMap contributors",
+    "attachImportErrorReport", "validatePurchaseImport", "validateSalesImport",
+    "stockpulseRefreshMap", "webglcontextlost",
+]
+missing = [item for item in required if item not in source]
+if missing:
+    raise SystemExit("Missing required implementation markers: " + ", ".join(missing))
+
+print(f"STOCKPULSE static checks passed: {len(collector.ids)} HTML IDs, {len(scripts[0])} inline JS characters.")
