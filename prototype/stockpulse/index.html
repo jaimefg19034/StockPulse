@@ -299,7 +299,7 @@ function renderAnalytics(){
  const pts=totals.map((v,i)=>[pad+i*(w-2*pad)/6,h-pad-(v/max)*(h-2*pad)]);
  const line=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
  const area=line+" L "+pts[6][0]+" "+(h-pad)+" L "+pts[0][0]+" "+(h-pad)+" Z";
- const days=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+ const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return d.toLocaleDateString("es-ES",{weekday:"short",day:"2-digit"}).replace(".","")});
  document.getElementById("demandChart").innerHTML='<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><defs><linearGradient id="stockArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#55e5e1" stop-opacity=".28"/><stop offset="1" stop-color="#55e5e1" stop-opacity="0"/></linearGradient></defs>'+[.25,.5,.75,1].map(y=>'<line class="chart-gridline" x1="'+pad+'" x2="'+(w-pad)+'" y1="'+(h-pad-y*(h-2*pad))+'" y2="'+(h-pad-y*(h-2*pad))+'"/>').join("")+'<path class="chart-area" d="'+area+'"/><path class="chart-line" d="'+line+'"/>'+pts.map((p,i)=>'<circle class="chart-point" cx="'+p[0]+'" cy="'+p[1]+'" r="4"><title>'+days[i]+": "+totals[i]+' unidades</title></circle><text class="chart-label" x="'+p[0]+'" y="'+(h-3)+'" text-anchor="middle">'+days[i]+'</text>').join("")+'</svg>';
  document.getElementById("demandSummary").textContent=totals.reduce((a,b)=>a+b,0)+" unidades / semana";
  const counts={critical:0,reorder:0,healthy:0,excess:0};state.products.forEach(p=>counts[calc(p).status]++);
@@ -448,14 +448,19 @@ document.getElementById("importWizardBody").addEventListener("change",e=>{if(e.t
 document.getElementById("confirmImport").addEventListener("click",()=>{
  if(!document.querySelector(".sales-map"))return;
  validateSalesImport();if(!salesValidated.length)return;
- const existing=new Map((state.salesHistory||[]).map(x=>[x.sku+"|"+x.date+"|"+x.quantity,x]));
- salesValidated.forEach(x=>existing.set(x.sku+"|"+x.date+"|"+x.quantity,x));
- state.salesHistory=[...existing.values()];
+ const existing=new Set((state.salesHistory||[]).map(x=>x.sourceKey).filter(Boolean));
+ const occurrences={};let addedSales=0;
+ salesValidated.forEach(x=>{
+  const base=x.sku.toLowerCase()+"|"+x.date+"|"+x.quantity;
+  occurrences[base]=(occurrences[base]||0)+1;
+  const sourceKey=base+"|"+occurrences[base];
+  if(!existing.has(sourceKey)){state.salesHistory.push({...x,sourceKey});existing.add(sourceKey);addedSales++}
+ });
  const now=new Date(),start=new Date(now);start.setDate(start.getDate()-29);start.setHours(0,0,0,0);
  const totals={};state.salesHistory.forEach(x=>{const d=new Date(x.date);if(d>=start&&d<=now)totals[x.sku]=(totals[x.sku]||0)+x.quantity});
  let updated=0;state.products.forEach(p=>{const match=Object.keys(totals).find(k=>k.toLowerCase()===p.sku.toLowerCase());if(match!==undefined){p.daily=totals[match]/30;p.demandSource="sales_history_30d";updated++}});
- state.history.push({type:"sales_import",detail:salesValidated.length+" transacciones · "+updated+" referencias actualizadas",date:new Date().toISOString()});
- closeImportWizard();save();renderSalesHistory();toast("Ventas importadas. Demanda actualizada para "+updated+" SKU.");
+ state.history.push({type:"sales_import",detail:addedSales+" transacciones nuevas · "+updated+" referencias actualizadas",date:new Date().toISOString()});
+ closeImportWizard();save();renderSalesHistory();toast(addedSales+" ventas nuevas. Demanda actualizada para "+updated+" SKU.");
 });
 document.getElementById("downloadSalesTemplate").onclick=()=>download("stockpulse-plantilla-ventas.csv",csv([["date","sku","quantity"],[new Date().toISOString().slice(0,10),"SKU-001",4]]));
 document.getElementById("exportSalesCsv").onclick=()=>download("stockpulse-historial-ventas.csv",csv([["Fecha","SKU","Unidades"],...(state.salesHistory||[]).map(x=>[x.date,x.sku,x.quantity])]));
@@ -544,6 +549,7 @@ document.getElementById("importWizard").addEventListener("click",e=>{if(e.target
 document.getElementById("importWizardBody").addEventListener("change",e=>{if(e.target.matches(".import-map"))validateImport()});
 document.getElementById("recheckImport").onclick=validateImport;
 document.getElementById("confirmImport").onclick=()=>{
+ if(document.querySelector(".sales-map"))return;
  validateImport();if(!importValid.length)return;
  let updated=0,added=0;
  importValid.forEach(d=>{const old=state.products.find(p=>p.sku.toLowerCase()===d.sku.toLowerCase());const p={id:old?.id||Date.now()+added+updated,...d,price:old?.price||0,sold7:old?.sold7||[0,0,0,0,0,0,0]};if(old){Object.assign(old,p);updated++}else{state.products.push(p);added++}});
