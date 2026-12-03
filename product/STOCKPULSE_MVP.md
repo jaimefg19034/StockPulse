@@ -82,3 +82,12 @@ Do not label formulas, rule-based alerts or scenario calculations as AI. Genuine
 
 ## Sales history import (3 December 2026)
 The Data Desk now accepts a second workbook/CSV flow for sales transactions. Required columns are SKU, date and quantity; common Spanish/English headers are suggested and can be remapped. Valid rows are stored in browser localStorage, with repeat-import protection for identical file rows. The last-30-calendar-day units are divided by 30 to calculate average daily demand for matching inventory SKUs; this replaces the previous daily-demand input for those SKUs and is tagged internally as sales-history-derived. The demand trend chart uses imported transaction dates when any sales history exists. Users can export the transaction history as CSV. This calculation assumes the imported file is a complete sales record for the selected period; partial exports will understate demand. It is not a forecast and does not infer missing sales. Manual browser QA remains required.
+
+
+## Purchase order and goods receiving — 3 December 2026
+
+The Data Desk now includes a local purchase-order and receiving register. Each record is one SKU line with order reference, supplier, quantity, order date, promised date and unit cost. Users can register multiple partial receipts, including accepted and damaged/rejected quantities. Only accepted units increase on-hand stock; only accepted units reduce inbound stock and the outstanding obligation. Rejected units remain due from the supplier until accepted replacement stock arrives. This is intentionally a manual prototype workflow: it does not email suppliers, issue official purchase orders, or connect to external systems.
+
+Completed lines contribute to a supplier performance panel showing on-time completion and actual elapsed lead time with sample count. It is a provisional line-level OTIF measure and must not be treated as a robust supplier rating when the sample is small. CSV and multi-sheet XLSX exports include order lines and receipt history. Records persist in localStorage and are not synchronized across devices or users.
+
+Manual browser QA remains outstanding. The workflow does not yet import external PO/receipt workbooks, aggregate multiple SKU lines into a single PO lifecycle, handle returns/credit notes, landed costs, multi-currency, supplier acknowledgements or replacement-order linkage.
