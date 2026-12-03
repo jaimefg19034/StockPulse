@@ -38,7 +38,7 @@ with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
 required = [
     "MapLibre GL JS", "tile.openstreetmap.org", "OpenStreetMap contributors",
     "attachImportErrorReport", "validatePurchaseImport", "validateSalesImport",
-    "stockpulseRefreshMap", "webglcontextlost", "salesUnitsLabel", "salesCoverage", "mapRetryButton", "mapTileErrors", "salesOverlapConfirmWrap",
+    "stockpulseRefreshMap", "webglcontextlost", "salesUnitsLabel", "salesCoverage", "mapRetryButton", "mapTileErrors", "GPUInitializationError", "salesOverlapConfirmWrap",
 ]
 missing = [item for item in required if item not in source]
 if missing:
