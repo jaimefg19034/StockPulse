@@ -137,3 +137,6 @@ Este hito solo registra una ubicación de referencia: no crea balances por almac
 
 
 La ubicación del hub principal también queda incluida en la copia JSON completa y se valida al restaurar: nombre no vacío, coordenadas numéricas dentro de rango y dirección textual. El XLSX general incluye ahora una hoja "Almacenes" y las coordenadas de proveedores en su hoja correspondiente. Los backups antiguos que no incluyan el campo de almacén siguen siendo compatibles. La exportación de Excel necesita todavía una prueba real de apertura y round-trip en Excel/LibreOffice.
+
+
+El usuario también puede seleccionar un punto directamente en el mapa y reutilizar esas coordenadas al configurar el almacén, sin tener que copiarlas manualmente. El guardado sigue requiriendo confirmación en el formulario y el usuario debe verificar que el punto corresponde al emplazamiento real.
