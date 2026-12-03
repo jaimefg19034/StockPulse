@@ -1,33 +1,47 @@
-# LEADBACK — Build and validation board
+# STOCKPULSE — Build and validation board
 
-## Current decision
-- [x] Stop SPARK as the active product direction
-- [x] Archive the old SPARK prototype as reference
-- [x] Select lead follow-up automation for service businesses as the next hypothesis
-- [x] Review evidence for SMB admin/automation pain and missed-enquiry revenue leakage
-- [x] Identify direct competition and avoid claiming the market is empty
-- [ ] Build a genuinely usable, responsive demo with fictional data and working controls
-- [ ] Define a repeatable first offer using free tools
-- [ ] Interview 10 business owners about their current enquiry and quote follow-up process
-- [ ] Find 2 businesses willing to test a workflow with their permission
-- [ ] Measure reply time, follow-up completion and recovered opportunities
-- [ ] Decide GO / PIVOT / NO-GO before investing in integrations or SaaS infrastructure
+## Product direction
+- [x] Select STOCKPULSE: explainable stock and purchasing decision support
+- [x] Research operator pain, competition, feature gaps and risks
+- [x] Define CSV-first MVP and transparent reorder calculation
+- [x] Build standalone browser demo with fictional data
+- [ ] Run manual QA on desktop and mobile browsers
+- [ ] Test CSV import against malformed files and edge cases
+- [ ] Conduct 10 discovery interviews with product-business operators
+- [ ] Obtain 3 sanitized example workflows/exports with explicit permission
+- [ ] Secure 2 supervised pilot expressions of interest
+- [ ] Measure recommendation acceptance, time saved, forecast error and stockout/overstock impact
+- [ ] Make GO / PIVOT / NO-GO decision before live integrations or SaaS infrastructure
+
+## Demo functionality
+- [x] Command centre and KPI cards
+- [x] Inventory list, search and filters
+- [x] Add/edit products
+- [x] Stock adjustments
+- [x] Reorder recommendations and review state
+- [x] Supplier overview and add supplier
+- [x] Insights and category capital view
+- [x] CSV inventory export and draft purchase export
+- [x] CSV template and import
+- [x] Local browser persistence and reset demo
+- [ ] QA: edited purchase quantities reflected consistently in every view/export
+- [ ] QA: robust quoted CSV parsing and validation
+- [ ] Add sales-history import and actual forecast evaluation
+
+## CEO and company organisation
+- [x] Define responsibilities and governance principles in product/STOCKPULSE_MVP.md
+- [ ] After validation, map actual people, availability and decision rights (RACI)
+- [ ] Define founder/CEO priorities, weekly operating cadence and KPI dashboard
+- [ ] Adult/guardian support for contracts, money, legal/accounting and customer-data decisions
 
 ## Active files
-- [New direction research](research/LEADBACK_DIRECTION_RESEARCH.md)
-- [MVP and validation plan](product/LEADBACK_MVP.md)
-
-## Archived
-- [SPARK prototype](prototype/index.html)
-- [SPARK product plan](product/SPARK_MVP_AND_VALIDATION.md)
-- [SPARK competitor review](research/SKILLUP_COMPETITOR_REALITY_CHECK.md)
+- [Customer research](research/STOCKPULSE_CUSTOMER_RESEARCH.md)
+- [MVP specification and company organisation](product/STOCKPULSE_MVP.md)
+- [Functional demo](prototype/stockpulse/index.html)
 
 ## Guardrails
-- Budget 0 €; no paid APIs, subscriptions, domain, ads or payment setup.
-- Demo uses fictional data only; no real inbox or client data.
-- No WhatsApp/SMS/voice integration until cost, permission and technical feasibility are proven.
-- No claims of AI automation unless it is actually implemented and tested.
-- Founder is a minor; involve a guardian before contracts, paid services, public commercial launch or processing personal data.
-
-## Decision rule
-Do not build a full CRM. First prove that businesses have a repeated follow-up problem, that existing tools do not solve it adequately for the target buyer, and that someone will let us install a workflow and pay for the result.
+- Demo uses fictional data; localStorage only.
+- No live supplier connections, purchase ordering, POS, accounting or ecommerce integrations.
+- No autonomous buying and no claim that simple baseline estimates are AI forecasts.
+- No paid APIs, subscriptions, domain, ads or payment setup.
+- Founder is a minor; involve a guardian before contracts, paid services, public commercial launch or processing real business data.
