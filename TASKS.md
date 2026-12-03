@@ -21,7 +21,7 @@
 - [ ] Visual QA: inspect every view at desktop/tablet/mobile widths and correct overflow, contrast, spacing and interaction inconsistencies
 - [x] Command centre and KPI cards
 - [x] Demand trend SVG chart and stock-health donut
-- [x] Dynamic supplier network map: nodes and routes are generated from the supplier list; selectable details, route toggle, pan/zoom and keyboard access (illustrative locations only)
+- [x] Real MapLibre/OpenStreetMap map centered on Iberia with globe view; supplier pins only for verified user-entered coordinates
 - [ ] Browser QA: map interactions, touch gestures, zoom boundaries and small-screen layout\n- [x] Map refreshes when suppliers are added/edited and shows every supplier as a selectable node
 - [x] Interactive what-if simulator for demand shocks and supplier delays
 - [x] Local audit/activity timeline for stock adjustments, reviews, product/supplier changes and CSV imports
@@ -96,7 +96,7 @@
 - [x] Rework supplier network map with layered ocean/grid/terrain styling, restrained HUD overlays, improved map panel hierarchy and responsive controls.
 - [x] Add animated route pulses and a pulsing central hub; retain selectable supplier nodes, risk styling, route toggle, pan/zoom and keyboard selection.
 - [x] Keep the map explicitly illustrative; no real coordinates, geocoding, GPS, live tracking or actual route distances are implied.
-- [ ] Browser QA: check SVG animation performance, map crop/labels on iPhone and desktop, pointer/touch drag, reduced-motion behavior and route toggle after supplier edits.
+- [ ] Browser QA: verify MapLibre/WebGL/tile loading, map crop on iPhone and desktop, touch gestures, globe, attribution and supplier marker selection.
 - [ ] Visual QA: review every dashboard view at 390px, tablet and desktop widths; compare hierarchy, contrast, density, focus states and empty/error states.
 
 
@@ -138,5 +138,5 @@
 - [x] Add a Python static quality checker for duplicate static HTML IDs, expected inline application script, required implementation markers and Node.js syntax validation.
 - [x] Add GitHub Actions quality gate for pushes and pull requests touching STOCKPULSE or its checker.
 - [x] Add map WebGL context interruption/recovery status messaging.
-- [ ] Verify the GitHub Actions run and inspect its logs; workflow has been committed but a successful run is not yet confirmed.
+- [x] GitHub Actions static quality gate passed on the app commit after the import-report syntax fix; duplicate IDs and Node.js syntax checks passed.
 - [ ] Run real browser QA on desktop Chrome and iOS Safari; static checks do not prove map rendering, CDN availability, touch behavior or Excel compatibility.
