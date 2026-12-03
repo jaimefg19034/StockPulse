@@ -71,6 +71,7 @@ td{font-variant-numeric:tabular-nums}
 .map-route.alt{stroke:#ffbd69;opacity:.6}
 @keyframes routeFlow{to{stroke-dashoffset:-120}}
 .map-node{fill:#c8f36a;stroke:#143b3c;stroke-width:5;filter:drop-shadow(0 0 7px #c8f36a88)}
+.map-node-group{cursor:pointer;outline:none}.map-node-group:focus .map-node,.map-interactive:focus{stroke:#fff;stroke-width:3}.map-node-group.selected .map-node,.map-hub.selected{fill:#fff;stroke:var(--cyan);stroke-width:6;filter:drop-shadow(0 0 12px #55e5e1)}.network-map svg{transform-origin:50% 50%;transition:transform .12s ease-out}.network-map.dragging{cursor:grabbing}.network-map:not(.dragging){cursor:grab}
 .map-hub{fill:#55e5e1;stroke:#16414d;stroke-width:6;filter:drop-shadow(0 0 9px #55e5e188)}
 .map-label{fill:#dceeff;font-size:11px;font-weight:650;paint-order:stroke;stroke:#0a1726;stroke-width:4px;stroke-linejoin:round}
 .map-caption{fill:#7992aa;font-size:9px}
@@ -365,17 +366,7 @@ tbody tr:hover{background:#19314955}
 <path class="map-grid" d="M0 75H760M0 155H760M0 235H760M125 0V310M250 0V310M375 0V310M500 0V310M625 0V310"/>
 <path class="map-land" d="M119 67L167 43 229 51 270 35 324 52 367 43 418 60 461 48 510 69 557 75 604 108 592 143 616 169 588 203 548 211 522 248 470 259 427 245 391 270 342 251 299 261 263 232 224 238 192 208 151 199 134 165 101 145Z"/>
 <path class="map-land" d="M629 204l26-9 20 9-5 20-25 5-18-11Z" opacity=".7"/>
-<path class="map-route" d="M180 104Q285 50 374 122T544 166"/>
-<path class="map-route alt" d="M180 104Q240 190 342 207T544 166"/>
-<path class="map-route" d="M374 122Q455 85 544 166"/>
-<path class="map-route alt" d="M342 207Q435 250 544 166"/>
-<path class="map-route" d="M374 122Q365 170 342 207"/>
-<circle class="map-hub map-interactive" data-map-hub="true" tabindex="0" role="button" aria-label="Seleccionar centro logístico de Madrid" cx="374" cy="122" r="8"/>
-<circle class="map-node map-interactive" data-map-supplier="0" tabindex="0" role="button" aria-label="Seleccionar proveedor ilustrativo de A Coruña" cx="180" cy="104" r="7"/>
-<circle class="map-node map-interactive" data-map-supplier="1" tabindex="0" role="button" aria-label="Seleccionar proveedor ilustrativo de Barcelona" cx="544" cy="166" r="7"/>
-<circle class="map-node map-interactive" data-map-supplier="2" tabindex="0" role="button" aria-label="Seleccionar proveedor ilustrativo de Sevilla" cx="342" cy="207" r="7"/>
-<circle class="map-node map-interactive" data-map-supplier="3" tabindex="0" role="button" aria-label="Seleccionar proveedor ilustrativo de Zaragoza" cx="455" cy="83" r="7"/>
-<text class="map-label" x="386" y="114">Madrid · HUB</text><text class="map-label" x="145" y="91">A Coruña</text><text class="map-label" x="555" y="157">Barcelona</text><text class="map-label" x="305" y="225">Sevilla</text><text class="map-label" x="466" y="77">Zaragoza</text>
+<g id="mapDynamicLayer"></g>
 <text class="map-caption" x="22" y="286">REPRESENTACIÓN CONCEPTUAL · NO ES CARTOGRAFÍA NI TRACKING REAL</text>
 </svg>
 <div class="map-overlay-hint">ARRASTRA PARA MOVER · RUEDA O + / − PARA ZOOM · SELECCIONA UN NODO</div>
@@ -420,7 +411,7 @@ tbody tr:hover{background:#19314955}
 </div><div class="notice">La primera versión importa una hoja de inventario por archivo. No modifica el Excel original. Las demás hojas se conservan en tu archivo original, pero aún no se incorporan al modelo.</div></div>
 </div>
 <div class="panel" style="margin-top:16px"><div class="panelhead"><div><h2>Historial de ventas</h2><div class="sub">Importa transacciones reales para calcular la demanda media de cada SKU</div></div><span class="pill good" id="salesHistoryBadge">SIN HISTORIAL</span></div>
-<div class="toolbar"><button class="btn primary" id="uploadSales">↑ Importar historial de ventas</button><button class="btn" id="downloadSalesTemplate">↓ Plantilla ventas</button><button class="btn" id="exportSalesCsv">↓ Exportar historial</button></div>
+<div class="toolbar"><button class="btn primary" id="uploadSales">↑ Importar historial de ventas</button><button class="btn" id="downloadSalesTemplate">↓ Plantilla ventas</button><button class="btn" id="exportSalesXlsx">↓ Ventas Excel</button><button class="btn" id="exportSalesCsv">↓ Ventas CSV</button></div>
 <input id="salesFile" type="file" accept=".xlsx,.xls,.csv,text/csv" hidden>
 <div class="grid4" style="margin-top:14px"><div class="metric"><div class="label">TRANSACCIONES</div><div class="value" id="salesTransactionCount">0</div><div class="foot">Filas válidas importadas</div></div><div class="metric"><div class="label">UNIDADES (30 DÍAS)</div><div class="value" id="salesUnits30">0</div><div class="foot">Ventas con fecha en los últimos 30 días</div></div><div class="metric"><div class="label">SKUS CON VENTAS</div><div class="value" id="salesSkuCount">0</div><div class="foot">Referencias identificadas</div></div><div class="metric"><div class="label">ÚLTIMA FECHA</div><div class="value" id="salesLastDate">—</div><div class="foot">Última transacción importada</div></div></div>
 <div class="notice" style="margin-top:12px">Al importar, STOCKPULSE calcula la media diaria con los últimos 30 días naturales hasta hoy y actualiza la demanda diaria de los SKU coincidentes. Si el historial no cubre 30 días completos, la media puede infravalorar la demanda: revisa el periodo antes de tomar decisiones. No se inventan ventas para días sin registros.</div>
@@ -509,7 +500,7 @@ function label(s){return ({critical:"Crítico",reorder:"Reponer pronto",healthy:
 function pill(s){return '<span class="pill '+(s==="critical"?"bad":s==="reorder"||s==="excess"?"warn":"good")+'">'+label(s)+'</span>'}
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
 function euro(n){return money(n)}
-function render(){renderMetrics();renderOverview();renderInventory();renderBuy();renderSuppliers();renderInsights();renderAnalytics();renderActivity();if(document.getElementById("view-simulator").classList.contains("active"))renderScenario()}
+function render(){renderMetrics();renderOverview();renderInventory();renderBuy();renderSuppliers();if(window.stockpulseRefreshMap)window.stockpulseRefreshMap();renderInsights();renderAnalytics();renderActivity();if(document.getElementById("view-simulator").classList.contains("active"))renderScenario()}
 function renderMetrics(){const ps=state.products;const value=ps.reduce((a,p)=>a+p.stock*p.cost,0);const critical=ps.filter(p=>calc(p).status==="critical").length;const excess=ps.filter(p=>calc(p).status==="excess").reduce((a,p)=>a+p.stock*p.cost,0);const recs=ps.filter(p=>calc(p).qty>0&&!state.decisions[p.id]).length;document.getElementById("metrics").innerHTML=[
 ["VALOR DE INVENTARIO",money(value),"Coste estimado de existencias","accent"],["RIESGO DE ROTURA",critical,"Referencias en nivel crítico","redc"],["CAPITAL EN EXCESO",money(excess),"Productos con cobertura > 90 días","warnc"],["DECISIONES PENDIENTES",recs,"Reposiciones por revisar","accent"]
 ].map(x=>'<div class="metric"><div class="label">'+x[0]+'</div><div class="value '+x[3]+'">'+x[1]+'</div><div class="foot">'+x[2]+'</div></div>').join("")}
@@ -584,15 +575,25 @@ function openQty(id){const p=state.products.find(x=>x.id===id);openModal("Editar
 function openSupplier(){openModal("Añadir proveedor",[{name:"name",label:"Nombre"},{name:"category",label:"Categoría"},{name:"lead",label:"Plazo medio (días)",type:"number",value:5},{name:"reliability",label:"Fiabilidad estimada (%)",type:"number",value:90},{name:"contact",label:"Correo de contacto"}],d=>{state.suppliers.push({id:Date.now(),name:d.name,category:d.category,lead:+d.lead,reliability:+d.reliability,orders:0,late:0,contact:d.contact});state.history.push({type:"supplier_added",name:d.name,date:new Date().toISOString()});toast("Proveedor añadido")})}
 document.getElementById("addProduct").onclick=()=>openProduct();document.getElementById("quickAdd").onclick=()=>{showView("inventory");openProduct()};document.getElementById("addSupplier").onclick=openSupplier;document.getElementById("recalc").onclick=()=>{state.decisions={};state.products.forEach(p=>delete p._override);save();toast("Recomendaciones recalculadas")};
 function csv(rows){return rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n")}
-function download(name,content,type="text/csv"){const blob=new Blob(["\ufeff"+content],{type});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function download(name,content,type="text/csv"){const blob=new Blob(["\ufeff"+content],{type});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200)}
 function exportProducts(){download("stockpulse-inventario.csv",csv([["SKU","Producto","Categoría","Stock","Coste","Demanda diaria","Plazo días","Proveedor","Entrante"],...state.products.map(p=>[p.sku,p.name,p.category,p.stock,p.cost,p.daily,p.lead,p.supplier,p.incoming])]));toast("CSV de inventario exportado")}
 function exportPO(){const rows=state.products.filter(p=>calc(p).qty>0).map(p=>[p.supplier,p.sku,p.name,p._override??calc(p).qty,p.cost,(p._override??calc(p).qty)*p.cost]);download("stockpulse-borrador-pedidos.csv",csv([["Proveedor","SKU","Producto","Cantidad propuesta","Coste unitario","Total estimado"],...rows]));toast("Borrador CSV descargado. No se ha enviado ningún pedido.")}
 document.getElementById("exportOverview").onclick=exportProducts;document.getElementById("exportInventory").onclick=exportProducts;document.getElementById("exportPO").onclick=exportPO;
 function exportWorkbook(filename,sheets){
- if(!window.XLSX){toast("Lector Excel no disponible. Usa exportación CSV.");return}
- const wb=XLSX.utils.book_new();
- sheets.forEach(s=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s.rows),s.name));
- XLSX.writeFile(wb,filename);toast("Archivo Excel descargado.");
+ if(!window.XLSX){toast("No se ha cargado el motor Excel. Comprueba la conexión y vuelve a intentarlo.");return false}
+ try{
+  const wb=XLSX.utils.book_new();
+  sheets.forEach(s=>{
+   const rows=Array.isArray(s.rows)?s.rows:[];if(!rows.length)return;
+   const ws=XLSX.utils.aoa_to_sheet(rows);
+   const widthCount=Math.max(...rows.map(r=>r.length));
+   ws["!cols"]=Array.from({length:widthCount},(_,i)=>({wch:Math.min(42,Math.max(12,...rows.slice(0,100).map(r=>String(r[i]??"").length+2)))}));
+   if(rows.length>1&&widthCount>0)ws["!autofilter"]={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-1,c:widthCount-1}})};
+   XLSX.utils.book_append_sheet(wb,ws,String(s.name||"Datos").slice(0,31));
+  });
+  if(!wb.SheetNames.length)throw Error("No hay datos que exportar.");
+  XLSX.writeFile(wb,filename,{bookType:"xlsx",compression:true});toast("Excel descargado: "+filename);return true;
+ }catch(e){console.error("STOCKPULSE XLSX export",e);toast("No se pudo generar el Excel. Prueba de nuevo o utiliza CSV.");return false}
 }
 function purchaseRows(){
  return [["Proveedor","SKU","Producto","Cantidad propuesta","Coste unitario","Total estimado"],...state.products.filter(p=>(p._override??calc(p).qty)>0).map(p=>[p.supplier,p.sku,p.name,p._override??calc(p).qty,p.cost,(p._override??calc(p).qty)*p.cost])];
@@ -627,7 +628,7 @@ function parseCSV(text){
  return rows;
 }
 
-let importRows=[],importHeaders=[],importMapping={},importErrors=[],importValid=[];
+let importRows=[],importHeaders=[],importMapping={},importErrors=[],importValid=[],importWorkbook=null,importSheetName="";
 const importFields=[
  {key:"sku",label:"SKU",required:true,aliases:["sku","product sku","item code","code","referencia","código","codigo","articulo","article","item"]},
  {key:"name",label:"Nombre del producto",required:true,aliases:["name","product","product name","item name","description","descripción","descripcion","producto","nombre","artículo","articulo"]},
@@ -644,7 +645,7 @@ let importSourceName="";
 function normHeader(s){return String(s??"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[_\-]+/g," ").replace(/\s+/g," ")}
 function guessMapping(headers){const map={};for(const field of importFields){const ix=headers.findIndex(h=>field.aliases.map(normHeader).includes(normHeader(h)));map[field.key]=ix>=0?String(ix):""}return map}
 
-let salesImportRows=[],salesImportHeaders=[],salesMapping={},salesValidated=[];
+let salesImportRows=[],salesImportHeaders=[],salesMapping={},salesValidated=[],salesImportWorkbook=null,salesImportSheetName="";
 function renderSalesHistory(){
  const hist=state.salesHistory||[],now=new Date(),start=new Date(now);start.setDate(start.getDate()-29);start.setHours(0,0,0,0);
  const last30=hist.filter(x=>{const d=new Date(x.date);return d>=start&&d<=now});
@@ -675,9 +676,10 @@ function salesGuess(headers){
 }
 function openSalesMapping(){
  const fields=[["sku","SKU"],["date","Fecha de venta"],["quantity","Unidades vendidas"]];
+ const sheetPicker=salesImportWorkbook&&salesImportWorkbook.SheetNames.length>1?'<div class="formrow" style="margin-bottom:12px"><label>Hoja del libro Excel</label><select class="field sales-sheet">'+salesImportWorkbook.SheetNames.map(n=>'<option value="'+escapeHTML(n)+'"'+(n===salesImportSheetName?" selected":"")+'">'+escapeHTML(n)+'</option>').join("")+'</select></div>':"";
  const opts='<option value="">— Seleccionar columna —</option>'+salesImportHeaders.map((h,i)=>'<option value="'+i+'">'+escapeHTML(h)+'</option>').join("");
  document.getElementById("importFileLabel").textContent="Historial de ventas · "+salesImportRows.length+" filas";
- document.getElementById("importWizardBody").innerHTML='<div class="notice">Asigna SKU, fecha y unidades. Se agruparán las transacciones por referencia y se calculará la demanda media de los últimos 30 días.</div><div class="formgrid">'+fields.map(([k,l])=>'<div class="formrow"><label>'+l+' · obligatorio</label><select class="field sales-map" data-field="'+k+'">'+opts+'</select></div>').join("")+'</div><div class="tablewrap" style="margin-top:14px"><table><thead><tr>'+salesImportHeaders.map(h=>'<th>'+escapeHTML(h)+'</th>').join("")+'</tr></thead><tbody>'+salesImportRows.slice(0,6).map(r=>'<tr>'+salesImportHeaders.map((_,i)=>'<td>'+escapeHTML(r[i]??"")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><div class="notice" id="salesValidation" style="margin-top:12px"></div>';
+ document.getElementById("importWizardBody").innerHTML=sheetPicker+'<div class="notice">Asigna SKU, fecha y unidades. Se agruparán las transacciones por referencia y se calculará la demanda media de los últimos 30 días.</div><div class="formgrid">'+fields.map(([k,l])=>'<div class="formrow"><label>'+l+' · obligatorio</label><select class="field sales-map" data-field="'+k+'">'+opts+'</select></div>').join("")+'</div><div class="tablewrap" style="margin-top:14px"><table><thead><tr>'+salesImportHeaders.map(h=>'<th>'+escapeHTML(h)+'</th>').join("")+'</tr></thead><tbody>'+salesImportRows.slice(0,6).map(r=>'<tr>'+salesImportHeaders.map((_,i)=>'<td>'+escapeHTML(r[i]??"")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><div class="notice" id="salesValidation" style="margin-top:12px"></div>';
  document.querySelectorAll(".sales-map").forEach(s=>s.value=salesMapping[s.dataset.field]??"");
  document.getElementById("confirmImport").textContent="Importar ventas";
  document.getElementById("importWizard").classList.add("open");validateSalesImport();
@@ -701,14 +703,14 @@ async function handleSalesFile(file){
   if(file.size>20*1024*1024)throw Error("El archivo supera 20 MB.");
   let rows;const ext=file.name.toLowerCase().split(".").pop();
   if(ext==="csv")rows=parseCSV(await file.text());
-  else{if(!window.XLSX)throw Error("No se pudo cargar el lector Excel.");const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});const sn=wb.SheetNames[0];if(!sn)throw Error("El libro no contiene hojas.");rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:"",raw:false});}
+  else{if(!window.XLSX)throw Error("No se pudo cargar el lector Excel.");salesImportWorkbook=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});salesImportSheetName=salesImportWorkbook.SheetNames[0];if(!salesImportSheetName)throw Error("El libro no contiene hojas.");rows=XLSX.utils.sheet_to_json(salesImportWorkbook.Sheets[salesImportSheetName],{header:1,defval:"",raw:false});}
   rows=(rows||[]).filter(r=>r.some(v=>String(v??"").trim()!==""));if(rows.length<2)throw Error("El archivo necesita encabezados y al menos una transacción.");
   salesImportHeaders=rows[0].map((v,i)=>String(v??"").trim()||("Columna "+(i+1)));salesImportRows=rows.slice(1);salesMapping=salesGuess(salesImportHeaders);openSalesMapping();
  }catch(e){toast("No se pudo leer el historial: "+e.message)}
 }
 document.getElementById("uploadSales").onclick=()=>document.getElementById("salesFile").click();
 document.getElementById("salesFile").addEventListener("change",e=>{const file=e.target.files[0];if(file)handleSalesFile(file);e.target.value=""});
-document.getElementById("importWizardBody").addEventListener("change",e=>{if(e.target.matches(".sales-map"))validateSalesImport()});
+document.getElementById("importWizardBody").addEventListener("change",e=>{if(e.target.matches(".sales-sheet")){salesImportSheetName=e.target.value;const rows=XLSX.utils.sheet_to_json(salesImportWorkbook.Sheets[salesImportSheetName],{header:1,defval:"",raw:false}).filter(r=>r.some(v=>String(v??"").trim()!==""));if(rows.length<2){toast("La hoja seleccionada no contiene encabezados y datos.");return}salesImportHeaders=rows[0].map((v,i)=>String(v??"").trim()||("Columna "+(i+1)));salesImportRows=rows.slice(1);salesMapping=salesGuess(salesImportHeaders);openSalesMapping()}else if(e.target.matches(".sales-map"))validateSalesImport()});
 document.getElementById("confirmImport").addEventListener("click",()=>{
  if(!document.querySelector(".sales-map"))return;
  validateSalesImport();if(!salesValidated.length)return;
@@ -728,6 +730,7 @@ document.getElementById("confirmImport").addEventListener("click",()=>{
 });
 document.getElementById("downloadSalesTemplate").onclick=()=>download("stockpulse-plantilla-ventas.csv",csv([["date","sku","quantity"],[new Date().toISOString().slice(0,10),"SKU-001",4]]));
 document.getElementById("exportSalesCsv").onclick=()=>download("stockpulse-historial-ventas.csv",csv([["Fecha","SKU","Unidades"],...(state.salesHistory||[]).map(x=>[x.date,x.sku,x.quantity])]));
+document.getElementById("exportSalesXlsx").onclick=()=>exportWorkbook("stockpulse-historial-ventas.xlsx",[{name:"Ventas",rows:[["Fecha","SKU","Unidades"],...(state.salesHistory||[]).map(x=>[x.date,x.sku,x.quantity])]}]);
 
 function renderDataDesk(){
  renderSalesHistory();
@@ -736,11 +739,12 @@ function renderDataDesk(){
  document.getElementById("dataStatus").textContent=state.products.length+" REFERENCIAS";
 }
 function openImportWizard(){
+ const sheetPicker=importWorkbook&&importWorkbook.SheetNames.length>1?'<div class="formrow" style="margin-bottom:12px"><label>Hoja del libro Excel</label><select class="field workbook-sheet">'+importWorkbook.SheetNames.map(n=>'<option value="'+escapeHTML(n)+'"'+(n===importSheetName?" selected":"")+'">'+escapeHTML(n)+'</option>').join("")+'</select></div>':"";
  document.getElementById("importFileLabel").textContent=importSourceName+" · "+importRows.length+" filas detectadas";
  const options='<option value="">— No importar —</option>'+importHeaders.map((h,i)=>'<option value="'+i+'">'+escapeHTML(h||("Columna "+(i+1)))+'</option>').join("");
  const mapping=importFields.map(f=>'<div class="formrow"><label>'+f.label+(f.required?' · obligatorio':' · opcional')+'</label><select class="field import-map" data-field="'+f.key+'">'+options+'</select></div>').join("");
  const sample=importRows.slice(0,6).map(row=>'<tr>'+importHeaders.map((_,i)=>'<td>'+escapeHTML(row[i]??"")+'</td>').join("")+'</tr>').join("");
- document.getElementById("importWizardBody").innerHTML='<div class="notice">Comprueba la correspondencia entre tus columnas y los campos de STOCKPULSE. Solo se importarán las columnas asignadas. SKU, nombre y stock son obligatorios.</div><div class="formgrid">'+mapping+'</div><div class="panel" style="margin-top:14px"><div class="panelhead"><div><h2>Vista previa del archivo</h2><div class="sub">Primeras seis filas · '+importRows.length+' filas de datos</div></div><span class="pill neutral">'+importHeaders.length+' COLUMNAS</span></div><div class="tablewrap"><table><thead><tr>'+importHeaders.map(h=>'<th>'+escapeHTML(h)+'</th>').join("")+'</tr></thead><tbody>'+sample+'</tbody></table></div></div><div id="importValidation" class="notice" style="margin-top:12px">Selecciona las columnas para validar los registros.</div>';
+ document.getElementById("importWizardBody").innerHTML=sheetPicker+'<div class="notice">Comprueba la correspondencia entre tus columnas y los campos de STOCKPULSE. Solo se importarán las columnas asignadas. SKU, nombre y stock son obligatorios.</div><div class="formgrid">'+mapping+'</div><div class="panel" style="margin-top:14px"><div class="panelhead"><div><h2>Vista previa del archivo</h2><div class="sub">Primeras seis filas · '+importRows.length+' filas de datos</div></div><span class="pill neutral">'+importHeaders.length+' COLUMNAS</span></div><div class="tablewrap"><table><thead><tr>'+importHeaders.map(h=>'<th>'+escapeHTML(h)+'</th>').join("")+'</tr></thead><tbody>'+sample+'</tbody></table></div></div><div id="importValidation" class="notice" style="margin-top:12px">Selecciona las columnas para validar los registros.</div>';
  document.querySelectorAll(".import-map").forEach(s=>s.value=importMapping[s.dataset.field]??"");
  document.getElementById("importWizard").classList.add("open");
  validateImport();
@@ -788,9 +792,9 @@ async function readImportFile(file){
  if(ext==="csv"){rows=parseCSV(await file.text())}
  else{
   if(!window.XLSX)throw Error("No se ha podido cargar el lector Excel. Comprueba tu conexión e inténtalo de nuevo.");
-  const data=await file.arrayBuffer();const wb=XLSX.read(data,{type:"array",cellDates:true});
-  const sheetName=wb.SheetNames[0];if(!sheetName)throw Error("El libro no contiene hojas.");
-  rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:"",raw:false});
+  const data=await file.arrayBuffer();importWorkbook=XLSX.read(data,{type:"array",cellDates:true});
+  const sheetName=importWorkbook.SheetNames[0];if(!sheetName)throw Error("El libro no contiene hojas.");importSheetName=sheetName;
+  rows=XLSX.utils.sheet_to_json(importWorkbook.Sheets[sheetName],{header:1,defval:"",raw:false});
   rows=rows.filter(r=>r.some(v=>String(v??"").trim()!==""));
   importSourceName=file.name+" · hoja "+sheetName;
  }
@@ -810,7 +814,7 @@ document.getElementById("workbookFile").addEventListener("change",e=>{const file
 async function handleImportFile(file){try{if(file.size>20*1024*1024)throw Error("El archivo supera el límite de 20 MB de esta demo.");await readImportFile(file)}catch(e){toast("No se pudo leer el archivo: "+e.message)}}
 document.getElementById("closeImport").onclick=closeImportWizard;document.getElementById("cancelImport").onclick=closeImportWizard;
 document.getElementById("importWizard").addEventListener("click",e=>{if(e.target.id==="importWizard")closeImportWizard()});
-document.getElementById("importWizardBody").addEventListener("change",e=>{if(e.target.matches(".import-map"))validateImport()});
+document.getElementById("importWizardBody").addEventListener("change",e=>{if(e.target.matches(".workbook-sheet")){importSheetName=e.target.value;const rows=XLSX.utils.sheet_to_json(importWorkbook.Sheets[importSheetName],{header:1,defval:"",raw:false}).filter(r=>r.some(v=>String(v??"").trim()!==""));if(rows.length<2){toast("La hoja seleccionada no contiene encabezados y datos.");return}importHeaders=rows[0].map((v,i)=>String(v??"").trim()||("Columna "+(i+1)));importRows=rows.slice(1);importSourceName=importSourceName.split(" · hoja ")[0]+" · hoja "+importSheetName;importMapping=guessMapping(importHeaders);openImportWizard()}else if(e.target.matches(".import-map"))validateImport()});
 document.getElementById("recheckImport").onclick=validateImport;
 document.getElementById("confirmImport").onclick=()=>{
  if(document.querySelector(".sales-map"))return;
@@ -824,48 +828,60 @@ document.getElementById("confirmImport").onclick=()=>{
 function downloadTemplate(){download("stockpulse-plantilla-inventario.csv",csv([["sku","name","category","stock","cost","daily","lead","supplier","incoming","buffer"],["SKU-001","Producto ejemplo","General",20,10,1.5,5,"Proveedor demo",0,3]]))}
 document.getElementById("downloadTemplate").onclick=downloadTemplate;
 document.getElementById("exportDataCsv").onclick=exportProducts;
-document.getElementById("exportXlsx").onclick=()=>{
- if(!window.XLSX){toast("Lector Excel no disponible. Usa exportación CSV.");return}
- const rows=[["SKU","Producto","Categoría","Stock","Coste unitario","Demanda diaria","Plazo días","Proveedor","Stock entrante","Colchón días"],...state.products.map(p=>[p.sku,p.name,p.category,p.stock,p.cost,p.daily,p.lead,p.supplier,p.incoming,p.buffer])];
- const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(rows);XLSX.utils.book_append_sheet(wb,ws,"Inventario");XLSX.writeFile(wb,"stockpulse-inventario.xlsx");toast("Excel de inventario descargado.");
-};
+document.getElementById("exportXlsx").onclick=()=>exportWorkbook("stockpulse-datos.xlsx",[
+ {name:"Inventario",rows:[["SKU","Producto","Categoría","Stock","Coste unitario","Demanda diaria","Plazo días","Proveedor","Stock entrante","Colchón días"],...state.products.map(p=>[p.sku,p.name,p.category,p.stock,p.cost,p.daily,p.lead,p.supplier,p.incoming,p.buffer])]},
+ {name:"Ventas",rows:[["Fecha","SKU","Unidades"],...(state.salesHistory||[]).map(x=>[x.date,x.sku,x.quantity])]},
+ {name:"Proveedores",rows:[["Proveedor","Categoría","Plazo días","Fiabilidad %","Pedidos","Retrasos","Contacto"],...state.suppliers.map(x=>[x.name,x.category,x.lead,x.reliability,x.orders,x.late,x.contact]) ]}
+]);
 function reset(){if(confirm("¿Restablecer toda la demo y borrar los cambios guardados en este navegador?")){try{localStorage.removeItem(KEY)}catch(e){toast("No se pudo borrar el almacenamiento local.");return}state=loadState();render();toast("Demo restablecida")}}
 document.getElementById("resetDemoTop").onclick=reset;
 const resetBtn=document.createElement("button");resetBtn.className="btn ghost small";resetBtn.textContent="Restablecer demo";resetBtn.onclick=reset;document.querySelector(".sidebottom .statusbox").appendChild(resetBtn);
 
-/* Interactive supplier network: conceptual locations, no live tracking */
+/* Interactive supplier network: dynamic supplier nodes, illustrative geography only */
 (function initInteractiveMap(){
- const wrap=document.getElementById("networkMap"),svg=document.getElementById("networkMapSvg");
- if(!wrap||!svg)return;
- let zoom=1,tx=0,ty=0,drag=null,selected=-1;
+ const wrap=document.getElementById("networkMap"),svg=document.getElementById("networkMapSvg"),layer=document.getElementById("mapDynamicLayer");
+ if(!wrap||!svg||!layer)return;
+ let zoom=1,tx=0,ty=0,drag=null,selected="hub";
+ const hub={x:374,y:122,city:"Madrid"};
+ const anchors=[{x:180,y:104,city:"A Coruña"},{x:544,y:166,city:"Barcelona"},{x:342,y:207,city:"Sevilla"},{x:455,y:83,city:"Zaragoza"},{x:250,y:145,city:"Valencia"},{x:500,y:225,city:"Málaga"},{x:280,y:65,city:"Bilbao"},{x:600,y:110,city:"Girona"}];
+ const pos=i=>anchors[i]||{x:160+((i*97)%440),y:65+((i*53)%175),city:"Nodo "+(i+1)};
  const apply=()=>{svg.style.transform="translate("+tx+"px,"+ty+"px) scale("+zoom+")"};
- const detail=(index)=>{
+ const detail=index=>{
   const panel=document.getElementById("mapDetail"),label=document.getElementById("mapSelectionLabel");
-  const nodes=[{city:"A Coruña",x:180,y:104},{city:"Barcelona",x:544,y:166},{city:"Sevilla",x:342,y:207},{city:"Zaragoza",x:455,y:83}];
   if(index==="hub"){
-   panel.innerHTML='<div class="map-detail-icon">◎</div><div class="map-detail-copy"><span class="map-detail-kicker">CENTRO DE OPERACIONES · NODO CENTRAL</span><b>Madrid · Hub central</b><small>Punto de referencia conceptual de la red. No representa un almacén real conectado.</small></div><span class="map-detail-tag">HUB</span>';
+   panel.innerHTML='<div class="map-detail-icon">◎</div><div class="map-detail-copy"><span class="map-detail-kicker">CENTRO DE OPERACIONES · NODO CENTRAL</span><b>Madrid · Hub central</b><small>Punto de referencia visual de la red. No representa un almacén real conectado.</small></div><span class="map-detail-tag">HUB</span>';
    label.textContent="NODO CENTRAL · MADRID";selected="hub";
   }else{
-   const supplier=state.suppliers[index],node=nodes[index];
-   if(!supplier||!node)return;
+   const supplier=state.suppliers[index],node=pos(index);if(!supplier)return;
    const risk=supplier.reliability>=93?"FIABILIDAD ALTA":supplier.reliability>=85?"REVISAR FIABILIDAD":"RIESGO ELEVADO";
    panel.innerHTML='<div class="map-detail-icon">⌖</div><div class="map-detail-copy"><span class="map-detail-kicker">PROVEEDOR · UBICACIÓN ILUSTRATIVA: '+node.city.toUpperCase()+'</span><b>'+escapeHTML(supplier.name)+'</b><small>'+escapeHTML(supplier.category)+' · Plazo '+num(supplier.lead,0)+' días · Fiabilidad '+num(supplier.reliability,0)+'% · '+num(supplier.late,0)+' retrasos registrados en datos demo.</small></div><span class="map-detail-tag">'+risk+'</span>';
    label.textContent="PROVEEDOR SELECCIONADO · "+node.city.toUpperCase();selected=index;
   }
   svg.querySelectorAll("[data-map-supplier],[data-map-hub]").forEach(n=>n.classList.toggle("selected",n.dataset.mapHub==="true"?selected==="hub":Number(n.dataset.mapSupplier)===selected));
  };
+ const renderNodes=()=>{
+  const suppliers=Array.isArray(state.suppliers)?state.suppliers:[];
+  const routes=suppliers.map((s,i)=>{const p=pos(i),midX=(p.x+hub.x)/2,midY=(p.y+hub.y)/2-18;return '<path class="map-route '+(i%2?"alt":"")+'" d="M'+hub.x+' '+hub.y+' Q'+midX+' '+midY+' '+p.x+' '+p.y+'"/>'}).join("");
+  const nodes=suppliers.map((s,i)=>{const p=pos(i);return '<g class="map-interactive map-node-group" data-map-supplier="'+i+'" tabindex="0" role="button" aria-label="Seleccionar '+escapeHTML(s.name)+' · ubicación ilustrativa en '+p.city+'"><circle class="map-node" cx="'+p.x+'" cy="'+p.y+'" r="7"/><text class="map-label" x="'+(p.x+10)+'" y="'+(p.y-9)+'">'+escapeHTML(p.city)+'</text></g>'}).join("");
+  layer.innerHTML=routes+'<circle class="map-hub map-interactive" data-map-hub="true" tabindex="0" role="button" aria-label="Seleccionar centro de operaciones de Madrid" cx="'+hub.x+'" cy="'+hub.y+'" r="8"/><text class="map-label" x="'+(hub.x+12)+'" y="'+(hub.y-9)+'">Madrid · HUB</text>'+nodes;
+  const count=document.getElementById("mapSupplierCount"),routeCount=document.getElementById("mapRouteCount");
+  if(count)count.textContent=String(suppliers.length+1).padStart(2,"0");
+  if(routeCount)routeCount.textContent=String(suppliers.length).padStart(2,"0");
+ };
  const selectNode=n=>{if(n.dataset.mapHub==="true")detail("hub");else detail(Number(n.dataset.mapSupplier))};
  svg.addEventListener("click",e=>{const n=e.target.closest("[data-map-supplier],[data-map-hub]");if(n)selectNode(n)});
  svg.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-map-supplier],[data-map-hub]")){e.preventDefault();selectNode(e.target)}});
- document.getElementById("mapZoomIn").addEventListener("click",()=>{zoom=Math.min(1.8,+(zoom+.15).toFixed(2));apply()});
+ document.getElementById("mapZoomIn").addEventListener("click",()=>{zoom=Math.min(2.2,+(zoom+.15).toFixed(2));apply()});
  document.getElementById("mapZoomOut").addEventListener("click",()=>{zoom=Math.max(1,+(zoom-.15).toFixed(2));if(zoom===1)tx=ty=0;apply()});
  document.getElementById("mapReset").addEventListener("click",()=>{zoom=1;tx=ty=0;apply();detail("hub")});
  document.getElementById("mapRoutes").addEventListener("click",e=>{const on=wrap.classList.toggle("routes-off")===false;e.currentTarget.classList.toggle("active",on);e.currentTarget.setAttribute("aria-pressed",String(on))});
- wrap.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(1,Math.min(1.8,zoom+(e.deltaY<0?.08:-.08)));if(zoom===1)tx=ty=0;apply()},{passive:false});
+ wrap.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom=Math.max(1,Math.min(2.2,zoom+(e.deltaY<0?.08:-.08)));if(zoom===1)tx=ty=0;apply()},{passive:false});
  wrap.addEventListener("pointerdown",e=>{if(e.target.closest("[data-map-supplier],[data-map-hub]"))return;drag={x:e.clientX-tx,y:e.clientY-ty};wrap.classList.add("dragging");wrap.setPointerCapture(e.pointerId)});
  wrap.addEventListener("pointermove",e=>{if(!drag)return;tx=e.clientX-drag.x;ty=e.clientY-drag.y;apply()});
  const end=()=>{drag=null;wrap.classList.remove("dragging")};
- wrap.addEventListener("pointerup",end);wrap.addEventListener("pointercancel",end);detail("hub");
+ wrap.addEventListener("pointerup",end);wrap.addEventListener("pointercancel",end);
+ renderNodes();detail("hub");
+ window.stockpulseRefreshMap=()=>{const keep=selected;renderNodes();if(keep==="hub")detail("hub");else if(state.suppliers[keep])detail(keep);else detail("hub")};
 })();
 
 render();
