@@ -12,7 +12,7 @@
 - [x] Create a neutral user-test script and anonymous scorecard
 - [x] Prevent repeat XP farming and use local-calendar streak dates
 - [x] Align the validation documents with the five-step prototype
-- [ ] Create a convenient visual preview without making the private repository public
+- [x] Create a downloadable visual preview without making the private repository public
 - [ ] Run prototype on 10 target users and observe completion without coaching
 - [ ] Test shared-link friend completion
 - [ ] Test voluntary repeat use over 7 days
