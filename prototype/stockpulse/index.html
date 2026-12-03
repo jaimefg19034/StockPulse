@@ -442,7 +442,7 @@ tbody tr:hover{background:#19314955}
 </div>
 <div class="map-detail" id="mapDetail" aria-live="polite"><div class="map-detail-icon">◎</div><div class="map-detail-copy"><span class="map-detail-kicker">CENTRO DE OPERACIONES</span><b>Madrid · Hub central</b><small>Selecciona un nodo para consultar sus datos de proveedor. Las ubicaciones son ilustrativas.</small></div><span class="map-detail-tag">HUB</span></div>
 <div class="map-legend"><span><i style="background:#55e5e1"></i>Centro de distribución</span><span><i style="background:#c8f36a"></i>Proveedor / nodo</span><span><i style="background:#ffbd69"></i>Ruta alternativa</span></div>
-<div class="map-stats"><div class="map-stat"><b id="mapSupplierCount">05</b><small>Nodos ilustrativos</small></div><div class="map-stat"><b id="mapRouteCount">05</b><small>Conexiones representadas</small></div><div class="map-stat"><b>ES</b><small>Cobertura conceptual</small></div></div>
+<div class="map-stats"><div class="map-stat"><b id="mapSupplierCount">05</b><small>Nodos ilustrativos</small></div><div class="map-stat"><b id="mapRouteCount">05</b><small>Conexiones representadas</small></div><div class="map-stat"><b id="mapRiskCount">00</b><small>Nodos a revisar</small></div></div>
 </div>
 <div class="suppliergrid" id="supplierCards"></div>
 </section>
@@ -959,9 +959,11 @@ const resetBtn=document.createElement("button");resetBtn.className="btn ghost sm
   const routes=suppliers.map((s,i)=>{const p=pos(i),midX=(p.x+hub.x)/2,midY=(p.y+hub.y)/2-18,risk=Number(s.reliability)<85||(Number(s.orders)>0&&Number(s.late)/Number(s.orders)>=.2);const d="M"+hub.x+" "+hub.y+" Q"+midX+" "+midY+" "+p.x+" "+p.y;return '<path id="map-route-'+i+'" class="map-route '+(i%2?"alt ":"")+(risk?"risk":"")+'" d="'+d+'"/><circle r="2.7" fill="'+(risk?"#ff8b98":i%2?"#ffd18a":"#a6fff4")+'" filter="url(#mapGlow)"><animateMotion dur="'+(8+(i%4)*2)+'s" begin="'+(-i*1.7)+'s" repeatCount="indefinite" path="'+d+'"/></circle>'}).join("");
   const nodes=suppliers.map((s,i)=>{const p=pos(i),risk=Number(s.reliability)<85||(Number(s.orders)>0&&Number(s.late)/Number(s.orders)>=.2);return '<g class="map-interactive map-node-group" data-map-supplier="'+i+'" tabindex="0" role="button" aria-label="Seleccionar '+escapeHTML(s.name)+' · ubicación ilustrativa en '+p.city+(risk?" · fiabilidad a revisar":"")+'"><circle class="map-node '+(risk?"map-risk":"")+'" cx="'+p.x+'" cy="'+p.y+'" r="7"/><text class="map-label" x="'+(p.x+10)+'" y="'+(p.y-9)+'">'+escapeHTML(p.city)+'</text></g>'}).join("");
   layer.innerHTML=routes+'<circle cx="'+hub.x+'" cy="'+hub.y+'" r="24" fill="none" stroke="#55e5e1" stroke-width="1" opacity=".3"><animate attributeName="r" values="15;29;15" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".4;.05;.4" dur="4s" repeatCount="indefinite"/></circle><circle cx="'+hub.x+'" cy="'+hub.y+'" r="15" fill="none" stroke="#55e5e1" stroke-width="1" stroke-dasharray="2 5" opacity=".7"/><circle class="map-hub map-interactive" data-map-hub="true" tabindex="0" role="button" aria-label="Seleccionar centro de operaciones de Madrid" cx="'+hub.x+'" cy="'+hub.y+'" r="8"/><text class="map-label" x="'+(hub.x+12)+'" y="'+(hub.y-9)+'">Madrid · HUB</text>'+nodes;
-  const count=document.getElementById("mapSupplierCount"),routeCount=document.getElementById("mapRouteCount");
+  const count=document.getElementById("mapSupplierCount"),routeCount=document.getElementById("mapRouteCount"),riskCount=document.getElementById("mapRiskCount");
+  const flagged=suppliers.filter(s=>Number(s.reliability)<85||(Number(s.orders)>0&&Number(s.late)/Number(s.orders)>=.2)).length;
   if(count)count.textContent=String(suppliers.length+1).padStart(2,"0");
   if(routeCount)routeCount.textContent=String(suppliers.length).padStart(2,"0");
+  if(riskCount)riskCount.textContent=String(flagged).padStart(2,"0");
  };
  const selectNode=n=>{if(n.dataset.mapHub==="true")detail("hub");else detail(Number(n.dataset.mapSupplier))};
  svg.addEventListener("click",e=>{const n=e.target.closest("[data-map-supplier],[data-map-hub]");if(n)selectNode(n)});
