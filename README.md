@@ -1,33 +1,31 @@
-# LEADBACK — Business lab
+# STOCKPULSE — Inventory intelligence lab
 
-**Status: new direction selected for validation; no paying customers or demand proof yet.**  
-**Budget: 0 €. Research, demo and customer discovery only. No public launch, selling or paid services yet.**
+**Status: prototype built; customer demand not yet validated.**  
+**Budget: 0 €. Demo uses fictional data only.**
 
-## New business direction
-LEADBACK is a working codename for a **done-for-you lead follow-up system for service businesses**. It helps a business stop losing enquiries because nobody replies, records the next action, or follows up after sending a quote.
+STOCKPULSE is a decision-support concept for small product businesses. It turns inventory and sales data into explainable purchasing decisions: what may run out, what is overstocked, what to reorder, and why.
 
-This is not intended to become another generic CRM or an AI chatbot. The first offer is a simple, installed workflow using tools the business already has: capture enquiries, make the next action visible, prepare timely replies, and track whether the opportunity was won or lost.
+It is **not** a replacement for POS, accounting, ecommerce or ERP systems. The initial wedge is a simple CSV-first workflow for businesses that currently make replenishment decisions in spreadsheets or basic tools.
 
-## Why this direction is being tested
-Recent SMB research points to recurring manual work and difficulty choosing or implementing automation. Missed enquiries and delayed follow-up can also mean lost revenue. But the market already has CRMs, proposal tools and AI receptionists, so the opportunity is **not proven**. The proposed wedge is setup and simplicity for small service businesses, not a claim that no competitors exist.
+## Start here
+- [Open the functional demo source](prototype/stockpulse/index.html)
+- [Customer research, competition and validation](research/STOCKPULSE_CUSTOMER_RESEARCH.md)
+- [MVP specification and organisation plan](product/STOCKPULSE_MVP.md)
+- [Build and validation board](TASKS.md)
 
-Read:
-- [New direction: evidence, competition and risks](research/LEADBACK_DIRECTION_RESEARCH.md)
-- [First offer and validation plan](product/LEADBACK_MVP.md)
-- [Task board](TASKS.md)
+## Demo
+Open `prototype/stockpulse/index.html` in a browser. It is a standalone, browser-only prototype with fictional data and localStorage persistence. It includes a command centre, inventory management, reorder suggestions, supplier cards, insights, product editing, stock adjustments, CSV import/export and demo reset.
 
-## Product principle
-Sell the outcome — fewer enquiries forgotten and fewer quotes left without a next step — not a dashboard full of features.
+No real integrations, supplier orders, external API calls or AI forecasting are connected. Suggestions use a transparent baseline formula and are not guarantees.
 
-## First version constraints
-- Start with email and web-form workflows; do not promise WhatsApp, SMS, phone or AI voice automation.
-- Use free tools and the customer's existing accounts where possible.
-- No paid APIs, subscriptions, domain, ads or payment setup.
-- Do not connect real customer inboxes or process customer data in a test without clear permission and adult/legal review.
-- Keep the first demo local and use fictional sample data.
+## Product thesis
+The opportunity is not another generic inventory tracker. Existing systems already offer stock management, often with free tiers. The hypothesis is that smaller operators may value faster setup, reliable spreadsheet import, clear data-quality warnings and explainable purchase recommendations without adopting a full ERP.
 
-## Previous direction
-SPARK is archived as a rejected product hypothesis. Its prototype remains in `prototype/index.html` for reference only; it is no longer the active project.
+## Validation before commercialization
+Interview 10 operators, observe their current purchasing workflow, test sanitized/fictional data, and seek two supervised pilot expressions of interest. Measure recommendation acceptance, time spent, forecast error, stock discrepancies and stockout/overstock impact. Do not claim demand or revenue until measured.
 
-## Guardrails
-The founder is a minor. A parent/guardian must be involved before contracts, paid services, public commercial operation, payment accounts or processing real customer data.
+## Company and CEO
+The CEO and operating responsibilities are mapped in the MVP plan. No fictional executive appointments are made. Roles will initially be responsibilities held by the founder/advisors, and formal company/legal/payment decisions require an adult/guardian because the founder is a minor.
+
+## Archived directions
+SPARK and LEADBACK are retained as historical hypotheses, not active products.
