@@ -429,7 +429,7 @@ tbody tr:hover{background:#19314955}
 <div class="modalback" id="modal"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Nuevo registro</h2><button class="close" id="closeModal" aria-label="Cerrar">×</button></div><form id="modalForm"><div class="formgrid" id="formFields"></div><div class="modalfoot"><button type="button" class="btn ghost" id="cancelModal">Cancelar</button><button class="btn primary" type="submit" id="saveModal">Guardar</button></div></form></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modalback" id="importWizard"><div class="modal" style="width:min(900px,100%)"><div class="modalhead"><div><h2>Importar datos</h2><div class="sub" id="importFileLabel">Revisa las columnas antes de importar</div></div><button class="close" id="closeImport" aria-label="Cerrar">×</button></div><div id="importWizardBody"></div><div class="modalfoot"><button class="btn ghost" id="cancelImport">Cancelar</button><button class="btn" id="recheckImport">Actualizar vista previa</button><button class="btn primary" id="confirmImport" disabled>Importar filas válidas</button></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
 const seedProducts=[
 {id:1,sku:"ST-001",name:"Auriculares Studio Pro",category:"Tecnología",stock:18,cost:42,price:89,daily:3.2,lead:5,supplier:"Nexo Distribución",incoming:0,buffer:3,sold7:[5,4,6,3,5,4,5]},
@@ -699,6 +699,7 @@ function validateSalesImport(){
  document.getElementById("confirmImport").textContent="Importar "+salesValidated.length+" ventas";
 }
 async function handleSalesFile(file){
+ salesImportWorkbook=null;salesImportSheetName="";
  try{
   if(file.size>20*1024*1024)throw Error("El archivo supera 20 MB.");
   let rows;const ext=file.name.toLowerCase().split(".").pop();
@@ -786,7 +787,7 @@ function parseLocaleNumber(v){
 }
 function closeImportWizard(){document.getElementById("importWizard").classList.remove("open")}
 async function readImportFile(file){
- importSourceName=file.name;
+ importWorkbook=null;importSheetName="";importSourceName=file.name;
  const ext=file.name.toLowerCase().split(".").pop();
  let rows;
  if(ext==="csv"){rows=parseCSV(await file.text())}
