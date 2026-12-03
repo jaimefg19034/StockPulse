@@ -293,7 +293,53 @@ document.getElementById("recalc").onclick=()=>{state.decisions={};state.products
 document.getElementById("addSupplier").onclick=openSupplier;
 function downloadTemplate(){download("stockpulse-plantilla-inventario.csv",csv([["sku","name","category","stock","cost","daily","lead","supplier","incoming","buffer"],["SKU-001","Producto ejemplo","General",20,10,1.5,5,"Proveedor demo",0,3]]))}
 const dataBtn=document.createElement("button");dataBtn.className="btn";dataBtn.textContent="↓ Plantilla CSV";dataBtn.onclick=downloadTemplate;document.getElementById("exportInventory").parentElement.appendChild(dataBtn);
-const importBtn=document.createElement("button");importBtn.className="btn";importBtn.textContent="↑ Importar CSV";importBtn.onclick=()=>{const i=document.createElement("input");i.type="file";i.accept=".csv,text/csv";i.onchange=()=>{const f=i.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const lines=String(reader.result).replace(/^\uFEFF/,"").trim().split(/\r?\n/);const heads=lines.shift().split(/[;,]/).map(x=>x.trim().toLowerCase());const ix=k=>heads.indexOf(k);const required=["sku","name","stock"];if(required.some(k=>ix(k)<0))throw Error("Faltan columnas obligatorias: sku, name, stock.");let count=0;for(const line of lines){if(!line.trim())continue;const vals=line.split(/[;,]/);const get=k=>vals[ix(k)]?.replace(/^"|"$/g,"")||"";if(!get("sku")||!get("name")||!Number.isFinite(Number(get("stock"))))continue;const old=state.products.find(p=>p.sku===get("sku"));const p={id:old?.id||Date.now()+count,sku:get("sku"),name:get("name"),category:get("category")||"Importado",stock:+get("stock"),cost:+(get("cost")||0),price:0,daily:+(get("daily")||0),lead:+(get("lead")||5),supplier:get("supplier")||"Sin asignar",incoming:+(get("incoming")||0),buffer:+(get("buffer")||3),sold7:[0,0,0,0,0,0,0]};if(old)Object.assign(old,p);else state.products.push(p);count++}save();toast(count+" referencias importadas")}catch(err){toast("Error de importación: "+err.message)}};reader.readAsText(f)};i.click()};document.getElementById("exportInventory").parentElement.appendChild(importBtn);
+function parseCSV(text){
+ const raw=String(text).replace(/^\\uFEFF/,"");
+ const first=raw.split(/\\r?\\n/,1)[0]||"";
+ const countSep=sep=>{let q=false,n=0;for(let i=0;i<first.length;i++){if(first[i]==='"'&&first[i+1]==='"'){i++;continue}if(first[i]==='"')q=!q;else if(!q&&first[i]===sep)n++}return n};
+ const sep=countSep(";")>=countSep(",")?";":",";
+ const rows=[];let row=[],cell="",quoted=false;
+ for(let i=0;i<raw.length;i++){
+  const c=raw[i];
+  if(c==='"'&&quoted&&raw[i+1]==='"'){cell+='"';i++}
+  else if(c==='"'){quoted=!quoted}
+  else if(c===sep&&!quoted){row.push(cell);cell=""}
+  else if((c==="\\n"||c==="\\r")&&!quoted){if(c==="\\r"&&raw[i+1]==="\\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}
+  else cell+=c;
+ }
+ if(quoted)throw Error("El CSV contiene comillas sin cerrar.");
+ if(cell.length||row.length){row.push(cell);if(row.some(v=>v.trim()))rows.push(row)}
+ return rows;
+}
+const importBtn=document.createElement("button");importBtn.className="btn";importBtn.textContent="↑ Importar CSV";importBtn.onclick=()=>{
+ const i=document.createElement("input");i.type="file";i.accept=".csv,text/csv";
+ i.onchange=()=>{const f=i.files[0];if(!f)return;const reader=new FileReader();
+ reader.onload=()=>{try{
+  const rows=parseCSV(reader.result);if(rows.length<2)throw Error("El archivo no contiene filas de datos.");
+  const heads=rows.shift().map(x=>x.trim().toLowerCase().replace(/^"|"$/g,""));
+  const ix=k=>heads.indexOf(k);const required=["sku","name","stock"];
+  if(required.some(k=>ix(k)<0))throw Error("Faltan columnas obligatorias: sku, name, stock.");
+  const staged=[],errors=[];let line=2;
+  for(const vals of rows){
+   const get=k=>ix(k)>=0?String(vals[ix(k)]??"").trim():"";
+   const sku=get("sku"),name=get("name"),stock=Number(get("stock"));
+   if(!sku||!name){errors.push("Fila "+line+": SKU o nombre vacío.");line++;continue}
+   if(vals.length!==heads.length){errors.push("Fila "+line+": número de columnas incorrecto.");line++;continue}
+   if(!Number.isFinite(stock)||stock<0){errors.push("Fila "+line+": stock inválido.");line++;continue}
+   const numeric=(key,fallback,min=0)=>{if(!get(key))return fallback;const n=Number(get(key));if(!Number.isFinite(n)||n<min)throw Error("Fila "+line+": valor inválido en "+key+".");return n};
+   try{
+    staged.push({sku,name,category:get("category")||"Importado",stock,cost:numeric("cost",0),daily:numeric("daily",0),lead:numeric("lead",5),supplier:get("supplier")||"Sin asignar",incoming:numeric("incoming",0),buffer:numeric("buffer",3)});
+   }catch(err){errors.push(err.message)}
+   line++;
+  }
+  if(!staged.length)throw Error("No hay filas válidas para importar. "+errors.slice(0,2).join(" "));
+  let count=0;
+  staged.forEach(d=>{const old=state.products.find(p=>p.sku===d.sku);const p={id:old?.id||Date.now()+count,...d,price:old?.price||0,sold7:old?.sold7||[0,0,0,0,0,0,0]};if(old)Object.assign(old,p);else state.products.push(p);count++});
+  save();toast(count+" referencias importadas"+(errors.length?" · "+errors.length+" filas omitidas":""));
+  if(errors.length)console.warn("STOCKPULSE CSV validation",errors);
+ }catch(err){toast("Error de importación: "+err.message)}};
+ reader.readAsText(f)};i.click()
+};document.getElementById("exportInventory").parentElement.appendChild(importBtn);
 function reset(){if(confirm("¿Restablecer toda la demo y borrar los cambios guardados en este navegador?")){localStorage.removeItem(KEY);state=loadState();render();toast("Demo restablecida")}}
 document.getElementById("resetDemoTop").onclick=reset;
 const resetBtn=document.createElement("button");resetBtn.className="btn ghost small";resetBtn.textContent="Restablecer demo";resetBtn.onclick=reset;document.querySelector(".sidebottom .statusbox").appendChild(resetBtn);
