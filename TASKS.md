@@ -30,6 +30,7 @@
 
 ## CEO and company organisation
 - [x] Define responsibilities and governance principles in product/STOCKPULSE_MVP.md
+- [x] Add CEO operating model and weekly cadence in company/OPERATING_MODEL.md
 - [ ] After validation, map actual people, availability and decision rights (RACI)
 - [ ] Define founder/CEO priorities, weekly operating cadence and KPI dashboard
 - [ ] Adult/guardian support for contracts, money, legal/accounting and customer-data decisions
