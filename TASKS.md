@@ -18,6 +18,7 @@
 - [x] Demand trend SVG chart and stock-health donut
 - [x] Schematic supplier network map with route layers (fictional locations)
 - [x] Interactive what-if simulator for demand shocks and supplier delays
+- [x] Local audit/activity timeline for stock adjustments, reviews, product/supplier changes and CSV imports
 - [x] Inventory list, search and filters
 - [x] Add/edit products
 - [x] Stock adjustments
@@ -27,6 +28,7 @@
 - [x] CSV inventory export and draft purchase export
 - [x] CSV template and import with quoted-field parsing and row validation
 - [x] Local browser persistence and reset demo
+- [x] Safe fallback for browser storage failures and legacy demo state
 - [ ] QA: edited purchase quantities reflected consistently in every view/export
 - [x] Parser unit check: semicolon CSV, quoted commas and escaped quotes
 - [ ] Browser QA: malformed CSV edge cases and full import workflow
