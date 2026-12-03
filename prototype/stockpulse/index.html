@@ -737,7 +737,7 @@ function validateBackup(payload){
   if(p.id!==undefined){const id=String(p.id);if(ids.has(id))throw Error("Identificador de producto duplicado: "+id);ids.add(id)}
  });
  x.suppliers.forEach((v,i)=>{if(!v||typeof v!=="object"||!String(v.name||"").trim())throw Error("Proveedor inválido en la fila "+(i+1)+".");if(v.latitude!==undefined&&v.latitude!==null&&v.latitude!==""&&(!Number.isFinite(Number(v.latitude))||Number(v.latitude)<-90||Number(v.latitude)>90))throw Error("Latitud no válida para "+v.name+".");if(v.longitude!==undefined&&v.longitude!==null&&v.longitude!==""&&(!Number.isFinite(Number(v.longitude))||Number(v.longitude)<-180||Number(v.longitude)>180))throw Error("Longitud no válida para "+v.name+".")});
- if(x.warehouse!==undefined&&x.warehouse!==null){const w=x.warehouse;if(!w||typeof w!=="object"||!String(w.name||"").trim()||!Number.isFinite(Number(w.latitude))||!Number.isFinite(Number(w.longitude))||Number(w.latitude)<-90||Number(w.latitude)>90||Number(w.longitude)<-180||Number(w.longitude)>180)throw Error("La ubicación del almacén principal no es válida.");if(w.address!==undefined&&typeof w.address!=="string")throw Error("La dirección del almacén debe ser texto.")}
+ if(x.warehouse!==undefined&&x.warehouse!==null){const w=x.warehouse;if(!w||typeof w!=="object"||!String(w.name||"").trim()||w.latitude===null||w.latitude===undefined||w.latitude===""||w.longitude===null||w.longitude===undefined||w.longitude===""||!Number.isFinite(Number(w.latitude))||!Number.isFinite(Number(w.longitude))||Number(w.latitude)<-90||Number(w.latitude)>90||Number(w.longitude)<-180||Number(w.longitude)>180)throw Error("La ubicación del almacén principal no es válida.");if(w.address!==undefined&&typeof w.address!=="string")throw Error("La dirección del almacén debe ser texto.")}
  x.purchaseOrders.forEach((o,i)=>{if(!o||typeof o!=="object"||!Array.isArray(o.receipts||[]))throw Error("Pedido o recepción inválidos en la fila "+(i+1)+".")});
  return x;
 }
@@ -746,7 +746,7 @@ async function restoreBackup(file){
  if(file.size>20*1024*1024){toast("La copia supera el límite de 20 MB.");return}
  try{
   const payload=JSON.parse((await file.text()).replace(String.fromCharCode(65279),"")),incoming=validateBackup(payload);
-  const summary=incoming.products.length+" productos · "+incoming.suppliers.length+" proveedores · "+incoming.purchaseOrders.length+" líneas de pedido · "+incoming.salesHistory.length+" ventas";
+  const summary=incoming.products.length+" productos · "+incoming.suppliers.length+" proveedores · "+incoming.purchaseOrders.length+" líneas de pedido · "+incoming.salesHistory.length+" ventas · "+(incoming.warehouse?"1 almacén principal":"sin almacén configurado");
   if(!window.confirm("Se ha validado la copia ("+summary+"). Restaurarla sustituirá TODOS los datos locales actuales de STOCKPULSE. Descarga primero una copia actual si quieres conservarlos. ¿Continuar?"))return;
   state={...incoming,decisions:incoming.decisions&&typeof incoming.decisions==="object"?incoming.decisions:{},salesCoverage:incoming.salesCoverage&&typeof incoming.salesCoverage==="object"?incoming.salesCoverage:null};
   state.purchaseOrders.forEach(o=>{o.receipts=Array.isArray(o.receipts)?o.receipts:[];if(o.acceptedQty===undefined||o.acceptedQty===null)o.acceptedQty=o.receipts.reduce((n,r)=>n+Number(r.accepted??Math.max(0,Number(r.quantity||0)-Number(r.damaged||0))),0);o.receivedQty=Number(o.receivedQty??o.acceptedQty??0)});
