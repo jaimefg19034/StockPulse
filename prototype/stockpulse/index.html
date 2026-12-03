@@ -825,7 +825,8 @@ function validateSalesImport(){
   salesValidated.push({sku,date,quantity});
  });
  salesCoverageValidated={start:rangeStart,end:rangeEnd,complete:complete||allSkus,allSkus};
- document.getElementById("salesValidation").textContent=salesValidated.length+" transacciones válidas · "+errors.length+" filas descartadas · periodo "+rangeStart+" a "+rangeEnd+(allSkus?" · catálogo completo confirmado":complete?" · historial completo para los SKU incluidos":" · datos parciales: no se recalculará demanda")+". "+errors.slice(0,3).join("; ");\n attachImportErrorReport(document.getElementById("salesValidation"),errors,"stockpulse-errores-historial-ventas.csv");
+ document.getElementById("salesValidation").textContent=salesValidated.length+" transacciones válidas · "+errors.length+" filas descartadas · periodo "+rangeStart+" a "+rangeEnd+(allSkus?" · catálogo completo confirmado":complete?" · historial completo para los SKU incluidos":" · datos parciales: no se recalculará demanda")+". "+errors.slice(0,3).join("; ");
+ attachImportErrorReport(document.getElementById("salesValidation"),errors,"stockpulse-errores-historial-ventas.csv");
  document.getElementById("confirmImport").disabled=salesValidated.length===0;
 }
 async function handleSalesFile(file){
@@ -993,7 +994,8 @@ function validatePurchaseImport(){
    }
   }catch(e){purchaseImportErrors.push("Fila "+line+": "+e.message)}
  });
- el.textContent=purchaseImportValid.length+" filas válidas · "+purchaseImportErrors.length+" filas rechazadas. "+purchaseImportErrors.slice(0,4).join(" ");\n attachImportErrorReport(el,purchaseImportErrors,"stockpulse-errores-pedidos-recepciones.csv");
+ el.textContent=purchaseImportValid.length+" filas válidas · "+purchaseImportErrors.length+" filas rechazadas. "+purchaseImportErrors.slice(0,4).join(" ");
+ attachImportErrorReport(el,purchaseImportErrors,"stockpulse-errores-pedidos-recepciones.csv");
  document.getElementById("confirmPurchaseImport").disabled=purchaseImportValid.length===0;
  document.getElementById("confirmPurchaseImport").textContent="Importar "+purchaseImportValid.length+" filas válidas";
 }
@@ -1062,7 +1064,8 @@ function validateImport(){
  const el=document.getElementById("importValidation");
  const existingCount=importValid.filter(d=>state.products.some(p=>String(p.sku).toLocaleLowerCase("es")===d.sku.toLocaleLowerCase("es"))).length;const newCount=importValid.length-existingCount;
  el.textContent=importValid.length+" filas válidas · "+newCount+" nuevas · "+existingCount+" actualizarán productos existentes · "+importErrors.length+" filas con errores. "+(importErrors.slice(0,3).join(" "));
- el.style.borderColor=importErrors.length?"#765334":"#41664d";\n attachImportErrorReport(el,importErrors,"stockpulse-errores-inventario.csv");
+ el.style.borderColor=importErrors.length?"#765334":"#41664d";
+ attachImportErrorReport(el,importErrors,"stockpulse-errores-inventario.csv");
  document.getElementById("confirmImport").disabled=importValid.length===0;
  document.getElementById("confirmImport").textContent="Importar "+importValid.length+" filas válidas";
 }
