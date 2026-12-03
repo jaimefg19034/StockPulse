@@ -59,3 +59,7 @@ Create a RACI/decision-rights table only after the actual people and availabilit
 - Secure 2 pilot expressions of interest.
 - Measure forecast error, recommendation acceptance, time saved and stockout/overstock impact.
 - No pricing claims until tested.
+
+
+## Visual prototype update (3 December 2026)
+The standalone demo now includes a responsive operational command centre, an SVG demand trend, stock-health donut, and a schematic Spain supplier network map. The map is illustrative only: no geocoding, GPS, live routes or supplier connections. All analytics are computed from fictional demo records and local browser state.
