@@ -4,8 +4,9 @@
 Find out whether people independently enjoy and understand practical decision challenges. This is product research, not a sales pitch.
 
 ## Before the session
+- The current prototype contains five decisions per category; a full first run should take a few minutes.
 - Use the prototype on a device with a working local browser preview.
-- Ask permission to observe the session and take anonymous notes.
+- Ask permission to observe the session and take anonymous notes. If testing anyone under 18, obtain appropriate parent/guardian permission first; otherwise test with adults.
 - Do not ask for full name, email, phone, school, employer or sensitive personal information.
 - Do not explain how to answer or coach the tester.
 
@@ -21,7 +22,7 @@ Do not mention the share button unless they have explored the experience and sto
 Record:
 - Did they understand what the product is within 10 seconds?
 - Did they start a challenge without help?
-- Did they finish all three decisions?
+- Did they finish all five decisions in the selected scenario?
 - Where did they hesitate or look confused?
 - Did they read the explanations?
 - Could they explain one useful takeaway in their own words?
@@ -44,7 +45,7 @@ Avoid asking "Do you like it?" or "Would you pay?" as the main evidence. Complim
 | Metric | Record |
 |---|---|
 | First challenge started | Yes / No |
-| Three decisions completed | Yes / No |
+| Five decisions completed | Yes / No |
 | Finished without help | Yes / No |
 | Read feedback | Yes / No |
 | Recalled takeaway after 5 minutes | Exact words |
