@@ -15,9 +15,9 @@ It is **not** a replacement for POS, accounting, ecommerce or ERP systems. The i
 - [Build and validation board](TASKS.md)
 
 ## Demo
-Open `prototype/stockpulse/index.html` in a browser. It is a standalone, browser-only prototype with fictional data and localStorage persistence. It includes a responsive command centre, inventory management, reorder suggestions, supplier cards, a schematic supplier-network map, SVG demand and stock-health charts, insights, product editing, stock adjustments, CSV import/export and demo reset.
+Open `prototype/stockpulse/index.html` in a browser. It is a standalone, browser-only prototype with fictional data and localStorage persistence. It includes a responsive command centre, inventory management, reorder suggestions, supplier cards, a schematic supplier-network map, SVG demand and stock-health charts, a what-if scenario simulator for demand shocks and supplier delays, insights, product editing, stock adjustments, quoted-field CSV import with row validation, CSV export and demo reset.
 
-No real integrations, supplier orders, external API calls or AI forecasting are connected. Suggestions use a transparent baseline formula and are not guarantees.
+No real integrations, supplier orders, external API calls or AI forecasting are connected. Suggestions use a transparent baseline formula and are not guarantees. The scenario simulator is an assumption-based stress test, not a predictive model; changing its sliders does not modify inventory or send orders.
 
 ## Product thesis
 The opportunity is not another generic inventory tracker. Existing systems already offer stock management, often with free tiers. The hypothesis is that smaller operators may value faster setup, reliable spreadsheet import, clear data-quality warnings and explainable purchase recommendations without adopting a full ERP.
