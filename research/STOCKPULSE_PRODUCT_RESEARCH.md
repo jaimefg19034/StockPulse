@@ -118,3 +118,12 @@ The supplier view derives an on-time completion percentage and actual elapsed le
 Research implication: receiving must reconcile purchasing and inventory rather than simply adding all delivered units. Small-business inventory guidance emphasizes linking purchasing and receiving, while buyer research highlights the limitations of spreadsheet-based versioning and manual updates. Sources: https://www.smartsheet.com/content/inventory-control-small-business ; https://www.capterra.com/resources/inventory-management-excel/ .
 
 Outstanding QA: test partial deliveries, damaged-only deliveries, replacement receipts, multiple lines sharing an order reference, old localStorage migration, date boundaries, and CSV/XLSX exports in desktop Excel and LibreOffice. This remains a browser-only prototype, not an ERP or supplier portal.
+
+
+## Purchase workbook import and reconciliation — 2026-12-03
+
+STOCKPULSE now supports CSV/XLS/XLSX imports for purchase-order lines and goods receipts, with worksheet selection, editable column mapping, sample preview, row validation and local-only processing. Orders are matched to existing supplier and SKU records; duplicate order-reference/SKU combinations are rejected. Receipt rows must resolve to one order line, and repeated imports use deterministic source keys. Rejected quantities do not enter stock. Replacements can fulfil previously rejected units, but accepted quantity cannot exceed the order quantity. Legacy saved receipt records are normalized to derive accepted quantities when possible.
+
+Security research: OWASP warns that CSV formula injection is not universally neutralized by a single escaping approach and that Excel may normalize some mitigations after save/reopen. STOCKPULSE currently prefixes formula-like text with a tab for human-facing CSV exports, but this remains a compatibility trade-off and must be tested in the actual target spreadsheet applications. The new workbook import path does not execute formulas intentionally; workbook parsing is performed client-side through SheetJS. Source: https://owasp.org/www-project-web-security-testing-guide/latest/11-Client-side_Testing/20-Testing_for_CSV_Injection/ ; https://owasp.org/www-community/attacks/CSV_Injection .
+
+QA still required: run actual XLSX/CSV samples through Chrome and iOS Safari, test multi-sheet workbooks, repeated import, damaged-only deliveries, replacement receipts, imported date formats, formula-like strings, Excel and LibreOffice export/reopen behavior. Static JavaScript syntax validation is not browser end-to-end testing.
