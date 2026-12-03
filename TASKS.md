@@ -16,7 +16,9 @@
 ## Demo functionality
 - [x] Dashboard: panel de calidad de señal con cobertura por SKU, antigüedad del último registro y referencias sin ventas recientes
 - [x] Dashboard: demanda semanal y gráfico de tendencia usan fechas locales y ventas importadas cuando existen
-- [x] Visual refinement: control-room styling, layered panels, improved charts and horizontal mobile navigation
+- [x] Visual refinement v1: control-room styling, layered panels, improved charts and horizontal mobile navigation
+- [x] Visual system v2: shared design tokens, refined hierarchy, surfaces, typography, table density, button states, mobile safe-area and reduced-motion support
+- [ ] Visual QA: inspect every view at desktop/tablet/mobile widths and correct overflow, contrast, spacing and interaction inconsistencies
 - [x] Command centre and KPI cards
 - [x] Demand trend SVG chart and stock-health donut
 - [x] Futuristic interactive supplier network map: selectable nodes, supplier detail, route toggle, pan/zoom, keyboard access (illustrative locations only)
