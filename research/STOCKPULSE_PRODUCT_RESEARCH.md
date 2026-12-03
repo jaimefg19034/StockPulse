@@ -103,3 +103,7 @@ Supplier markers are no longer fabricated. Existing demo supplier records have n
 5. Choose a production tile service or self-hosted stack before commercial launch; the public OSM tile server is not a guaranteed production service.
 
 No screenshot-based or browser end-to-end QA has been completed in this iteration. JavaScript syntax was checked, but actual map rendering and tile-provider behavior remain to be verified in a browser.
+
+
+### Coordinate selection workflow
+The user can click a point on the live map to select its exact WGS84 latitude/longitude. A temporary selection marker and coordinate detail appear; the user can pass that point into the new-supplier form. The supplier is not created until the user completes and submits the form. This avoids address geocoding in the prototype and keeps the selected point explicit and user-controlled. Coordinates should still be checked against the supplier's actual location before use.
