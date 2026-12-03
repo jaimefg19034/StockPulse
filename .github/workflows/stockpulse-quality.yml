@@ -1,0 +1,34 @@
+name: STOCKPULSE quality gate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "prototype/stockpulse/**"
+      - "scripts/check_stockpulse.py"
+      - ".github/workflows/stockpulse-quality.yml"
+  pull_request:
+    paths:
+      - "prototype/stockpulse/**"
+      - "scripts/check_stockpulse.py"
+      - ".github/workflows/stockpulse-quality.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run STOCKPULSE static checks
+        run: python scripts/check_stockpulse.py
