@@ -350,6 +350,51 @@ tbody tr:hover{background:#19314955}
 @media(max-width:700px){.network-map{min-height:310px}.network-map svg{height:310px}.map-hud-top,.map-hud-bottom{left:9px;right:9px}.map-overlay-hint{bottom:35px;left:9px;font-size:6px}.map-label{font-size:9px}.map-legend{gap:10px;font-size:8px}.map-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.map-stat{padding:10px 8px}.map-stat b{font-size:17px}.map-stat small{font-size:7px;letter-spacing:.04em}}
 @media(prefers-reduced-motion:reduce){.map-route,.map-live-dot{animation:none!important}}
 
+
+/* STOCKPULSE / True geospatial operations map v4 */
+.network-panel{overflow:hidden;background:linear-gradient(145deg,#0b1928,#091522 75%);border-color:#29485e;box-shadow:0 24px 70px #0005,inset 0 1px #ffffff08}
+.network-panel>.panelhead h2{font-size:15px;letter-spacing:-.025em}.network-panel>.panelhead .sub{font-size:10px}
+.network-panel>.panelhead .pill{border-color:#3a6373;background:#102b39;color:#8ce9e5}
+.map-toolbar{min-height:48px;padding:9px 13px;background:linear-gradient(90deg,#0e2031,#10273a 55%,#0d1c2b);border-color:#2b4a60}
+.map-toolbar-left{font-size:9px;letter-spacing:.13em;color:#a8c0d2}
+.map-control{height:31px;min-width:34px;border-radius:8px;background:#10273a;border-color:#35536b;color:#b9d1e1;transition:all .18s ease;font-size:9px}
+.map-control:hover,.map-control.active{background:#123a49;border-color:#5de1e6;color:#9af7f0;box-shadow:0 0 16px #55e5e11b}
+.network-map{position:relative;min-height:440px;height:clamp(360px,48vw,560px);overflow:hidden;border:1px solid #29485e;border-top:0;border-radius:0 0 13px 13px;background:#071522;cursor:grab}
+.real-geo-map{position:absolute;inset:0;background:#081522}
+.real-geo-map .maplibregl-canvas{outline:none}
+.real-geo-map .maplibregl-ctrl-group{background:#0b1c2c;border:1px solid #31546b;box-shadow:0 6px 20px #0005}
+.real-geo-map .maplibregl-ctrl-group button{filter:invert(.85) hue-rotate(155deg)}
+.real-geo-map .maplibregl-ctrl-attrib{background:#071522dd;color:#b5cbd8;font-size:9px}
+.real-geo-map .maplibregl-ctrl-attrib a{color:#8ce9e5}
+.real-geo-map .maplibregl-ctrl-scale{background:#071522c9;border:1px solid #8daabb;border-top:0;color:#d4e5ee;font-size:9px}
+.network-map:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,#07142155,transparent 16%,transparent 80%,#07142144),radial-gradient(ellipse at center,transparent 52%,#06101b44 100%);box-shadow:inset 0 0 70px #06101b55}
+.map-hud-top,.map-hud-bottom{position:absolute;z-index:4;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;font-size:7px;letter-spacing:.14em;color:#a4bed0}
+.map-hud-top{top:12px}.map-hud-bottom{bottom:12px;color:#c0d4df;text-shadow:0 1px 5px #000}
+.map-hud-top span{display:flex;align-items:center;gap:8px}.map-hud-top i{width:6px;height:6px;border-radius:50%;background:#71e8cf;box-shadow:0 0 10px #71e8cf}
+.map-hud-top b,.map-hud-chip{font-size:7px;font-weight:800;color:#b5d3e2;border:1px solid #41647a;background:#0a1c2bdd;padding:6px 9px;border-radius:5px}
+.map-hud-bottom span{background:#071522c9;border:1px solid #31546b;border-radius:5px;padding:6px 8px}.map-hud-bottom b{color:#c6fff7;font-weight:800}
+.map-load-state{position:absolute;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;background:#071522e8;color:#e5f6ff;pointer-events:none;transition:opacity .25s}
+.map-load-state.hidden{opacity:0;visibility:hidden}.map-load-state b{font-size:12px}.map-load-state small{font-size:10px;color:#8faabd}
+.map-load-spinner{width:26px;height:26px;border:2px solid #25485d;border-top-color:#6bf0e8;border-radius:50%;animation:mapSpin .85s linear infinite}
+@keyframes mapSpin{to{transform:rotate(360deg)}}#mapConnectionState.offline{color:#ff9b9f;border-color:#8c4754}
+.geo-marker{position:relative;width:18px;height:18px;border:0;border-radius:50%;background:transparent;cursor:pointer;padding:0;display:grid;place-items:center;filter:drop-shadow(0 0 8px #55e5e1aa)}
+.geo-marker-ring{position:absolute;inset:-5px;border:1px solid #68f0e5;border-radius:50%;animation:geoPulse 2.6s ease-out infinite}
+.geo-marker-core{width:11px;height:11px;border:2px solid #eaffff;border-radius:50%;background:#55e5e1;box-shadow:0 0 0 4px #55e5e133,0 0 16px #55e5e1}
+.geo-marker.risk{filter:drop-shadow(0 0 8px #ff7885aa)}.geo-marker.risk .geo-marker-ring{border-color:#ff8995}.geo-marker.risk .geo-marker-core{background:#ff7885;box-shadow:0 0 0 4px #ff788533,0 0 16px #ff7885}
+.geo-marker-label{position:absolute;left:17px;top:-4px;white-space:nowrap;padding:4px 7px;border:1px solid #477287;border-radius:5px;background:#071522e8;color:#e7f8ff;font-size:8px;font-weight:800;opacity:0;transform:translateX(-4px);transition:all .16s;pointer-events:none}
+.geo-marker:hover .geo-marker-label,.geo-marker:focus-visible .geo-marker-label{opacity:1;transform:translateX(0)}
+@keyframes geoPulse{0%{transform:scale(.7);opacity:.85}100%{transform:scale(2.4);opacity:0}}
+.map-detail{margin-top:11px;padding:13px 14px;border:1px solid #2a4b60;border-radius:11px;background:linear-gradient(100deg,#102b3b,#0e1e2d 68%,#101b2a);box-shadow:inset 0 1px #ffffff08}
+.map-detail-icon{background:linear-gradient(145deg,#164352,#102d3e);border-color:#4b9ca0;color:#83f1e8;box-shadow:0 0 20px #55e5e115}
+.map-detail-kicker{color:#78e7df}.map-detail-tag{border-color:#477887;background:#0e2b38;color:#a4f3e8}.map-detail-tag.risk{border-color:#8b4857;background:#351a27;color:#ff9da7}
+.map-legend{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:13px;font-size:9px;color:#a0b7c8}.map-legend i{box-shadow:0 0 9px currentColor}
+.map-attribution-note{margin-left:auto;color:#718da2;font-size:8px}
+.map-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:13px}
+.map-stat{position:relative;overflow:hidden;padding:13px 14px;border-color:#2a4359;border-radius:11px;background:linear-gradient(145deg,#102338,#0d1b2b);box-shadow:inset 0 1px #ffffff08}
+.map-stat b{font-size:21px;color:#e9fbff;letter-spacing:-.04em}.map-stat small{font-size:8px;letter-spacing:.09em;text-transform:uppercase;color:#829fb5}
+@media(max-width:700px){.network-map{min-height:390px;height:390px}.map-hud-top,.map-hud-bottom{left:8px;right:8px}.map-hud-top{top:8px}.map-hud-bottom{bottom:8px}.map-hud-chip{display:none}.map-hud-bottom{font-size:6px}.map-toolbar{align-items:flex-start;gap:8px;flex-direction:column}.map-toolbar-actions{width:100%;justify-content:flex-end}.map-control{min-width:31px;padding:0 8px}.map-legend{gap:10px;font-size:8px}.map-attribution-note{margin-left:0}.map-stats{gap:7px}.map-stat{padding:10px 8px}.map-stat b{font-size:17px}.map-stat small{font-size:7px;letter-spacing:.04em}}
+@media(prefers-reduced-motion:reduce){.map-load-spinner,.geo-marker-ring{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -406,44 +451,20 @@ tbody tr:hover{background:#19314955}
 <section class="view" id="view-suppliers">
 <div class="hero"><div><div class="eyebrow">Supply network / 04</div><h1>Proveedores</h1><p>Controla plazos y fiabilidad. En esta versión, los datos son ilustrativos y editables.</p></div><div class="actions"><button class="btn primary" id="addSupplier">＋ Añadir proveedor</button></div></div>
 
-<div class="panel network-panel"><div class="panelhead"><div><h2>Mapa de red logística</h2><div class="sub">Vista esquemática de los nodos de suministro · ubicaciones ilustrativas</div></div><span class="pill neutral">RED DEMO · ESPAÑA</span></div>
+<div class="panel network-panel"><div class="panelhead"><div><h2>Mapa geográfico de operaciones</h2><div class="sub">Cartografía real · explora la península o amplía la vista al mundo</div></div><span class="pill neutral">LIVE MAP · OSM</span></div>
 <div class="map-toolbar">
- <div class="map-toolbar-left"><span class="map-live-dot"></span><span id="mapSelectionLabel">RED DE SUMINISTRO · VISTA GENERAL</span></div>
- <div class="map-toolbar-actions"><button class="map-control active" id="mapRoutes" type="button" aria-pressed="true">Rutas</button><button class="map-control" id="mapZoomOut" type="button" aria-label="Alejar mapa">−</button><button class="map-control" id="mapZoomIn" type="button" aria-label="Acercar mapa">+</button><button class="map-control" id="mapReset" type="button">Centrar</button></div>
+ <div class="map-toolbar-left"><span class="map-live-dot"></span><span id="mapSelectionLabel">EXPLORADOR GEOGRÁFICO · IBERIA</span></div>
+ <div class="map-toolbar-actions"><button class="map-control active" id="mapIberia" type="button" aria-pressed="true">Iberia</button><button class="map-control" id="mapWorld" type="button" aria-pressed="false">Mundo 3D</button><button class="map-control" id="mapZoomOut" type="button" aria-label="Alejar mapa">−</button><button class="map-control" id="mapZoomIn" type="button" aria-label="Acercar mapa">+</button><button class="map-control" id="mapReset" type="button">Centrar</button></div>
 </div>
-<div class="network-map" id="networkMap"><svg id="networkMapSvg" viewBox="0 0 760 360" role="img" aria-label="Visualización conceptual interactiva de la red de proveedores en España">
-<defs>
- <pattern id="mapDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#4a718c" opacity=".48"/></pattern>
- <pattern id="mapMicroGrid" width="76" height="62" patternUnits="userSpaceOnUse"><path d="M76 0H0V62" fill="none" stroke="#31536c" stroke-width=".7" opacity=".55"/></pattern>
- <linearGradient id="mapOcean" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b2234"/><stop offset=".52" stop-color="#0a1828"/><stop offset="1" stop-color="#07111e"/></linearGradient>
- <linearGradient id="mapTerrain" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1b5261"/><stop offset=".48" stop-color="#17394d"/><stop offset="1" stop-color="#10283c"/></linearGradient>
- <radialGradient id="mapCore"><stop stop-color="#55e5e1" stop-opacity=".22"/><stop offset="1" stop-color="#55e5e1" stop-opacity="0"/></radialGradient>
- <filter id="mapGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <pattern id="mapTerrainLines" width="100" height="70" patternUnits="userSpaceOnUse"><path d="M-20 40Q10 4 45 34T110 26M-15 58Q15 22 50 52T115 44" fill="none" stroke="#63d5d3" stroke-width=".7" opacity=".13"/></pattern>
-</defs>
-<rect width="760" height="360" fill="url(#mapOcean)"/>
-<rect width="760" height="360" fill="url(#mapDots)"/>
-<rect width="760" height="360" fill="url(#mapMicroGrid)" opacity=".75"/>
-<circle cx="374" cy="145" r="205" fill="url(#mapCore)"/>
-<path class="map-grid" d="M0 75H760M0 155H760M0 235H760M0 315H760M125 0V360M250 0V360M375 0V360M500 0V360M625 0V360"/>
-<path d="M40 42H115M40 42V72M720 42H650M720 42V72M40 315H115M40 315V285M720 315H650M720 315V285" fill="none" stroke="#4d8198" stroke-width="1" opacity=".6"/>
-<g fill="none" stroke="#3b8790" stroke-width="1" opacity=".2"><path d="M95 90C170 5 290 15 350 63S535 95 660 52"/><path d="M80 118C160 33 278 42 345 88S535 122 680 78"/><path d="M80 245C155 180 250 190 325 238S520 270 675 210"/><path d="M92 270C168 205 255 220 335 264S520 296 660 236"/></g>
-<path class="map-land" d="M119 67L167 43 229 51 270 35 324 52 367 43 418 60 461 48 510 69 557 75 604 108 592 143 616 169 588 203 548 211 522 248 470 259 427 245 391 270 342 251 299 261 263 232 224 238 192 208 151 199 134 165 101 145Z"/>
-<path d="M119 67L167 43 229 51 270 35 324 52 367 43 418 60 461 48 510 69 557 75 604 108 592 143 616 169 588 203 548 211 522 248 470 259 427 245 391 270 342 251 299 261 263 232 224 238 192 208 151 199 134 165 101 145Z" fill="url(#mapTerrainLines)" pointer-events="none"/>
-<path d="M146 91Q205 60 255 78T365 91T482 88T575 119M164 165Q235 130 300 151T432 163T550 179M207 207Q280 185 345 208T473 218" fill="none" stroke="#6ac8c2" stroke-width="1" opacity=".22" stroke-dasharray="3 7"/>
-<path class="map-land" d="M629 204l26-9 20 9-5 20-25 5-18-11Z" opacity=".7"/>
-<g id="mapDynamicLayer"></g>
-<text class="map-caption" x="22" y="342">VISUALIZACIÓN CONCEPTUAL · UBICACIONES Y CONEXIONES ILUSTRATIVAS</text>
-<text class="map-caption" x="620" y="342" text-anchor="end">STOCKPULSE / NETWORK 01</text>
-</svg>
-<div class="map-overlay-hint">ARRASTRA PARA MOVER · CTRL + RUEDA O + / − PARA ZOOM · SELECCIONA UN NODO</div>
-<div class="map-hud-top"><span><i></i> NETWORK VISUALIZER</span><b>ES · PENÍNSULA</b></div>
-<div class="map-hud-bottom"><span>COORDINACIÓN CENTRAL <b>MADRID / HUB</b></span><span>CAPA <b>PROVEEDORES</b></span></div>
+<div class="network-map" id="networkMap" aria-label="Mapa geográfico real e interactivo">
+ <div id="realGeoMap" class="real-geo-map" role="application" aria-label="Mapa real basado en OpenStreetMap"></div>
+ <div class="map-hud-top"><span><i></i><b id="mapConnectionState">CARGANDO CARTOGRAFÍA</b></span><span class="map-hud-chip">MAP DATA · OPENSTREETMAP</span></div>
+ <div class="map-hud-bottom"><span>VISTA <b id="mapViewLabel">PENÍNSULA IBÉRICA</b></span><span>ZOOM <b id="mapZoomReadout">—</b> · <b id="mapCoordReadout">—</b></span></div>
+ <div class="map-load-state" id="mapLoadState"><span class="map-load-spinner"></span><b>Inicializando cartografía real…</b><small>Conectando con el mapa de OpenStreetMap</small></div>
 </div>
-<div class="map-detail" id="mapDetail" aria-live="polite"><div class="map-detail-icon">◎</div><div class="map-detail-copy"><span class="map-detail-kicker">CENTRO DE OPERACIONES</span><b>Madrid · Hub central</b><small>Selecciona un nodo para consultar sus datos de proveedor. Las ubicaciones son ilustrativas.</small></div><span class="map-detail-tag">HUB</span></div>
-<div class="map-legend"><span><i style="background:#55e5e1"></i>Centro de distribución</span><span><i style="background:#c8f36a"></i>Proveedor / nodo</span><span><i style="background:#ffbd69"></i>Ruta alternativa</span></div>
-<div class="map-stats"><div class="map-stat"><b id="mapSupplierCount">05</b><small>Nodos ilustrativos</small></div><div class="map-stat"><b id="mapRouteCount">05</b><small>Conexiones representadas</small></div><div class="map-stat"><b id="mapRiskCount">00</b><small>Nodos a revisar</small></div></div>
-</div>
+<div class="map-detail" id="mapDetail" aria-live="polite"><div class="map-detail-icon">◎</div><div class="map-detail-copy"><span class="map-detail-kicker">GEODATOS DE PROVEEDORES</span><b>Sin ubicaciones registradas todavía</b><small>La cartografía es real. Los proveedores demo no tienen coordenadas verificadas y por eso no se dibujan en el mapa. Añade latitud y longitud reales al registrar un proveedor.</small></div><span class="map-detail-tag">SIN DATOS GEO</span></div>
+<div class="map-legend"><span><i style="background:#55e5e1"></i>Proveedor geolocalizado</span><span><i style="background:#ff7885"></i>Riesgo según ficha</span><span class="map-attribution-note">Cartografía © OpenStreetMap contributors</span></div>
+<div class="map-stats"><div class="map-stat"><b id="mapSupplierCount">00</b><small>Proveedores ubicados</small></div><div class="map-stat"><b id="mapPendingGeoCount">04</b><small>Sin coordenadas</small></div><div class="map-stat"><b>WGS84</b><small>Sistema de coordenadas</small></div></div>
 <div class="suppliergrid" id="supplierCards"></div>
 </section>
 <section class="view" id="view-simulator">
@@ -659,7 +680,7 @@ document.getElementById("closeModal").onclick=closeModal;document.getElementById
 function openProduct(id){const p=state.products.find(x=>x.id===id);openModal(id?"Editar producto":"Nuevo producto",[{name:"sku",label:"SKU",value:p?.sku||"ST-"+String(Date.now()).slice(-4)},{name:"name",label:"Nombre",value:p?.name||""},{name:"category",label:"Categoría",value:p?.category||"General"},{name:"stock",label:"Stock disponible",type:"number",value:p?.stock??0},{name:"cost",label:"Coste unitario (€)",type:"number",value:p?.cost??0},{name:"daily",label:"Demanda media / día",type:"number",value:p?.daily??0},{name:"lead",label:"Plazo proveedor (días)",type:"number",value:p?.lead??5},{name:"supplier",label:"Proveedor",value:p?.supplier||"Sin asignar"},{name:"buffer",label:"Colchón (días)",type:"number",value:p?.buffer??3}],d=>{const x={id:p?.id||Date.now(),sku:d.sku,name:d.name,category:d.category,stock:+d.stock,cost:+d.cost,price:(p?.price||0),daily:+d.daily,lead:+d.lead,supplier:d.supplier,incoming:p?.incoming||0,buffer:+d.buffer,sold7:p?.sold7||[0,0,0,0,0,0,0]};if(p)Object.assign(p,x);else state.products.push(x);state.history.push({type:p?"product_updated":"product_added",sku:x.sku,name:x.name,date:new Date().toISOString()});toast(p?"Producto actualizado":"Producto añadido")})}
 function openAdjust(id){const p=state.products.find(x=>x.id===id);openModal("Ajustar existencias · "+p.name,[{name:"delta",label:"Cambio de unidades (+/-)",type:"number",value:0},{name:"reason",label:"Motivo",options:["Recuento físico","Entrada de mercancía","Venta o salida","Corrección"]}],d=>{p.stock=Math.max(0,p.stock+(+d.delta));state.history.push({type:"adjustment",sku:p.sku,delta:+d.delta,reason:d.reason,date:new Date().toISOString()});toast("Stock actualizado")})}
 function openQty(id){const p=state.products.find(x=>x.id===id);openModal("Editar cantidad sugerida · "+p.name,[{name:"qty",label:"Unidades propuestas",type:"number",value:p._override??calc(p).qty}],d=>{const qty=Math.max(0,Math.floor(+d.qty));p._override=qty;delete state.decisions[id];toast("Cantidad actualizada")})}
-function openSupplier(){openModal("Añadir proveedor",[{name:"name",label:"Nombre"},{name:"category",label:"Categoría"},{name:"lead",label:"Plazo medio (días)",type:"number",value:5},{name:"reliability",label:"Fiabilidad estimada (%)",type:"number",value:90},{name:"contact",label:"Correo de contacto"}],d=>{state.suppliers.push({id:Date.now(),name:d.name,category:d.category,lead:+d.lead,reliability:+d.reliability,orders:0,late:0,contact:d.contact});state.history.push({type:"supplier_added",name:d.name,date:new Date().toISOString()});toast("Proveedor añadido")})}
+function openSupplier(){openModal("Añadir proveedor",[{name:"name",label:"Nombre"},{name:"category",label:"Categoría"},{name:"lead",label:"Plazo medio (días)",type:"number",value:5},{name:"reliability",label:"Fiabilidad estimada (%)",type:"number",value:90},{name:"contact",label:"Correo de contacto"},{name:"latitude",label:"Latitud real (opcional)",type:"number",required:false,placeholder:"Ej. 40.4168"},{name:"longitude",label:"Longitud real (opcional)",type:"number",required:false,placeholder:"Ej. -3.7038"}],d=>{const latRaw=String(d.latitude||"").trim(),lonRaw=String(d.longitude||"").trim();let latitude=null,longitude=null;if(latRaw&&lonRaw){const lat=Number(latRaw),lon=Number(lonRaw);if(Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180){latitude=lat;longitude=lon}else toast("Coordenadas no válidas: el proveedor se guardó sin ubicación.")}else if(latRaw||lonRaw)toast("Introduce latitud y longitud juntas para geolocalizarlo.");state.suppliers.push({id:Date.now(),name:d.name,category:d.category,lead:+d.lead,reliability:+d.reliability,orders:0,late:0,contact:d.contact,latitude,longitude});state.history.push({type:"supplier_added",name:d.name,date:new Date().toISOString()});if(latitude!==null)toast("Proveedor añadido con ubicación real");else toast("Proveedor añadido; ubicación pendiente")})}
 document.getElementById("addProduct").onclick=()=>openProduct();document.getElementById("quickAdd").onclick=()=>{showView("inventory");openProduct()};document.getElementById("addSupplier").onclick=openSupplier;document.getElementById("recalc").onclick=()=>{state.decisions={};state.products.forEach(p=>delete p._override);save();toast("Recomendaciones recalculadas")};
 function csvSafeCell(value){let text=String(value??"");if(typeof value==="string"&&/^[\s\u0000-\u001f]*[=+\-@＝＋－＠]/u.test(text))text="\t"+text;return '"'+text.replace(/"/g,'""')+'"'}
 function csv(rows){return rows.map(r=>r.map(csvSafeCell).join(";")).join("\n")}
@@ -932,55 +953,25 @@ function reset(){if(confirm("¿Restablecer toda la demo y borrar los cambios gua
 document.getElementById("resetDemoTop").onclick=reset;
 const resetBtn=document.createElement("button");resetBtn.className="btn ghost small";resetBtn.textContent="Restablecer demo";resetBtn.onclick=reset;document.querySelector(".sidebottom .statusbox").appendChild(resetBtn);
 
-/* Interactive supplier network: dynamic supplier nodes, illustrative geography only */
-(function initInteractiveMap(){
- const wrap=document.getElementById("networkMap"),svg=document.getElementById("networkMapSvg"),layer=document.getElementById("mapDynamicLayer");
- if(!wrap||!svg||!layer)return;
- let zoom=1,tx=0,ty=0,drag=null,selected="hub";
- const hub={x:374,y:122,city:"Madrid"};
- const anchors=[{x:180,y:104,city:"A Coruña"},{x:544,y:166,city:"Barcelona"},{x:342,y:207,city:"Sevilla"},{x:455,y:83,city:"Zaragoza"},{x:250,y:145,city:"Valencia"},{x:500,y:225,city:"Málaga"},{x:280,y:65,city:"Bilbao"},{x:600,y:110,city:"Girona"}];
- const pos=i=>anchors[i]||{x:160+((i*97)%440),y:65+((i*53)%175),city:"Nodo "+(i+1)};
- const apply=()=>{svg.style.transform="translate("+tx+"px,"+ty+"px) scale("+zoom+")"};
- const detail=index=>{
-  const panel=document.getElementById("mapDetail"),label=document.getElementById("mapSelectionLabel");
-  if(index==="hub"){
-   panel.innerHTML='<div class="map-detail-icon">◎</div><div class="map-detail-copy"><span class="map-detail-kicker">CENTRO DE OPERACIONES · NODO CENTRAL</span><b>Madrid · Hub central</b><small>Punto de referencia visual de la red. No representa un almacén real conectado.</small></div><span class="map-detail-tag">HUB</span>';
-   label.textContent="NODO CENTRAL · MADRID";selected="hub";
-  }else{
-   const supplier=state.suppliers[index],node=pos(index);if(!supplier)return;
-   const risk=supplier.reliability>=93?"FIABILIDAD ALTA":supplier.reliability>=85?"REVISAR FIABILIDAD":"RIESGO ELEVADO";
-   panel.innerHTML='<div class="map-detail-icon">⌖</div><div class="map-detail-copy"><span class="map-detail-kicker">PROVEEDOR · UBICACIÓN ILUSTRATIVA: '+node.city.toUpperCase()+'</span><b>'+escapeHTML(supplier.name)+'</b><small>'+escapeHTML(supplier.category)+' · Plazo '+num(supplier.lead,0)+' días · Fiabilidad '+num(supplier.reliability,0)+'% · '+num(supplier.late,0)+' retrasos indicados en la ficha del proveedor.</small></div><span class="map-detail-tag">'+risk+'</span>';
-   label.textContent="PROVEEDOR SELECCIONADO · "+node.city.toUpperCase();selected=index;
-  }
-  svg.querySelectorAll("[data-map-supplier],[data-map-hub]").forEach(n=>n.classList.toggle("selected",n.dataset.mapHub==="true"?selected==="hub":Number(n.dataset.mapSupplier)===selected));
+/* Real geographic map: OpenStreetMap raster + MapLibre GL JS. Only supplier coordinates explicitly provided by the user are plotted. */
+(function initRealGeoMap(){
+ const container=document.getElementById("realGeoMap");if(!container)return;
+ let map=null,markers=[],worldMode=false;
+ const setStatus=(label,ok=true)=>{const el=document.getElementById("mapConnectionState");if(el){el.textContent=label;el.classList.toggle("offline",!ok)}};
+ const setLoad=(show,title,sub)=>{const el=document.getElementById("mapLoadState");if(!el)return;el.classList.toggle("hidden",!show);if(title)el.querySelector("b").textContent=title;if(sub)el.querySelector("small").textContent=sub};
+ const coords=s=>{const lat=Number(s.latitude),lon=Number(s.longitude);return Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180?{lat,lon}:null};
+ const showDetail=(s,c)=>{const panel=document.getElementById("mapDetail");if(!panel)return;const risk=Number(s.reliability)<85||(Number(s.orders)>0&&Number(s.late)/Number(s.orders)>=.2);panel.innerHTML='<div class="map-detail-icon">⌖</div><div class="map-detail-copy"><span class="map-detail-kicker">PROVEEDOR · COORDENADAS WGS84</span><b>'+escapeHTML(s.name)+'</b><small>'+escapeHTML(s.category||"Sin categoría")+' · '+c.lat.toFixed(5)+', '+c.lon.toFixed(5)+' · Plazo '+num(s.lead,0)+' días · Fiabilidad '+num(s.reliability,0)+'%</small></div><span class="map-detail-tag '+(risk?"risk":"")+'">'+(risk?"REVISAR RIESGO":"UBICACIÓN REGISTRADA")+'</span>'};
+ const updateMarkers=()=>{if(!map||!map.loaded())return;markers.forEach(m=>m.remove());markers=[];const suppliers=Array.isArray(state.suppliers)?state.suppliers:[];let located=0;
+  suppliers.forEach(s=>{const c=coords(s);if(!c)return;located++;const risk=Number(s.reliability)<85||(Number(s.orders)>0&&Number(s.late)/Number(s.orders)>=.2);const el=document.createElement("button");el.type="button";el.className="geo-marker"+(risk?" risk":"");el.setAttribute("aria-label","Ver proveedor "+s.name+" en "+c.lat.toFixed(4)+", "+c.lon.toFixed(4));el.innerHTML='<span class="geo-marker-ring"></span><span class="geo-marker-core"></span><span class="geo-marker-label">'+escapeHTML(s.name)+'</span>';el.addEventListener("click",e=>{e.stopPropagation();showDetail(s,c);map.flyTo({center:[c.lon,c.lat],zoom:Math.max(map.getZoom(),8),duration:900})});markers.push(new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([c.lon,c.lat]).addTo(map))});
+  const count=document.getElementById("mapSupplierCount"),pending=document.getElementById("mapPendingGeoCount");if(count)count.textContent=String(located).padStart(2,"0");if(pending)pending.textContent=String(suppliers.length-located).padStart(2,"0");
+  if(!located){const panel=document.getElementById("mapDetail");if(panel)panel.innerHTML='<div class="map-detail-icon">◎</div><div class="map-detail-copy"><span class="map-detail-kicker">GEODATOS DE PROVEEDORES</span><b>Sin ubicaciones registradas todavía</b><small>'+suppliers.length+' proveedores sin coordenadas verificadas. Añade latitud y longitud reales en el formulario; no se asignarán ubicaciones ficticias.</small></div><span class="map-detail-tag">SIN DATOS GEO</span>'}
  };
- const renderNodes=()=>{
-  const suppliers=Array.isArray(state.suppliers)?state.suppliers:[];
-  const routes=suppliers.map((s,i)=>{const p=pos(i),midX=(p.x+hub.x)/2,midY=(p.y+hub.y)/2-18,risk=Number(s.reliability)<85||(Number(s.orders)>0&&Number(s.late)/Number(s.orders)>=.2);const d="M"+hub.x+" "+hub.y+" Q"+midX+" "+midY+" "+p.x+" "+p.y;return '<path id="map-route-'+i+'" class="map-route '+(i%2?"alt ":"")+(risk?"risk":"")+'" d="'+d+'"/><circle r="2.7" fill="'+(risk?"#ff8b98":i%2?"#ffd18a":"#a6fff4")+'" filter="url(#mapGlow)"><animateMotion dur="'+(8+(i%4)*2)+'s" begin="'+(-i*1.7)+'s" repeatCount="indefinite" path="'+d+'"/></circle>'}).join("");
-  const nodes=suppliers.map((s,i)=>{const p=pos(i),risk=Number(s.reliability)<85||(Number(s.orders)>0&&Number(s.late)/Number(s.orders)>=.2);return '<g class="map-interactive map-node-group" data-map-supplier="'+i+'" tabindex="0" role="button" aria-label="Seleccionar '+escapeHTML(s.name)+' · ubicación ilustrativa en '+p.city+(risk?" · fiabilidad a revisar":"")+'"><circle class="map-node '+(risk?"map-risk":"")+'" cx="'+p.x+'" cy="'+p.y+'" r="7"/><text class="map-label" x="'+(p.x+10)+'" y="'+(p.y-9)+'">'+escapeHTML(p.city)+'</text></g>'}).join("");
-  layer.innerHTML=routes+'<circle cx="'+hub.x+'" cy="'+hub.y+'" r="24" fill="none" stroke="#55e5e1" stroke-width="1" opacity=".3"><animate attributeName="r" values="15;29;15" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".4;.05;.4" dur="4s" repeatCount="indefinite"/></circle><circle cx="'+hub.x+'" cy="'+hub.y+'" r="15" fill="none" stroke="#55e5e1" stroke-width="1" stroke-dasharray="2 5" opacity=".7"/><circle class="map-hub map-interactive" data-map-hub="true" tabindex="0" role="button" aria-label="Seleccionar centro de operaciones de Madrid" cx="'+hub.x+'" cy="'+hub.y+'" r="8"/><text class="map-label" x="'+(hub.x+12)+'" y="'+(hub.y-9)+'">Madrid · HUB</text>'+nodes;
-  const count=document.getElementById("mapSupplierCount"),routeCount=document.getElementById("mapRouteCount"),riskCount=document.getElementById("mapRiskCount");
-  const flagged=suppliers.filter(s=>Number(s.reliability)<85||(Number(s.orders)>0&&Number(s.late)/Number(s.orders)>=.2)).length;
-  if(count)count.textContent=String(suppliers.length+1).padStart(2,"0");
-  if(routeCount)routeCount.textContent=String(suppliers.length).padStart(2,"0");
-  if(riskCount)riskCount.textContent=String(flagged).padStart(2,"0");
- };
- const selectNode=n=>{if(n.dataset.mapHub==="true")detail("hub");else detail(Number(n.dataset.mapSupplier))};
- svg.addEventListener("click",e=>{const n=e.target.closest("[data-map-supplier],[data-map-hub]");if(n)selectNode(n)});
- svg.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-map-supplier],[data-map-hub]")){e.preventDefault();selectNode(e.target)}});
- document.getElementById("mapZoomIn").addEventListener("click",()=>{zoom=Math.min(2.2,+(zoom+.15).toFixed(2));apply()});
- document.getElementById("mapZoomOut").addEventListener("click",()=>{zoom=Math.max(1,+(zoom-.15).toFixed(2));if(zoom===1)tx=ty=0;apply()});
- document.getElementById("mapReset").addEventListener("click",()=>{zoom=1;tx=ty=0;apply();detail("hub")});
- document.getElementById("mapRoutes").addEventListener("click",e=>{const on=wrap.classList.toggle("routes-off")===false;e.currentTarget.classList.toggle("active",on);e.currentTarget.setAttribute("aria-pressed",String(on))});
- wrap.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom=Math.max(1,Math.min(2.2,zoom+(e.deltaY<0?.08:-.08)));if(zoom===1)tx=ty=0;apply()},{passive:false});
- wrap.addEventListener("pointerdown",e=>{if(e.target.closest("[data-map-supplier],[data-map-hub]"))return;drag={x:e.clientX-tx,y:e.clientY-ty};wrap.classList.add("dragging");wrap.setPointerCapture(e.pointerId)});
- wrap.addEventListener("pointermove",e=>{if(!drag)return;tx=e.clientX-drag.x;ty=e.clientY-drag.y;apply()});
- const end=()=>{drag=null;wrap.classList.remove("dragging")};
- wrap.addEventListener("pointerup",end);wrap.addEventListener("pointercancel",end);
- renderNodes();detail("hub");
- window.stockpulseRefreshMap=()=>{const keep=selected;renderNodes();if(keep==="hub")detail("hub");else if(state.suppliers[keep])detail(keep);else detail("hub")};
+ const updateReadout=()=>{if(!map)return;const c=map.getCenter(),z=document.getElementById("mapZoomReadout"),p=document.getElementById("mapCoordReadout");if(z)z.textContent=map.getZoom().toFixed(1)+"×";if(p)p.textContent=c.lat.toFixed(2)+"° / "+c.lng.toFixed(2)+"°"};
+ const setView=world=>{if(!map)return;worldMode=world;const ib=document.getElementById("mapIberia"),wb=document.getElementById("mapWorld"),label=document.getElementById("mapViewLabel");if(ib){ib.classList.toggle("active",!world);ib.setAttribute("aria-pressed",String(!world))}if(wb){wb.classList.toggle("active",world);wb.setAttribute("aria-pressed",String(world))}if(label)label.textContent=world?"PLANETA · VISTA GLOBAL":"PENÍNSULA IBÉRICA";const text=document.getElementById("mapSelectionLabel");if(text)text.textContent=world?"EXPLORADOR GEOGRÁFICO · MUNDO":"EXPLORADOR GEOGRÁFICO · IBERIA";if(world){try{map.setProjection({type:"globe"});map.setFog({color:"rgb(8,18,30)","high-color":"rgb(14,48,70)","space-color":"rgb(2,7,16)","star-intensity":0.45})}catch(e){}map.flyTo({center:[0,20],zoom:1.35,pitch:18,bearing:0,duration:1500})}else{try{map.setProjection({type:"mercator"});map.setFog(null)}catch(e){}map.flyTo({center:[-4.1,40.1],zoom:5.15,pitch:0,bearing:0,duration:1300)}};
+ window.stockpulseRefreshMap=updateMarkers;
+ const init=async()=>{try{const mod=await import("https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs");window.maplibregl=mod;const style={version:8,sources:{osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',maxzoom:19}},layers:[{id:"background",type:"background",paint:{"background-color":"#081522"}},{id:"osm-base",type:"raster",source:"osm",paint:{"raster-saturation":-0.42,"raster-contrast":0.12,"raster-brightness-min":0.04,"raster-brightness-max":0.82,"raster-fade-duration":250}}]};map=new mod.Map({container:"realGeoMap",style,center:[-4.1,40.1],zoom:5.15,minZoom:1,maxZoom:18,attributionControl:{compact:false},renderWorldCopies:true,cooperativeGestures:true});map.addControl(new mod.NavigationControl({showCompass:true,showZoom:false,visualizePitch:true}),"top-right");map.addControl(new mod.ScaleControl({maxWidth:100,unit:"metric"}),"bottom-left");map.on("load",()=>{setStatus("CARTOGRAFÍA CONECTADA");setLoad(false);updateMarkers();updateReadout()});map.on("move",updateReadout);map.on("zoom",updateReadout);map.on("error",e=>{if(e&&e.error&&/tile|source|fetch|network/i.test(String(e.error.message||e.error)))setStatus("MAPA CON CONEXIÓN LIMITADA",false)});document.getElementById("mapIberia").addEventListener("click",()=>setView(false));document.getElementById("mapWorld").addEventListener("click",()=>setView(true));document.getElementById("mapZoomIn").addEventListener("click",()=>map.zoomIn({duration:350}));document.getElementById("mapZoomOut").addEventListener("click",()=>map.zoomOut({duration:350}));document.getElementById("mapReset").addEventListener("click",()=>setView(worldMode))}catch(err){setStatus("MAPA NO DISPONIBLE",false);setLoad(true,"No se pudo cargar el mapa","Comprueba la conexión e inténtalo de nuevo.");console.error("STOCKPULSE map init:",err)}};
+ init();
 })();
-
 render();
 </script>
 </body></html>
