@@ -10,7 +10,8 @@ It is **not** a replacement for POS, accounting, ecommerce or ERP systems. The i
 ## Start here
 - [Open the functional demo source](prototype/stockpulse/index.html)
 - [Customer research, competition and validation](research/STOCKPULSE_CUSTOMER_RESEARCH.md)
-- [MVP specification and organisation plan](product/STOCKPULSE_MVP.md)
+- [MVP specification](product/STOCKPULSE_MVP.md)
+- [CEO and company operating model](company/OPERATING_MODEL.md)
 - [Build and validation board](TASKS.md)
 
 ## Demo
