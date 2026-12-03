@@ -26,14 +26,14 @@
 - [x] Supplier overview and add supplier
 - [x] Insights and category capital view
 - [x] CSV inventory export and draft purchase export
-- [x] CSV template and import with quoted-field parsing and row validation
+- [x] CSV template and import with quoted-field parsing and row validation\n- [x] XLSX/XLS/CSV Data Desk with automatic column mapping, editable mappings and preview\n- [x] XLSX inventory export and CSV export from Data Desk
 - [x] Local browser persistence and reset demo
 - [x] Safe fallback for browser storage failures and legacy demo state
 - [ ] QA: edited purchase quantities reflected consistently in every view/export
 - [x] Parser unit check: semicolon CSV, quoted commas and escaped quotes
-- [ ] Browser QA: malformed CSV edge cases and full import workflow
+- [ ] Browser QA: malformed CSV/Excel edge cases and full import workflow\n- [ ] Verify XLSX library CDN availability and workbook import on desktop/mobile browsers
 - [ ] Browser QA: simulator sliders, mobile layout and scenario calculations
-- [ ] Add sales-history import and actual forecast evaluation
+- [x] Add Excel/CSV Data Desk with header mapping, preview, row validation and XLSX/CSV export (inventory sheet only)\n- [ ] Add sales-history import (date, SKU, quantity) and calculate demand from actual transaction history\n- [ ] Support multi-sheet workbooks, purchase orders and supplier delivery history\n- [ ] Evaluate any future AI assistant against real tasks; never label rule-based calculations as AI
 
 ## CEO and company organisation
 - [x] Define responsibilities and governance principles in product/STOCKPULSE_MVP.md
