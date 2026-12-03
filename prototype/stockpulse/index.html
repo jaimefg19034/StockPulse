@@ -8,7 +8,7 @@
 :root{--bg:#070b14;--panel:#0e1625;--panel2:#121e30;--line:#22334a;--text:#edf5ff;--muted:#8295ad;--cyan:#5de1e6;--lime:#c8f36a;--amber:#ffbd69;--red:#ff7189;--blue:#8daeff;--shadow:0 24px 70px #0007}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#16324a 0,transparent 34%),radial-gradient(ellipse at 0% 50%,#102139 0,transparent 34%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.shell{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}.side{border-right:1px solid var(--line);background:#080e19d9;padding:24px 16px;display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:11px;padding:2px 8px}.logo{width:34px;height:34px;border:1px solid #5de1e677;border-radius:11px;display:grid;place-items:center;color:var(--cyan);box-shadow:0 0 25px #5de1e622;font-weight:900}.brand b{letter-spacing:.15em;font-size:13px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.2em;margin-top:1px}.navlabel{font-size:9px;color:#60758f;letter-spacing:.2em;padding:0 10px 8px}.nav{display:grid;gap:5px}.nav button{display:flex;align-items:center;gap:12px;width:100%;border:1px solid transparent;background:transparent;color:#9eb0c7;padding:11px 12px;border-radius:11px;text-align:left;font-size:12px}.nav button .ico{width:18px;text-align:center;color:#7189a6}.nav button.active,.nav button:hover{background:#12243a;border-color:#264761;color:#f2fbff}.nav button.active .ico{color:var(--cyan)}.sidebottom{margin-top:auto}.statusbox{border:1px solid #26445a;background:linear-gradient(145deg,#102439,#0d1828);padding:14px;border-radius:14px}.statusline{display:flex;align-items:center;gap:7px;color:var(--cyan);font-size:10px;letter-spacing:.08em}.dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}.statusbox p{font-size:11px;color:var(--muted);margin:8px 0 0}.main{min-width:0;padding:25px clamp(18px,3vw,42px) 48px;max-width:1600px;width:100%;margin:auto}.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:27px}.crumb{font-size:11px;color:var(--muted)}.crumb b{color:#d8e8f7;font-weight:600}.topright{display:flex;align-items:center;gap:10px}.demo{border:1px solid #52634a;background:#192619;color:var(--lime);font-size:10px;letter-spacing:.09em;border-radius:30px;padding:7px 11px}.avatar{width:31px;height:31px;border:1px solid #38516d;background:#17283d;border-radius:50%;display:grid;place-items:center;color:var(--cyan);font-weight:800;font-size:11px}.view{display:none}.view.active{display:block}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:24px}.eyebrow{font-size:10px;color:var(--cyan);letter-spacing:.22em;text-transform:uppercase;font-weight:750}.hero h1{font-size:clamp(28px,3vw,43px);letter-spacing:-.055em;line-height:1.04;margin:9px 0 8px}.hero p{margin:0;color:var(--muted);font-size:13px;max-width:620px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid #35516b;background:#14283d;color:#e9f8ff;padding:10px 14px;border-radius:10px;font-size:11px;font-weight:700;transition:.18s}.btn:hover{border-color:var(--cyan);transform:translateY(-1px);box-shadow:0 8px 25px #5de1e615}.btn.primary{background:linear-gradient(110deg,#5de1e6,#9cf2dc);border:0;color:#06131b}.btn.ghost{background:transparent;color:#9cb1c8}.btn.warn{border-color:#765334;color:var(--amber);background:#281e16}.btn.small{padding:7px 9px;font-size:10px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.metric{border:1px solid var(--line);background:linear-gradient(145deg,#111e30,#0c1421);border-radius:16px;padding:16px;position:relative;overflow:hidden}.metric:after{content:"";position:absolute;width:90px;height:90px;border:1px solid #ffffff0b;border-radius:50%;right:-30px;top:-35px;box-shadow:0 0 0 14px #ffffff04,0 0 0 28px #ffffff03}.metric .label{font-size:10px;color:var(--muted);letter-spacing:.08em}.metric .value{font-size:26px;letter-spacing:-.04em;font-weight:750;margin:7px 0 2px}.metric .foot{font-size:10px;color:#7890a9}.metric .accent{color:var(--cyan)}.metric .warnc{color:var(--amber)}.metric .redc{color:var(--red)}.panel{border:1px solid var(--line);background:linear-gradient(145deg,#101b2b,#0c1420);border-radius:17px;padding:17px;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panelhead h2{font-size:14px;margin:0;letter-spacing:-.02em}.sub{color:var(--muted);font-size:10px}.dashgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.85fr);gap:13px;margin-bottom:13px}.bars{height:170px;display:flex;align-items:flex-end;gap:10px;padding:10px 5px 0;border-bottom:1px solid #2a3d54}.barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}.bar{width:min(28px,70%);min-height:4px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--cyan),#317b9c);box-shadow:0 0 18px #5de1e61b}.barcol small{font-size:9px;color:#758ba4}.legend{display:flex;gap:14px;color:var(--muted);font-size:9px;margin-top:10px}.legend i{display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--cyan);margin-right:5px}.queue{display:grid;gap:9px}.qitem{display:flex;align-items:center;gap:10px;border:1px solid #203249;background:#0d1928;border-radius:11px;padding:10px}.qicon{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:#1a2c40;color:var(--amber);flex-shrink:0}.qbody{min-width:0;flex:1}.qbody b{font-size:11px;display:block}.qbody small{font-size:9px;color:var(--muted)}.qnum{font-size:11px;font-weight:800;color:var(--cyan)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#71869f;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:10px 9px;border-bottom:1px solid var(--line)}td{padding:12px 9px;border-bottom:1px solid #1c2a3d;font-size:11px;color:#c8d6e5}tbody tr:hover{background:#15263a55}.prod{display:flex;align-items:center;gap:9px}.picon{width:29px;height:29px;border-radius:9px;background:#1b2b40;display:grid;place-items:center;color:var(--cyan);font-size:12px}.prod b{display:block;color:#edf6ff;font-size:11px}.prod small{display:block;color:#71869f;font-size:9px}.pill{font-size:9px;border-radius:30px;padding:4px 8px;display:inline-block}.pill.good{color:var(--lime);background:#c8f36a13;border:1px solid #c8f36a30}.pill.warn{color:var(--amber);background:#ffbd6912;border:1px solid #ffbd6930}.pill.bad{color:var(--red);background:#ff718912;border:1px solid #ff718930}.pill.neutral{color:#a5bdd6;background:#8daeff12;border:1px solid #8daeff2b}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:13px}.field{background:#0a1320;border:1px solid #293d55;border-radius:9px;color:#e6f1fc;padding:9px 10px;font-size:11px;min-width:0}.field::placeholder{color:#657b95}.search{width:min(260px,100%)}.select{min-width:125px}.recommendations{display:grid;gap:10px}.rec{border:1px solid #293d55;background:linear-gradient(110deg,#142438,#0d1726);border-radius:14px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:12px}.rec h3{margin:0 0 4px;font-size:13px}.rec p{margin:0;color:var(--muted);font-size:10px}.recmeta{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.recnum{text-align:right}.recnum strong{font-size:22px;color:var(--cyan);display:block}.recnum small{color:var(--muted);font-size:9px}.recactions{display:flex;gap:6px;justify-content:flex-end;margin-top:9px}.suppliergrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.supplier{border:1px solid var(--line);border-radius:14px;padding:15px;background:#101b2a}.supplier h3{margin:0 0 4px;font-size:13px}.supplier p{color:var(--muted);font-size:10px;margin:0 0 12px}.supstats{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font-size:10px}.insightgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.insight{padding:16px;border:1px solid var(--line);background:#101b2a;border-radius:15px}.insight b{font-size:12px}.insight strong{display:block;font-size:25px;margin:9px 0;color:var(--cyan)}.insight p{font-size:10px;color:var(--muted);margin:0}.empty{padding:25px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed #34475f;border-radius:12px}.notice{border:1px solid #665034;background:#211b14;color:#eac18a;padding:11px 13px;border-radius:11px;font-size:10px;margin:15px 0}.modalback{position:fixed;inset:0;background:#02060cbd;display:none;align-items:center;justify-content:center;padding:18px;z-index:10;backdrop-filter:blur(8px)}.modalback.open{display:flex}.modal{width:min(520px,100%);border:1px solid #38516d;background:linear-gradient(145deg,#142338,#09111e);border-radius:18px;padding:20px;box-shadow:var(--shadow);max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modalhead h2{margin:0;font-size:16px}.close{background:transparent;border:0;color:#a8bed5;font-size:20px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.formrow{display:grid;gap:5px}.formrow.full{grid-column:1/-1}.formrow label{font-size:10px;color:#91a7c0}.formrow input,.formrow select{width:100%}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}.toast{position:fixed;right:22px;bottom:22px;background:#152b3e;border:1px solid #4d8991;color:#eaffff;border-radius:12px;padding:12px 16px;font-size:11px;box-shadow:var(--shadow);display:none;z-index:20}.toast.show{display:block;animation:up .2s ease}@keyframes up{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}.mobiletop{display:none}.footer{color:#60748d;text-align:center;font-size:9px;padding:25px 0 0}
 @media(max-width:1050px){.grid4{grid-template-columns:repeat(2,1fr)}.dashgrid{grid-template-columns:1fr}.suppliergrid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:700px){.shell{display:block}.side{position:fixed;z-index:5;bottom:0;top:auto;height:auto;width:100%;padding:7px 8px;border-right:0;border-top:1px solid var(--line);background:#080e19f5;display:block}.brand,.navlabel,.sidebottom{display:none}.nav{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}.nav button{display:flex;flex-direction:column;gap:2px;padding:7px 2px;font-size:8px;text-align:center}.nav button .ico{width:auto;font-size:15px}.main{padding:18px 13px 95px}.topbar{margin-bottom:20px}.hero{display:block}.hero .actions{margin-top:15px}.grid4{gap:8px}.metric{padding:12px}.metric .value{font-size:21px}.metric .label{font-size:9px}.suppliergrid,.insightgrid{grid-template-columns:1fr}.rec{grid-template-columns:1fr}.recnum{text-align:left}.recactions{justify-content:flex-start}.formgrid{grid-template-columns:1fr}.formrow.full{grid-column:auto}.panel{padding:13px}.demo{font-size:8px}.bars{height:145px}}
+@media(max-width:700px){.shell{display:block}.side{position:fixed;z-index:5;bottom:0;top:auto;height:auto;width:100%;padding:7px 8px;border-right:0;border-top:1px solid var(--line);background:#080e19f5;display:block}.brand,.navlabel,.sidebottom{display:none}.nav{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.nav button{display:flex;flex-direction:column;gap:2px;padding:7px 2px;font-size:8px;text-align:center}.nav button .ico{width:auto;font-size:15px}.main{padding:18px 13px 95px}.topbar{margin-bottom:20px}.hero{display:block}.hero .actions{margin-top:15px}.grid4{gap:8px}.metric{padding:12px}.metric .value{font-size:21px}.metric .label{font-size:9px}.suppliergrid,.insightgrid{grid-template-columns:1fr}.rec{grid-template-columns:1fr}.recnum{text-align:left}.recactions{justify-content:flex-start}.formgrid{grid-template-columns:1fr}.formrow.full{grid-column:auto}.panel{padding:13px}.demo{font-size:8px}.bars{height:145px}}
 
 /* STOCKPULSE / command-centre visual system */
 :root{--bg:#060b13;--panel:#0c1725;--panel2:#102238;--line:#1e344a;--text:#eff7ff;--muted:#8299b2;--cyan:#55e5e1;--lime:#c8f36a;--amber:#ffbd69;--red:#ff7189;--blue:#8daeff;--shadow:0 24px 80px #0009}
@@ -97,6 +97,7 @@ td{font-variant-numeric:tabular-nums}
 <button data-view="suppliers"><span class="ico">⌁</span>Proveedores</button>
 <button data-view="insights"><span class="ico">⌗</span>Insights</button>
 <button data-view="simulator"><span class="ico">⌁</span>Simulador</button>
+<button data-view="data"><span class="ico">▤</span>Data desk</button>
 </nav></div>
 <div class="sidebottom"><div class="statusbox"><div class="statusline"><i class="dot"></i> MOTOR DE DECISIONES ACTIVO</div><p>Datos locales de demostración. Última actualización: ahora.</p></div></div>
 </aside>
@@ -163,6 +164,28 @@ td{font-variant-numeric:tabular-nums}
 <div class="panel"><div class="panelhead"><div><h2>Exposición por referencia</h2><div class="sub">Cobertura estimada frente al plazo de suministro ajustado</div></div><span class="pill neutral" id="scenarioCount">0 referencias</span></div><div class="tablewrap"><table><thead><tr><th>Producto</th><th>Cobertura simulada</th><th>Plazo ajustado</th><th>Riesgo</th><th>Reposición sugerida</th><th>Coste estimado</th></tr></thead><tbody id="scenarioRows"></tbody></table></div></div>
 <div class="panel" style="margin-top:13px"><div class="panelhead"><div><h2>Lectura del escenario</h2><div class="sub">Diferencia frente a las condiciones actuales</div></div></div><div id="scenarioNarrative" class="scenario-narrative"></div></div>
 </section>
+<section class="view" id="view-data">
+<div class="hero"><div><div class="eyebrow">Data intelligence / 07</div><h1>Data desk</h1><p>Trae los datos que ya tienes. STOCKPULSE los estructura, valida y convierte en una vista operativa que puedes volver a exportar.</p></div><div class="actions"><button class="btn primary" id="uploadWorkbook">↑ Subir Excel / CSV</button></div></div>
+<div class="grid4">
+<div class="metric"><div class="label">FORMATOS DE ENTRADA</div><div class="value accent">XLSX · XLS</div><div class="foot">También CSV delimitado por coma o punto y coma</div></div>
+<div class="metric"><div class="label">IMPORTACIÓN</div><div class="value">PREVIEW</div><div class="foot">Revisa columnas y errores antes de aplicar cambios</div></div>
+<div class="metric"><div class="label">DATOS EN ESPACIO DE TRABAJO</div><div class="value" id="dataProductCount">0</div><div class="foot">Referencias cargadas en este navegador</div></div>
+<div class="metric"><div class="label">EXPORTACIÓN</div><div class="value accent">XLSX + CSV</div><div class="foot">Descarga tu inventario y plan de compra</div></div>
+</div>
+<div class="dashgrid">
+<div class="panel"><div class="panelhead"><div><h2>Importar tus archivos</h2><div class="sub">Elige un Excel o CSV desde tu dispositivo</div></div><span class="pill good">LOCAL · PRIVADO</span></div>
+<div id="dropZone" style="border:1px dashed #3c7180;background:linear-gradient(145deg,#102b3b,#0b1725);border-radius:14px;padding:27px;text-align:center;cursor:pointer"><div style="font-size:30px;color:var(--cyan)">⇧</div><b style="display:block;margin:7px 0">Arrastra tu archivo aquí</b><span class="sub">o pulsa para seleccionar · .xlsx, .xls, .csv</span><div class="sub" style="margin-top:9px">El archivo se procesa en tu navegador; esta demo no lo envía a un servidor.</div></div>
+<input id="workbookFile" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
+<div class="toolbar" style="margin-top:14px"><button class="btn" id="downloadTemplate">↓ Descargar plantilla</button><button class="btn" id="exportXlsx">↓ Exportar inventario Excel</button><button class="btn" id="exportDataCsv">↓ Exportar CSV</button></div></div>
+<div class="panel"><div class="panelhead"><div><h2>Qué puede leer</h2><div class="sub">Importación inicial de catálogo e inventario</div></div></div>
+<div class="queue">
+<div class="qitem"><div class="qicon">▦</div><div class="qbody"><b>Productos e inventario</b><small>SKU, nombre, categoría, stock, coste, demanda y proveedor</small></div><span class="pill good">Ahora</span></div>
+<div class="qitem"><div class="qicon">↗</div><div class="qbody"><b>Historial de ventas</b><small>Fecha, SKU y unidades vendidas para medir demanda real</small></div><span class="pill warn">Siguiente fase</span></div>
+<div class="qitem"><div class="qicon">⌂</div><div class="qbody"><b>Compras y entregas</b><small>Pedidos, fechas prometidas y recibidas para evaluar proveedores</small></div><span class="pill warn">Siguiente fase</span></div>
+</div><div class="notice">La primera versión importa una hoja de inventario por archivo. No modifica el Excel original. Las demás hojas se conservan en tu archivo original, pero aún no se incorporan al modelo.</div></div>
+</div>
+<div class="panel"><div class="panelhead"><div><h2>Datos dentro de STOCKPULSE</h2><div class="sub">Los registros importados alimentan el inventario, las métricas y el plan de compra de esta demo.</div></div><span class="pill neutral" id="dataStatus">DEMO / LOCAL</span></div><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Producto</th><th>Categoría</th><th>Stock</th><th>Coste</th><th>Demanda/día</th><th>Proveedor</th></tr></thead><tbody id="dataRows"></tbody></table></div></div>
+</section>
 <section class="view" id="view-insights">
 <div class="hero"><div><div class="eyebrow">Business intelligence / 05</div><h1>Insights</h1><p>Identifica dónde se queda inmovilizado el capital y qué referencias necesitan una decisión.</p></div><div class="actions"><button class="btn" id="exportInsights">↓ Descargar informe</button></div></div>
 <div class="insightgrid" id="insightsGrid"></div>
@@ -173,6 +196,8 @@ td{font-variant-numeric:tabular-nums}
 </main></div>
 <div class="modalback" id="modal"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Nuevo registro</h2><button class="close" id="closeModal" aria-label="Cerrar">×</button></div><form id="modalForm"><div class="formgrid" id="formFields"></div><div class="modalfoot"><button type="button" class="btn ghost" id="cancelModal">Cancelar</button><button class="btn primary" type="submit" id="saveModal">Guardar</button></div></form></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modalback" id="importWizard"><div class="modal" style="width:min(900px,100%)"><div class="modalhead"><div><h2>Importar datos</h2><div class="sub" id="importFileLabel">Revisa las columnas antes de importar</div></div><button class="close" id="closeImport" aria-label="Cerrar">×</button></div><div id="importWizardBody"></div><div class="modalfoot"><button class="btn ghost" id="cancelImport">Cancelar</button><button class="btn" id="recheckImport">Actualizar vista previa</button><button class="btn primary" id="confirmImport" disabled>Importar filas válidas</button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const seedProducts=[
 {id:1,sku:"ST-001",name:"Auriculares Studio Pro",category:"Tecnología",stock:18,cost:42,price:89,daily:3.2,lead:5,supplier:"Nexo Distribución",incoming:0,buffer:3,sold7:[5,4,6,3,5,4,5]},
@@ -280,7 +305,7 @@ function renderAnalytics(){
  document.getElementById("mapSupplierCount").textContent=String(state.suppliers.length+1).padStart(2,"0");
 }
 
-function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===v));document.getElementById("crumb").textContent=({overview:"Centro de mando",inventory:"Inventario",buy:"Plan de compra",suppliers:"Proveedores",insights:"Insights",simulator:"Simulador"})[v];if(v==="inventory")renderInventory();if(v==="simulator")renderScenario()}
+function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===v));document.getElementById("crumb").textContent=({overview:"Centro de mando",inventory:"Inventario",buy:"Plan de compra",suppliers:"Proveedores",insights:"Insights",simulator:"Simulador",data:"Data desk"})[v];if(v==="inventory")renderInventory();if(v==="simulator")renderScenario();if(v==="data")renderDataDesk()}
 document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view)});
 document.addEventListener("click",e=>{const go=e.target.closest("[data-go]");if(go)showView(go.dataset.go);const a=e.target.closest("[data-adjust]");if(a)openAdjust(+a.dataset.adjust);const ed=e.target.closest("[data-edit]");if(ed)openProduct(+ed.dataset.edit);const ap=e.target.closest("[data-approve]");if(ap){state.decisions[ap.dataset.approve]="reviewed";state.history.push({type:"review",id:+ap.dataset.approve,date:new Date().toISOString()});save();toast("Recomendación marcada como revisada.")}const un=e.target.closest("[data-undecide]");if(un){delete state.decisions[un.dataset.undecide];state.history.push({type:"review_undone",id:+un.dataset.undecide,date:new Date().toISOString()});save();toast("Revisión deshecha.")}const eq=e.target.closest("[data-editqty]");if(eq)openQty(+eq.dataset.editqty)});
 document.getElementById("search").addEventListener("input",renderInventory);document.getElementById("categoryFilter").addEventListener("change",renderInventory);document.getElementById("statusFilter").addEventListener("change",renderInventory);
@@ -320,35 +345,121 @@ function parseCSV(text){
  if(cell.length||row.length){row.push(cell);if(row.some(v=>v.trim()))rows.push(row)}
  return rows;
 }
-const importBtn=document.createElement("button");importBtn.className="btn";importBtn.textContent="↑ Importar CSV";importBtn.onclick=()=>{
- const i=document.createElement("input");i.type="file";i.accept=".csv,text/csv";
- i.onchange=()=>{const f=i.files[0];if(!f)return;const reader=new FileReader();
- reader.onload=()=>{try{
-  const rows=parseCSV(reader.result);if(rows.length<2)throw Error("El archivo no contiene filas de datos.");
-  const heads=rows.shift().map(x=>x.trim().toLowerCase().replace(/^"|"$/g,""));
-  const ix=k=>heads.indexOf(k);const required=["sku","name","stock"];
-  if(required.some(k=>ix(k)<0))throw Error("Faltan columnas obligatorias: sku, name, stock.");
-  const staged=[],errors=[];let line=2;
-  for(const vals of rows){
-   const get=k=>ix(k)>=0?String(vals[ix(k)]??"").trim():"";
-   const sku=get("sku"),name=get("name"),stock=Number(get("stock"));
-   if(!sku||!name){errors.push("Fila "+line+": SKU o nombre vacío.");line++;continue}
-   if(vals.length!==heads.length){errors.push("Fila "+line+": número de columnas incorrecto.");line++;continue}
-   if(!Number.isFinite(stock)||stock<0){errors.push("Fila "+line+": stock inválido.");line++;continue}
-   const numeric=(key,fallback,min=0)=>{if(!get(key))return fallback;const n=Number(get(key));if(!Number.isFinite(n)||n<min)throw Error("Fila "+line+": valor inválido en "+key+".");return n};
-   try{
-    staged.push({sku,name,category:get("category")||"Importado",stock,cost:numeric("cost",0),daily:numeric("daily",0),lead:numeric("lead",5),supplier:get("supplier")||"Sin asignar",incoming:numeric("incoming",0),buffer:numeric("buffer",3)});
-   }catch(err){errors.push(err.message)}
-   line++;
-  }
-  if(!staged.length)throw Error("No hay filas válidas para importar. "+errors.slice(0,2).join(" "));
-  let count=0;
-  staged.forEach(d=>{const old=state.products.find(p=>p.sku===d.sku);const p={id:old?.id||Date.now()+count,...d,price:old?.price||0,sold7:old?.sold7||[0,0,0,0,0,0,0]};if(old)Object.assign(old,p);else state.products.push(p);count++});
-  state.history.push({type:"csv_import",detail:count+" referencias importadas",date:new Date().toISOString()});save();toast(count+" referencias importadas"+(errors.length?" · "+errors.length+" filas omitidas":""));
-  if(errors.length)console.warn("STOCKPULSE CSV validation",errors);
- }catch(err){toast("Error de importación: "+err.message)}};
- reader.readAsText(f)};i.click()
-};document.getElementById("exportInventory").parentElement.appendChild(importBtn);
+
+let importRows=[],importHeaders=[],importMapping={},importErrors=[],importValid=[];
+const importFields=[
+ {key:"sku",label:"SKU",required:true,aliases:["sku","product sku","item code","code","referencia","código","codigo","articulo","article","item"]},
+ {key:"name",label:"Nombre del producto",required:true,aliases:["name","product","product name","item name","description","descripción","descripcion","producto","nombre","artículo","articulo"]},
+ {key:"stock",label:"Stock disponible",required:true,aliases:["stock","quantity","qty","on hand","available","existencias","cantidad","unidades","stock actual"]},
+ {key:"category",label:"Categoría",aliases:["category","categoría","categoria","family","familia","tipo"]},
+ {key:"cost",label:"Coste unitario",aliases:["cost","unit cost","cost price","purchase price","coste","coste unitario","precio coste","precio de coste"]},
+ {key:"daily",label:"Demanda diaria",aliases:["daily","daily demand","average daily sales","units per day","demanda diaria","ventas diarias","media diaria"]},
+ {key:"lead",label:"Plazo proveedor (días)",aliases:["lead","lead time","lead time days","supplier lead time","plazo","plazo proveedor","dias entrega","días entrega"]},
+ {key:"supplier",label:"Proveedor",aliases:["supplier","vendor","proveedor","supplier name"]},
+ {key:"incoming",label:"Stock entrante",aliases:["incoming","on order","incoming stock","stock entrante","pedido en curso","en camino"]},
+ {key:"buffer",label:"Colchón (días)",aliases:["buffer","safety days","buffer days","colchon","colchón","dias seguridad","días seguridad"]}
+];
+let importSourceName="";
+function normHeader(s){return String(s??"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[_\-]+/g," ").replace(/\s+/g," ")}
+function guessMapping(headers){const map={};for(const field of importFields){const ix=headers.findIndex(h=>field.aliases.map(normHeader).includes(normHeader(h)));map[field.key]=ix>=0?String(ix):""}return map}
+function renderDataDesk(){
+ document.getElementById("dataProductCount").textContent=state.products.length;
+ document.getElementById("dataRows").innerHTML=state.products.slice(0,30).map(p=>'<tr><td>'+escapeHTML(p.sku)+'</td><td>'+escapeHTML(p.name)+'</td><td>'+escapeHTML(p.category)+'</td><td>'+num(p.stock,0)+'</td><td>'+money(p.cost)+'</td><td>'+num(p.daily,2)+'</td><td>'+escapeHTML(p.supplier||"—")+'</td></tr>').join("")||'<tr><td colspan="7"><div class="empty">Todavía no hay datos cargados.</div></td></tr>';
+ document.getElementById("dataStatus").textContent=state.products.length+" REFERENCIAS";
+}
+function openImportWizard(){
+ document.getElementById("importFileLabel").textContent=importSourceName+" · "+importRows.length+" filas detectadas";
+ const options='<option value="">— No importar —</option>'+importHeaders.map((h,i)=>'<option value="'+i+'">'+escapeHTML(h||("Columna "+(i+1)))+'</option>').join("");
+ const mapping=importFields.map(f=>'<div class="formrow"><label>'+f.label+(f.required?' · obligatorio':' · opcional')+'</label><select class="field import-map" data-field="'+f.key+'">'+options+'</select></div>').join("");
+ const sample=importRows.slice(0,6).map(row=>'<tr>'+importHeaders.map((_,i)=>'<td>'+escapeHTML(row[i]??"")+'</td>').join("")+'</tr>').join("");
+ document.getElementById("importWizardBody").innerHTML='<div class="notice">Comprueba la correspondencia entre tus columnas y los campos de STOCKPULSE. Solo se importarán las columnas asignadas. SKU, nombre y stock son obligatorios.</div><div class="formgrid">'+mapping+'</div><div class="panel" style="margin-top:14px"><div class="panelhead"><div><h2>Vista previa del archivo</h2><div class="sub">Primeras seis filas · '+importRows.length+' filas de datos</div></div><span class="pill neutral">'+importHeaders.length+' COLUMNAS</span></div><div class="tablewrap"><table><thead><tr>'+importHeaders.map(h=>'<th>'+escapeHTML(h)+'</th>').join("")+'</tr></thead><tbody>'+sample+'</tbody></table></div></div><div id="importValidation" class="notice" style="margin-top:12px">Selecciona las columnas para validar los registros.</div>';
+ document.querySelectorAll(".import-map").forEach(s=>s.value=importMapping[s.dataset.field]??"");
+ document.getElementById("importWizard").classList.add("open");
+ validateImport();
+}
+function validateImport(){
+ importMapping={};document.querySelectorAll(".import-map").forEach(s=>importMapping[s.dataset.field]=s.value);
+ importValid=[];importErrors=[];
+ const required=importFields.filter(f=>f.required);
+ const missing=required.filter(f=>importMapping[f.key]==="");
+ if(missing.length){document.getElementById("importValidation").textContent="Asigna las columnas obligatorias: "+missing.map(x=>x.label).join(", ")+".";
+ document.getElementById("confirmImport").disabled=true;return}
+ const seen=new Set();
+ importRows.forEach((row,i)=>{
+  const get=k=>{const ix=importMapping[k];return ix===""? "":String(row[Number(ix)]??"").trim()};
+  const sku=get("sku"),name=get("name"),stockRaw=get("stock"),stock=parseLocaleNumber(stockRaw);
+  const line=i+2;
+  if(!sku||!name){importErrors.push("Fila "+line+": falta SKU o nombre.");return}
+  if(!Number.isFinite(stock)||stock<0){importErrors.push("Fila "+line+": stock inválido.");return}
+  if(seen.has(sku)){importErrors.push("Fila "+line+": SKU duplicado dentro del archivo ("+sku+").");return}
+  seen.add(sku);
+  const numeric=(key,fallback)=>{const raw=get(key);if(!raw)return fallback;const n=parseLocaleNumber(raw);if(!Number.isFinite(n)||n<0)throw Error("valor inválido en "+key);return n};
+  try{
+   importValid.push({sku,name,category:get("category")||"Importado",stock,cost:numeric("cost",0),daily:numeric("daily",0),lead:numeric("lead",5),supplier:get("supplier")||"Sin asignar",incoming:numeric("incoming",0),buffer:numeric("buffer",3)});
+  }catch(e){importErrors.push("Fila "+line+": "+e.message+".")}
+ });
+ const el=document.getElementById("importValidation");
+ el.textContent=importValid.length+" filas válidas · "+importErrors.length+" filas con errores. "+(importErrors.slice(0,3).join(" "));
+ el.style.borderColor=importErrors.length?"#765334":"#41664d";
+ document.getElementById("confirmImport").disabled=importValid.length===0;
+ document.getElementById("confirmImport").textContent="Importar "+importValid.length+" filas válidas";
+}
+function parseLocaleNumber(v){
+ if(typeof v==="number")return v;
+ let s=String(v??"").trim().replace(/\s/g,"");
+ if(!s)return NaN;
+ if(s.includes(",")&&s.includes(".")){if(s.lastIndexOf(",")>s.lastIndexOf("."))s=s.replace(/\./g,"").replace(",",".");else s=s.replace(/,/g,"")}
+ else if(s.includes(","))s=s.replace(",",".");
+ return Number(s);
+}
+function closeImportWizard(){document.getElementById("importWizard").classList.remove("open")}
+async function readImportFile(file){
+ importSourceName=file.name;
+ const ext=file.name.toLowerCase().split(".").pop();
+ let rows;
+ if(ext==="csv"){rows=parseCSV(await file.text())}
+ else{
+  if(!window.XLSX)throw Error("No se ha podido cargar el lector Excel. Comprueba tu conexión e inténtalo de nuevo.");
+  const data=await file.arrayBuffer();const wb=XLSX.read(data,{type:"array",cellDates:true});
+  const sheetName=wb.SheetNames[0];if(!sheetName)throw Error("El libro no contiene hojas.");
+  rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:"",raw:false});
+  rows=rows.filter(r=>r.some(v=>String(v??"").trim()!==""));
+  importSourceName=file.name+" · hoja "+sheetName;
+ }
+ if(!rows||rows.length<2)throw Error("El archivo necesita una fila de encabezados y al menos una fila de datos.");
+ importHeaders=rows[0].map((v,i)=>String(v??"").trim()||("Columna "+(i+1)));
+ importRows=rows.slice(1).filter(r=>r.some(v=>String(v??"").trim()!==""));
+ importMapping=guessMapping(importHeaders);
+ openImportWizard();
+}
+function startFilePicker(){document.getElementById("workbookFile").click()}
+document.getElementById("uploadWorkbook").onclick=startFilePicker;
+document.getElementById("dropZone").onclick=startFilePicker;
+document.getElementById("dropZone").addEventListener("dragover",e=>{e.preventDefault();e.currentTarget.style.borderColor="var(--cyan)"});
+document.getElementById("dropZone").addEventListener("dragleave",e=>{e.currentTarget.style.borderColor="#3c7180"});
+document.getElementById("dropZone").addEventListener("drop",e=>{e.preventDefault();e.currentTarget.style.borderColor="#3c7180";const file=e.dataTransfer.files[0];if(file)handleImportFile(file)});
+document.getElementById("workbookFile").addEventListener("change",e=>{const file=e.target.files[0];if(file)handleImportFile(file);e.target.value=""});
+async function handleImportFile(file){try{if(file.size>20*1024*1024)throw Error("El archivo supera el límite de 20 MB de esta demo.");await readImportFile(file)}catch(e){toast("No se pudo leer el archivo: "+e.message)}}
+document.getElementById("closeImport").onclick=closeImportWizard;document.getElementById("cancelImport").onclick=closeImportWizard;
+document.getElementById("importWizard").addEventListener("click",e=>{if(e.target.id==="importWizard")closeImportWizard()});
+document.getElementById("importWizardBody").addEventListener("change",e=>{if(e.target.matches(".import-map"))validateImport()});
+document.getElementById("recheckImport").onclick=validateImport;
+document.getElementById("confirmImport").onclick=()=>{
+ validateImport();if(!importValid.length)return;
+ let updated=0,added=0;
+ importValid.forEach(d=>{const old=state.products.find(p=>p.sku.toLowerCase()===d.sku.toLowerCase());const p={id:old?.id||Date.now()+added+updated,...d,price:old?.price||0,sold7:old?.sold7||[0,0,0,0,0,0,0]};if(old){Object.assign(old,p);updated++}else{state.products.push(p);added++}});
+ state.history.push({type:"csv_import",detail:importSourceName+" · "+added+" nuevas · "+updated+" actualizadas",date:new Date().toISOString()});
+ closeImportWizard();save();renderDataDesk();toast("Importación completada: "+added+" nuevas y "+updated+" actualizadas.");
+ if(importErrors.length)console.warn("STOCKPULSE import validation errors",importErrors);
+};
+function downloadTemplate(){download("stockpulse-plantilla-inventario.csv",csv([["sku","name","category","stock","cost","daily","lead","supplier","incoming","buffer"],["SKU-001","Producto ejemplo","General",20,10,1.5,5,"Proveedor demo",0,3]]))}
+document.getElementById("downloadTemplate").onclick=downloadTemplate;
+document.getElementById("exportDataCsv").onclick=exportProducts;
+document.getElementById("exportXlsx").onclick=()=>{
+ if(!window.XLSX){toast("Lector Excel no disponible. Usa exportación CSV.");return}
+ const rows=[["SKU","Producto","Categoría","Stock","Coste unitario","Demanda diaria","Plazo días","Proveedor","Stock entrante","Colchón días"],...state.products.map(p=>[p.sku,p.name,p.category,p.stock,p.cost,p.daily,p.lead,p.supplier,p.incoming,p.buffer])];
+ const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(rows);XLSX.utils.book_append_sheet(wb,ws,"Inventario");XLSX.writeFile(wb,"stockpulse-inventario.xlsx");toast("Excel de inventario descargado.");
+};
 function reset(){if(confirm("¿Restablecer toda la demo y borrar los cambios guardados en este navegador?")){try{localStorage.removeItem(KEY)}catch(e){toast("No se pudo borrar el almacenamiento local.");return}state=loadState();render();toast("Demo restablecida")}}
 document.getElementById("resetDemoTop").onclick=reset;
 const resetBtn=document.createElement("button");resetBtn.className="btn ghost small";resetBtn.textContent="Restablecer demo";resetBtn.onclick=reset;document.querySelector(".sidebottom .statusbox").appendChild(resetBtn);
