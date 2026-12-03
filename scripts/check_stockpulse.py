@@ -25,7 +25,7 @@ duplicates = sorted({item for item in collector.ids if collector.ids.count(item)
 if duplicates:
     raise SystemExit("Duplicate static HTML IDs: " + ", ".join(duplicates))
 
-scripts = re.findall(r"<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script\\s*>", source, re.I)
+scripts = re.findall(r"<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script\s*>", source, re.I)
 if len(scripts) != 1 or not scripts[0].strip():
     raise SystemExit(f"Expected exactly one non-empty inline application script; found {len(scripts)}")
 
