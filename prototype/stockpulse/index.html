@@ -509,7 +509,7 @@ tbody tr:hover{background:#19314955}
 <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>SKU</th><th>Unidades 30 días</th><th>Media diaria</th><th>Periodo observado</th></tr></thead><tbody id="salesHistoryRows"></tbody></table></div></div>
 <div class="panel" style="margin-top:16px" id="purchaseControlPanel">
 <div class="panelhead"><div><h2>Órdenes de compra y recepciones</h2><div class="sub">Registra pedidos reales, recepciones parciales y diferencias. El stock solo aumenta con unidades aceptadas.</div></div><span class="pill neutral" id="poCountBadge">0 LÍNEAS</span></div>
-<div class="toolbar"><button class="btn primary" id="createPurchaseOrder">＋ Registrar pedido</button><button class="btn" id="exportPurchasingCsv">↓ Exportar CSV</button><button class="btn" id="exportPurchasingXlsx">↓ Exportar Excel</button></div>
+<div class="toolbar"><button class="btn primary" id="createPurchaseOrder">＋ Registrar pedido</button><button class="btn" id="importPurchaseWorkbook">↑ Importar pedidos / recepciones</button><input id="purchaseWorkbookFile" type="file" accept=".xlsx,.xls,.csv,text/csv" hidden><button class="btn" id="exportPurchasingCsv">↓ Exportar CSV</button><button class="btn" id="exportPurchasingXlsx">↓ Exportar Excel</button></div>
 <div class="grid4" style="margin-top:12px" id="purchasingMetrics"></div>
 <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Pedido</th><th>Proveedor</th><th>SKU</th><th>Pedido</th><th>Unidades aceptadas</th><th>Pendiente</th><th>Prometido</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="purchaseOrderRows"></tbody></table></div>
 <div class="notice">Cada registro representa una línea SKU de un pedido. Las recepciones parciales se acumulan; las unidades dañadas/rechazadas no entran en stock. El OTIF y el plazo real solo se calculan para líneas completamente recibidas y con fechas registradas. Muestra pequeña = señal orientativa.</div>
@@ -526,6 +526,7 @@ tbody tr:hover{background:#19314955}
 <div class="modalback" id="modal"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Nuevo registro</h2><button class="close" id="closeModal" aria-label="Cerrar">×</button></div><form id="modalForm"><div class="formgrid" id="formFields"></div><div class="modalfoot"><button type="button" class="btn ghost" id="cancelModal">Cancelar</button><button class="btn primary" type="submit" id="saveModal">Guardar</button></div></form></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modalback" id="importWizard"><div class="modal" style="width:min(900px,100%)"><div class="modalhead"><div><h2>Importar datos</h2><div class="sub" id="importFileLabel">Revisa las columnas antes de importar</div></div><button class="close" id="closeImport" aria-label="Cerrar">×</button></div><div id="importWizardBody"></div><div class="modalfoot"><button class="btn ghost" id="cancelImport">Cancelar</button><button class="btn" id="recheckImport">Actualizar vista previa</button><button class="btn primary" id="confirmImport" disabled>Importar filas válidas</button></div></div></div>
+<div class="modalback" id="purchaseImportWizard"><div class="modal" style="width:min(980px,100%)"><div class="modalhead"><div><h2>Importar compras y recepciones</h2><div class="sub" id="purchaseImportSubtitle">Los datos se procesan en este navegador; no se suben a un servidor.</div></div><button class="close" id="closePurchaseImport" aria-label="Cerrar">×</button></div><div id="purchaseImportBody"></div><div class="modalfoot"><button class="btn ghost" id="cancelPurchaseImport">Cancelar</button><button class="btn" id="recheckPurchaseImport">Validar de nuevo</button><button class="btn primary" id="confirmPurchaseImport" disabled>Importar filas válidas</button></div></div></div>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
 const seedProducts=[
@@ -651,7 +652,7 @@ function renderSuppliers(){document.getElementById("supplierCards").innerHTML=st
 function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function renderActivity(){
  const entries=(Array.isArray(state.history)?state.history:[]).slice().reverse().slice(0,8);
- const names={adjustment:"Ajuste de existencias",review:"Recomendación revisada",review_undone:"Revisión deshecha",product_added:"Producto añadido",product_updated:"Producto actualizado",supplier_added:"Proveedor añadido",csv_import:"Importación de inventario",sales_import:"Importación de ventas",purchase_order_added:"Pedido de compra registrado",goods_receipt:"Recepción de mercancía"};
+ const names={adjustment:"Ajuste de existencias",review:"Recomendación revisada",review_undone:"Revisión deshecha",product_added:"Producto añadido",product_updated:"Producto actualizado",supplier_added:"Proveedor añadido",csv_import:"Importación de inventario",sales_import:"Importación de ventas",purchase_order_added:"Pedido de compra registrado",goods_receipt:"Recepción de mercancía",purchase_orders_imported:"Pedidos importados",purchase_receipts_imported:"Recepciones importadas"};
  const details=e=>{if(e.type==="adjustment")return (e.sku||"")+ " · "+(Number(e.delta)>0?"+":"")+e.delta+" uds. · "+(e.reason||"Ajuste");if(e.type==="review"||e.type==="review_undone"){const p=state.products.find(x=>x.id===e.id);return p?p.name+" · "+p.sku:"Referencia "+e.id}return e.name||e.sku||e.detail||"Cambio registrado"};
  document.getElementById("activityLog").innerHTML=entries.length?entries.map(e=>'<div class="activity-item"><div class="activity-icon">'+(e.type==="adjustment"?"↕":e.type==="review"?"✓":e.type==="csv_import"?"⇧":"•")+'</div><div class="activity-copy"><b>'+escapeHTML(names[e.type]||"Actividad")+'</b><small>'+escapeHTML(details(e))+'</small></div><span class="activity-time">'+(e.date?new Date(e.date).toLocaleString("es-ES",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"")+'</span></div>').join(""):'<div class="empty">Todavía no hay actividad. Los cambios aparecerán aquí.</div>';
 }
@@ -900,6 +901,112 @@ document.getElementById("purchaseOrderRows").addEventListener("click",e=>{const 
 function purchasingRows(){return [["Referencia","Proveedor","SKU","Producto","Unidades pedidas","Unidades aceptadas","Unidades recibidas brutas","Pendientes","Coste unitario","Fecha pedido","Fecha prometida","Fecha última recepción","Estado"],...state.purchaseOrders.map(o=>[o.orderRef,o.supplier,o.sku,o.productName,o.quantity,o.acceptedQty??o.receivedQty??0,o.receivedQty||0,orderOutstanding(o),o.unitCost,o.orderDate,o.expectedDate,orderCompleteDate(o)||"",orderOutstanding(o)===0?"Completada":o.expectedDate<isoToday()?"Atrasada":"Abierta"])]}
 document.getElementById("exportPurchasingCsv").onclick=()=>download("stockpulse-pedidos-y-recepciones.csv",csv(purchasingRows()));
 document.getElementById("exportPurchasingXlsx").onclick=()=>exportWorkbook("stockpulse-pedidos-y-recepciones.xlsx",[{name:"Pedidos",rows:purchasingRows()},{name:"Recepciones",rows:[["Pedido","Proveedor","SKU","Fecha","Recibidas","Aceptadas","Rechazadas"],...state.purchaseOrders.flatMap(o=>(o.receipts||[]).map(r=>[o.orderRef,o.supplier,o.sku,r.date,r.quantity,r.accepted,r.damaged]))]}]);
+
+
+let purchaseImportWorkbook=null,purchaseImportSheet="",purchaseImportHeaders=[],purchaseImportRows=[],purchaseImportValid=[],purchaseImportErrors=[],purchaseImportMode="orders",purchaseImportSource="";
+const purchaseImportFields={
+ orders:[
+  {key:"ref",label:"Referencia del pedido",required:true,aliases:["order reference","order ref","po number","po no","purchase order","pedido","referencia","n pedido","numero pedido","número pedido"]},
+  {key:"supplier",label:"Proveedor",required:true,aliases:["supplier","vendor","proveedor"]},
+  {key:"sku",label:"SKU",required:true,aliases:["sku","product sku","item code","codigo","código","referencia producto"]},
+  {key:"quantity",label:"Unidades pedidas",required:true,aliases:["quantity","qty","ordered qty","order quantity","unidades","cantidad","cantidad pedida"]},
+  {key:"orderDate",label:"Fecha del pedido",required:true,aliases:["order date","date ordered","fecha pedido","fecha del pedido"]},
+  {key:"expectedDate",label:"Fecha prometida",required:true,aliases:["expected date","promised date","delivery date","fecha prevista","fecha prometida","fecha entrega"]},
+  {key:"unitCost",label:"Coste unitario",required:true,aliases:["unit cost","cost price","unit price","coste unitario","precio unitario","coste"]}
+ ],
+ receipts:[
+  {key:"ref",label:"Referencia del pedido",required:true,aliases:["order reference","order ref","po number","po no","purchase order","pedido","referencia","n pedido","numero pedido","número pedido"]},
+  {key:"sku",label:"SKU",required:true,aliases:["sku","product sku","item code","codigo","código","referencia producto"]},
+  {key:"date",label:"Fecha de recepción",required:true,aliases:["receipt date","received date","delivery date","fecha recepcion","fecha de recepción","fecha entrega","date"]},
+  {key:"received",label:"Unidades recibidas",required:true,aliases:["received quantity","received qty","quantity received","qty received","unidades recibidas","cantidad recibida","received","qty"]},
+  {key:"damaged",label:"Unidades dañadas / rechazadas",required:false,aliases:["damaged","rejected","damaged qty","rejected qty","unidades dañadas","rechazadas","unidades rechazadas"]}
+ ]
+};
+function purchaseNorm(v){return String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
+function purchaseGuess(){const hs=purchaseImportHeaders.map(purchaseNorm),out={};purchaseImportFields[purchaseImportMode].forEach(f=>{const ix=hs.findIndex(h=>f.aliases.some(a=>purchaseNorm(a)===h));out[f.key]=ix<0?"":String(ix)});return out}
+function purchaseImportRender(){
+ const fields=purchaseImportFields[purchaseImportMode],guess=purchaseGuess();
+ const opts='<option value="">— Seleccionar columna —</option>'+purchaseImportHeaders.map((h,i)=>'<option value="'+i+'">'+escapeHTML(h)+'</option>').join("");
+ const maps=fields.map(f=>'<div class="formrow"><label>'+escapeHTML(f.label)+(f.required?' · obligatorio':' · opcional')+'</label><select class="field purchase-map" data-field="'+f.key+'">'+opts+'</select></div>').join("");
+ const sample=purchaseImportRows.slice(0,5).map(r=>'<tr>'+purchaseImportHeaders.map((_,i)=>'<td>'+escapeHTML(r[i]??"")+'</td>').join("")+'</tr>').join("");
+ const sheet=purchaseImportWorkbook&&purchaseImportWorkbook.SheetNames.length>1?'<div class="formrow"><label>Hoja Excel</label><select class="field" id="purchaseImportSheet">'+purchaseImportWorkbook.SheetNames.map(n=>'<option value="'+escapeHTML(n)+'"'+(n===purchaseImportSheet?' selected':'')+'>'+escapeHTML(n)+'</option>').join("")+'</select></div>':"";
+ document.getElementById("purchaseImportSubtitle").textContent=purchaseImportSource+" · "+purchaseImportRows.length+" filas · procesamiento local";
+ document.getElementById("purchaseImportBody").innerHTML='<div class="formgrid"><div class="formrow"><label>Tipo de datos</label><select class="field" id="purchaseImportType"><option value="orders"'+(purchaseImportMode==="orders"?' selected':'')+'>Pedidos de compra</option><option value="receipts"'+(purchaseImportMode==="receipts"?' selected':'')+'>Recepciones de mercancía</option></select></div>'+sheet+maps+'</div><div class="notice" style="margin-top:12px">Asigna las columnas. Para pedidos, el proveedor y el SKU deben existir en STOCKPULSE. Para recepciones, la referencia y el SKU deben identificar una única línea de pedido abierta. Solo se aplicarán filas válidas.</div><div class="tablewrap" style="margin-top:12px"><table><thead><tr>'+purchaseImportHeaders.map(h=>'<th>'+escapeHTML(h)+'</th>').join("")+'</tr></thead><tbody>'+sample+'</tbody></table></div><div class="notice" id="purchaseImportValidation" style="margin-top:12px">Valida las columnas para revisar las filas.</div>';
+ document.querySelectorAll(".purchase-map").forEach(el=>{el.value=guess[el.dataset.field]??""});
+ validatePurchaseImport();
+}
+async function readPurchaseWorkbook(file){
+ if(file.size>20*1024*1024)throw Error("El archivo supera 20 MB.");
+ const ext=file.name.toLowerCase().split(".").pop();if(!["csv","xlsx","xls"].includes(ext))throw Error("Usa CSV, XLSX o XLS.");
+ purchaseImportWorkbook=null;purchaseImportSheet="";purchaseImportSource=file.name;
+ let rows;
+ if(ext==="csv")rows=parseCSV(await file.text());
+ else{if(!window.XLSX)throw Error("No se pudo cargar el lector Excel.");purchaseImportWorkbook=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});purchaseImportSheet=purchaseImportWorkbook.SheetNames[0];if(!purchaseImportSheet)throw Error("El libro no contiene hojas.");rows=XLSX.utils.sheet_to_json(purchaseImportWorkbook.Sheets[purchaseImportSheet],{header:1,defval:"",raw:false});}
+ rows=(rows||[]).filter(r=>r.some(v=>String(v??"").trim()!==""));if(rows.length<2)throw Error("El archivo necesita encabezados y al menos una fila de datos.");if(rows.length>100001)throw Error("Máximo 100.000 filas.");
+ purchaseImportHeaders=rows[0].map((v,i)=>String(v??"").trim()||("Columna "+(i+1)));purchaseImportRows=rows.slice(1);purchaseImportMode="orders";purchaseImportRender();document.getElementById("purchaseImportWizard").classList.add("open");
+}
+function validatePurchaseImport(){
+ const mapping={};document.querySelectorAll(".purchase-map").forEach(el=>mapping[el.dataset.field]=el.value);
+ purchaseImportValid=[];purchaseImportErrors=[];
+ const fields=purchaseImportFields[purchaseImportMode],missing=fields.filter(f=>f.required&&mapping[f.key]==="");
+ const el=document.getElementById("purchaseImportValidation");if(!el)return;
+ if(missing.length){el.textContent="Faltan columnas obligatorias: "+missing.map(f=>f.label).join(", ")+".";
+ document.getElementById("confirmPurchaseImport").disabled=true;return}
+ const get=(r,k)=>mapping[k]===""||mapping[k]===undefined?"":String(r[Number(mapping[k])]??"").trim();
+ const seen=new Set(),simulatedOutstanding=new Map();
+ purchaseImportRows.forEach((r,i)=>{
+  const line=i+2;
+  try{
+   if(purchaseImportMode==="orders"){
+    const ref=get(r,"ref"),supplier=get(r,"supplier"),sku=get(r,"sku"),qty=parseLocaleNumber(get(r,"quantity")),orderDate=parseSalesDate(get(r,"orderDate")),expectedDate=parseSalesDate(get(r,"expectedDate")),cost=parseLocaleNumber(get(r,"unitCost"));
+    const product=state.products.find(p=>String(p.sku).toLowerCase()===sku.toLowerCase()),supplierExists=state.suppliers.some(x=>x.name.toLowerCase()===supplier.toLowerCase()),key=ref.toLowerCase()+"|"+sku.toLowerCase();
+    if(!ref||!supplier||!sku||!product||!supplierExists)throw Error("referencia, proveedor o SKU no reconocido");
+    if(!Number.isInteger(qty)||qty<=0||!Number.isFinite(cost)||cost<0||!orderDate||!expectedDate||expectedDate<orderDate)throw Error("cantidad, coste o fechas no válidas");
+    if(seen.has(key)||state.purchaseOrders.some(o=>o.orderRef.toLowerCase()===ref.toLowerCase()&&o.sku.toLowerCase()===sku.toLowerCase()))throw Error("pedido/SKU duplicado; ya existe o aparece repetido en el archivo");
+    seen.add(key);purchaseImportValid.push({ref,supplier,sku,quantity:qty,orderDate,expectedDate,unitCost:cost});
+   }else{
+    const ref=get(r,"ref"),sku=get(r,"sku"),date=parseSalesDate(get(r,"date")),received=parseLocaleNumber(get(r,"received")),damagedRaw=get(r,"damaged"),damaged=damagedRaw===""?0:parseLocaleNumber(damagedRaw);
+    const matches=state.purchaseOrders.filter(o=>o.orderRef.toLowerCase()===ref.toLowerCase()&&o.sku.toLowerCase()===sku.toLowerCase());
+    if(!ref||!sku||matches.length!==1)throw Error("referencia + SKU no identifica una única línea de pedido");
+    const o=matches[0],p=state.products.find(x=>x.sku.toLowerCase()===sku.toLowerCase()),gross=received,accepted=gross-damaged;
+    if(!p||!date||date<o.orderDate||!Number.isInteger(gross)||gross<=0||!Number.isInteger(damaged)||damaged<0||damaged>gross||accepted>0&&accepted>Math.max(0,Number(o.quantity)-Number(o.acceptedQty??o.receivedQty??0)))throw Error("fecha o cantidades recibidas/aceptadas no válidas");
+    const base=o.id+"|"+date+"|"+gross+"|"+damaged,occurrence=(seen.has(base)?seen.get(base):0)+1;seen.set(base,occurrence);
+    const sourceKey=base+"|"+occurrence;
+    if((o.receipts||[]).some(x=>x.sourceKey===sourceKey))throw Error("esta recepción ya se importó");
+    const remaining=simulatedOutstanding.has(o.id)?simulatedOutstanding.get(o.id):Math.max(0,Number(o.quantity)-Number(o.acceptedQty??o.receivedQty??0));
+    if(accepted>remaining)throw Error("las unidades aceptadas superan el pendiente restante");
+    simulatedOutstanding.set(o.id,remaining-accepted);
+    purchaseImportValid.push({orderId:o.id,ref,sku,date,received:gross,damaged,accepted,sourceKey});
+   }
+  }catch(e){purchaseImportErrors.push("Fila "+line+": "+e.message)}
+ });
+ el.textContent=purchaseImportValid.length+" filas válidas · "+purchaseImportErrors.length+" filas rechazadas. "+purchaseImportErrors.slice(0,4).join(" ");
+ document.getElementById("confirmPurchaseImport").disabled=purchaseImportValid.length===0;
+ document.getElementById("confirmPurchaseImport").textContent="Importar "+purchaseImportValid.length+" filas válidas";
+}
+function closePurchaseImport(){document.getElementById("purchaseImportWizard").classList.remove("open")}
+document.getElementById("importPurchaseWorkbook").onclick=()=>document.getElementById("purchaseWorkbookFile").click();
+document.getElementById("purchaseWorkbookFile").addEventListener("change",async e=>{const file=e.target.files[0];if(file){try{await readPurchaseWorkbook(file)}catch(err){toast("No se pudo leer compras: "+err.message)}}e.target.value=""});
+document.getElementById("closePurchaseImport").onclick=closePurchaseImport;document.getElementById("cancelPurchaseImport").onclick=closePurchaseImport;
+document.getElementById("purchaseImportWizard").addEventListener("click",e=>{if(e.target.id==="purchaseImportWizard")closePurchaseImport()});
+document.getElementById("purchaseImportBody").addEventListener("change",e=>{
+ if(e.target.id==="purchaseImportType"){purchaseImportMode=e.target.value;purchaseImportRender()}
+ else if(e.target.id==="purchaseImportSheet"){purchaseImportSheet=e.target.value;const rows=XLSX.utils.sheet_to_json(purchaseImportWorkbook.Sheets[purchaseImportSheet],{header:1,defval:"",raw:false}).filter(r=>r.some(v=>String(v??"").trim()!==""));if(rows.length<2){toast("La hoja seleccionada no contiene filas suficientes.");return}purchaseImportHeaders=rows[0].map((v,i)=>String(v??"").trim()||("Columna "+(i+1)));purchaseImportRows=rows.slice(1);purchaseImportRender()}
+ else if(e.target.matches(".purchase-map"))validatePurchaseImport();
+});
+document.getElementById("recheckPurchaseImport").onclick=validatePurchaseImport;
+document.getElementById("confirmPurchaseImport").onclick=()=>{
+ validatePurchaseImport();if(!purchaseImportValid.length)return;
+ let added=0,receipts=0;
+ if(purchaseImportMode==="orders"){
+  purchaseImportValid.forEach(d=>{const p=state.products.find(x=>x.sku.toLowerCase()===d.sku.toLowerCase());const o={id:"po_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),orderRef:d.ref,supplier:d.supplier,sku:p.sku,productName:p.name,quantity:d.quantity,receivedQty:0,acceptedQty:0,unitCost:d.unitCost,orderDate:d.orderDate,expectedDate:d.expectedDate,receipts:[]};state.purchaseOrders.push(o);p.incoming=Number(p.incoming||0)+d.quantity;added++});
+  state.history.push({type:"purchase_orders_imported",detail:purchaseImportSource+" · "+added+" líneas importadas",date:new Date().toISOString()});
+ }else{
+  purchaseImportValid.forEach(d=>{const o=state.purchaseOrders.find(x=>x.id===d.orderId),p=state.products.find(x=>x.sku.toLowerCase()===d.sku.toLowerCase());if(!o||!p)return;o.receipts=Array.isArray(o.receipts)?o.receipts:[];o.receipts.push({date:d.date,quantity:d.received,damaged:d.damaged,accepted:d.accepted,sourceKey:d.sourceKey});o.receivedQty=Number(o.receivedQty||0)+d.received;o.acceptedQty=Number(o.acceptedQty??0)+d.accepted;p.incoming=Math.max(0,Number(p.incoming||0)-d.accepted);p.stock=Number(p.stock||0)+d.accepted;receipts++});
+  state.history.push({type:"purchase_receipts_imported",detail:purchaseImportSource+" · "+receipts+" recepciones importadas",date:new Date().toISOString()});
+ }
+ closePurchaseImport();save();toast(purchaseImportMode==="orders"?added+" líneas de pedido importadas.":"Recepciones importadas: "+receipts+".");if(purchaseImportErrors.length)console.warn("STOCKPULSE purchase import errors",purchaseImportErrors);
+};
 
 function renderDataDesk(){
  renderSalesHistory();renderPurchasing();
