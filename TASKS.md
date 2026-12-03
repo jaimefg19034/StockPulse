@@ -33,7 +33,7 @@
 - [x] Parser unit check: semicolon CSV, quoted commas and escaped quotes
 - [ ] Browser QA: malformed CSV/Excel edge cases and full import workflow\n- [ ] Verify XLSX library CDN availability and workbook import on desktop/mobile browsers
 - [ ] Browser QA: simulator sliders, mobile layout and scenario calculations
-- [x] Add Excel/CSV Data Desk with header mapping, preview, row validation and XLSX/CSV export (inventory sheet only)\n- [ ] Add sales-history import (date, SKU, quantity) and calculate demand from actual transaction history\n- [ ] Support multi-sheet workbooks, purchase orders and supplier delivery history\n- [ ] Evaluate any future AI assistant against real tasks; never label rule-based calculations as AI
+- [x] Add Excel/CSV Data Desk with header mapping, preview, row validation and XLSX/CSV export (inventory sheet only)\n- [x] Add sales-history import (date, SKU, quantity) and calculate a transparent 30-calendar-day average demand for matching SKUs\n- [ ] Add configurable history window and incomplete-period warning/coverage checks\n- [ ] Support multi-sheet workbooks, purchase orders and supplier delivery history\n- [ ] Evaluate any future AI assistant against real tasks; never label rule-based calculations as AI
 
 ## CEO and company organisation
 - [x] Define responsibilities and governance principles in product/STOCKPULSE_MVP.md
