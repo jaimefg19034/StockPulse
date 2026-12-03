@@ -107,6 +107,30 @@ td{font-variant-numeric:tabular-nums}
 .bar{background:linear-gradient(180deg,#9affed 0%,#46c9d1 58%,#246e8b 100%);box-shadow:0 0 18px #55e5e126;border-radius:6px 6px 2px 2px}.chartbox{padding-top:4px}.chart-line{stroke-width:3.2;filter:drop-shadow(0 0 8px #55e5e17a)}
 @media(max-width:700px){.main{padding-left:12px;padding-right:12px}.side{padding:7px 5px}.nav{grid-template-columns:repeat(7,minmax(61px,1fr));overflow-x:auto;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{min-width:0;font-size:8px;white-space:nowrap}.nav button:hover{transform:none}.hero:after{display:none}.panel{border-radius:13px}.topright{gap:7px}}
 
+
+/* Interactive network map */
+.map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #20384f;border-bottom:0;border-radius:12px 12px 0 0;background:linear-gradient(90deg,#0d1d2d,#101f30)}
+.map-toolbar-left{display:flex;align-items:center;gap:9px;color:#8da7bd;font-size:9px;font-weight:800;letter-spacing:.14em}
+.map-live-dot{width:7px;height:7px;border-radius:50%;background:#c8f36a;box-shadow:0 0 12px #c8f36a99;animation:mapPulse 2s infinite}
+@keyframes mapPulse{50%{box-shadow:0 0 3px #c8f36a44;opacity:.65}}
+.map-toolbar-actions{display:flex;gap:5px}
+.map-control{min-width:31px;height:29px;padding:0 9px;border:1px solid #29465d;border-radius:7px;background:#102238;color:#b8cadd;font-size:10px;font-weight:750}
+.map-control:hover,.map-control.active{border-color:#55e5e1;color:#55e5e1;background:#123044}
+.network-map{border-radius:0 0 12px 12px;cursor:grab;touch-action:pan-y}
+.network-map.dragging{cursor:grabbing}
+.network-map svg{transform-origin:50% 50%;will-change:transform}
+.map-interactive{cursor:pointer;transition:r .18s,filter .18s}
+.map-interactive:hover,.map-interactive:focus{r:11;outline:none;filter:drop-shadow(0 0 12px #ffffffaa)}
+.map-interactive.selected{stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 13px #55e5e1)}
+.network-map.routes-off .map-route{opacity:0;animation:none}
+.map-overlay-hint{position:absolute;left:13px;top:12px;padding:5px 8px;border:1px solid #31516a;border-radius:6px;background:#081522c9;color:#7995ad;font-size:7px;letter-spacing:.12em;pointer-events:none}
+.map-detail{display:flex;align-items:center;gap:12px;padding:12px;margin-top:10px;border:1px solid #27445a;border-radius:11px;background:linear-gradient(110deg,#10283a,#0c1928)}
+.map-detail-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;border:1px solid #55e5e155;border-radius:10px;background:#123345;color:#55e5e1;font-size:19px}
+.map-detail-copy{min-width:0;flex:1}.map-detail-kicker{display:block;color:#55e5e1;font-size:7px;letter-spacing:.19em;font-weight:850}
+.map-detail-copy b{display:block;margin:3px 0;color:#eaf6ff;font-size:12px}.map-detail-copy small{display:block;color:#819ab2;font-size:9px}
+.map-detail-tag{padding:5px 8px;border:1px solid #3c6570;border-radius:20px;color:#55e5e1;font-size:8px;font-weight:800;letter-spacing:.12em}
+@media(max-width:700px){.map-toolbar{align-items:flex-start;flex-direction:column}.map-toolbar-actions{width:100%}.map-control{flex:1}.map-overlay-hint{font-size:6px;max-width:90%}.map-detail{align-items:flex-start}.map-detail-copy small{line-height:1.45}}
+
 </style>
 </head>
 <body>
@@ -163,7 +187,11 @@ td{font-variant-numeric:tabular-nums}
 <div class="hero"><div><div class="eyebrow">Supply network / 04</div><h1>Proveedores</h1><p>Controla plazos y fiabilidad. En esta versión, los datos son ilustrativos y editables.</p></div><div class="actions"><button class="btn primary" id="addSupplier">＋ Añadir proveedor</button></div></div>
 
 <div class="panel network-panel"><div class="panelhead"><div><h2>Mapa de red logística</h2><div class="sub">Vista esquemática de los nodos de suministro · ubicaciones ilustrativas</div></div><span class="pill neutral">RED DEMO · ESPAÑA</span></div>
-<div class="network-map"><svg viewBox="0 0 760 310" role="img" aria-label="Mapa esquemático de proveedores y rutas en España">
+<div class="map-toolbar">
+ <div class="map-toolbar-left"><span class="map-live-dot"></span><span id="mapSelectionLabel">RED DE SUMINISTRO · VISTA GENERAL</span></div>
+ <div class="map-toolbar-actions"><button class="map-control active" id="mapRoutes" type="button" aria-pressed="true">Rutas</button><button class="map-control" id="mapZoomOut" type="button" aria-label="Alejar mapa">−</button><button class="map-control" id="mapZoomIn" type="button" aria-label="Acercar mapa">+</button><button class="map-control" id="mapReset" type="button">Centrar</button></div>
+</div>
+<div class="network-map" id="networkMap"><svg id="networkMapSvg" viewBox="0 0 760 310" role="img" aria-label="Mapa conceptual interactivo de proveedores y conexiones en España">
 <defs><pattern id="mapDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#35536a" opacity=".5"/></pattern></defs>
 <rect width="760" height="310" fill="url(#mapDots)"/>
 <path class="map-grid" d="M0 75H760M0 155H760M0 235H760M125 0V310M250 0V310M375 0V310M500 0V310M625 0V310"/>
@@ -174,10 +202,17 @@ td{font-variant-numeric:tabular-nums}
 <path class="map-route" d="M374 122Q455 85 544 166"/>
 <path class="map-route alt" d="M342 207Q435 250 544 166"/>
 <path class="map-route" d="M374 122Q365 170 342 207"/>
-<circle class="map-hub" cx="374" cy="122" r="7"/><circle class="map-node" cx="180" cy="104" r="6"/><circle class="map-node" cx="544" cy="166" r="6"/><circle class="map-node" cx="342" cy="207" r="6"/><circle class="map-node" cx="455" cy="83" r="5"/>
+<circle class="map-hub map-interactive" data-map-hub="true" tabindex="0" role="button" aria-label="Seleccionar centro logístico de Madrid" cx="374" cy="122" r="8"/>
+<circle class="map-node map-interactive" data-map-supplier="0" tabindex="0" role="button" aria-label="Seleccionar proveedor ilustrativo de A Coruña" cx="180" cy="104" r="7"/>
+<circle class="map-node map-interactive" data-map-supplier="1" tabindex="0" role="button" aria-label="Seleccionar proveedor ilustrativo de Barcelona" cx="544" cy="166" r="7"/>
+<circle class="map-node map-interactive" data-map-supplier="2" tabindex="0" role="button" aria-label="Seleccionar proveedor ilustrativo de Sevilla" cx="342" cy="207" r="7"/>
+<circle class="map-node map-interactive" data-map-supplier="3" tabindex="0" role="button" aria-label="Seleccionar proveedor ilustrativo de Zaragoza" cx="455" cy="83" r="7"/>
 <text class="map-label" x="386" y="114">Madrid · HUB</text><text class="map-label" x="145" y="91">A Coruña</text><text class="map-label" x="555" y="157">Barcelona</text><text class="map-label" x="305" y="225">Sevilla</text><text class="map-label" x="466" y="77">Zaragoza</text>
 <text class="map-caption" x="22" y="286">REPRESENTACIÓN CONCEPTUAL · NO ES CARTOGRAFÍA NI TRACKING REAL</text>
-</svg></div>
+</svg>
+<div class="map-overlay-hint">ARRASTRA PARA MOVER · RUEDA O + / − PARA ZOOM · SELECCIONA UN NODO</div>
+</div>
+<div class="map-detail" id="mapDetail" aria-live="polite"><div class="map-detail-icon">◎</div><div class="map-detail-copy"><span class="map-detail-kicker">CENTRO DE OPERACIONES</span><b>Madrid · Hub central</b><small>Selecciona un nodo para consultar sus datos de proveedor. Las ubicaciones son ilustrativas.</small></div><span class="map-detail-tag">HUB</span></div>
 <div class="map-legend"><span><i style="background:#55e5e1"></i>Centro de distribución</span><span><i style="background:#c8f36a"></i>Proveedor / nodo</span><span><i style="background:#ffbd69"></i>Ruta alternativa</span></div>
 <div class="map-stats"><div class="map-stat"><b id="mapSupplierCount">05</b><small>Nodos ilustrativos</small></div><div class="map-stat"><b id="mapRouteCount">05</b><small>Conexiones representadas</small></div><div class="map-stat"><b>ES</b><small>Cobertura conceptual</small></div></div>
 </div>
@@ -365,7 +400,7 @@ function renderAnalytics(){
  const circles=Object.keys(counts).map(k=>{const val=counts[k],dash=val/total*276.46,seg='<circle cx="60" cy="60" r="44" fill="none" stroke="'+colors[k]+'" stroke-width="13" stroke-dasharray="'+dash+' '+(276.46-dash)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 60 60)"/>';offset+=dash;return seg}).join("");
  document.getElementById("healthDonut").innerHTML='<circle cx="60" cy="60" r="44" fill="none" stroke="#1c3044" stroke-width="13"/>'+circles+'<text x="60" y="57" fill="#eff7ff" text-anchor="middle" font-size="21" font-weight="750">'+state.products.length+'</text><text x="60" y="70" fill="#8299b2" text-anchor="middle" font-size="7">REFERENCIAS</text>';
  document.getElementById("healthLegend").innerHTML=Object.keys(counts).map(k=>'<span><i style="background:'+colors[k]+'"></i>'+label(k)+' <b style="color:#eaf5ff;margin-left:4px">'+counts[k]+'</b></span>').join("");
- document.getElementById("mapSupplierCount").textContent=String(state.suppliers.length+1).padStart(2,"0");
+ document.getElementById("mapSupplierCount").textContent=String(Math.min(state.suppliers.length,4)+1).padStart(2,"0");
 }
 
 function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===v));document.getElementById("crumb").textContent=({overview:"Centro de mando",inventory:"Inventario",buy:"Plan de compra",suppliers:"Proveedores",insights:"Insights",simulator:"Simulador",data:"Data desk"})[v];if(v==="inventory")renderInventory();if(v==="simulator")renderScenario();if(v==="data")renderDataDesk()}
@@ -629,6 +664,42 @@ document.getElementById("exportXlsx").onclick=()=>{
 function reset(){if(confirm("¿Restablecer toda la demo y borrar los cambios guardados en este navegador?")){try{localStorage.removeItem(KEY)}catch(e){toast("No se pudo borrar el almacenamiento local.");return}state=loadState();render();toast("Demo restablecida")}}
 document.getElementById("resetDemoTop").onclick=reset;
 const resetBtn=document.createElement("button");resetBtn.className="btn ghost small";resetBtn.textContent="Restablecer demo";resetBtn.onclick=reset;document.querySelector(".sidebottom .statusbox").appendChild(resetBtn);
+
+/* Interactive supplier network: conceptual locations, no live tracking */
+(function initInteractiveMap(){
+ const wrap=document.getElementById("networkMap"),svg=document.getElementById("networkMapSvg");
+ if(!wrap||!svg)return;
+ let zoom=1,tx=0,ty=0,drag=null,selected=-1;
+ const apply=()=>{svg.style.transform="translate("+tx+"px,"+ty+"px) scale("+zoom+")"};
+ const detail=(index)=>{
+  const panel=document.getElementById("mapDetail"),label=document.getElementById("mapSelectionLabel");
+  const nodes=[{city:"A Coruña",x:180,y:104},{city:"Barcelona",x:544,y:166},{city:"Sevilla",x:342,y:207},{city:"Zaragoza",x:455,y:83}];
+  if(index==="hub"){
+   panel.innerHTML='<div class="map-detail-icon">◎</div><div class="map-detail-copy"><span class="map-detail-kicker">CENTRO DE OPERACIONES · NODO CENTRAL</span><b>Madrid · Hub central</b><small>Punto de referencia conceptual de la red. No representa un almacén real conectado.</small></div><span class="map-detail-tag">HUB</span>';
+   label.textContent="NODO CENTRAL · MADRID";selected="hub";
+  }else{
+   const supplier=state.suppliers[index],node=nodes[index];
+   if(!supplier||!node)return;
+   const risk=supplier.reliability>=93?"FIABILIDAD ALTA":supplier.reliability>=85?"REVISAR FIABILIDAD":"RIESGO ELEVADO";
+   panel.innerHTML='<div class="map-detail-icon">⌖</div><div class="map-detail-copy"><span class="map-detail-kicker">PROVEEDOR · UBICACIÓN ILUSTRATIVA: '+node.city.toUpperCase()+'</span><b>'+escapeHTML(supplier.name)+'</b><small>'+escapeHTML(supplier.category)+' · Plazo '+num(supplier.lead,0)+' días · Fiabilidad '+num(supplier.reliability,0)+'% · '+num(supplier.late,0)+' retrasos registrados en datos demo.</small></div><span class="map-detail-tag">'+risk+'</span>';
+   label.textContent="PROVEEDOR SELECCIONADO · "+node.city.toUpperCase();selected=index;
+  }
+  svg.querySelectorAll("[data-map-supplier],[data-map-hub]").forEach(n=>n.classList.toggle("selected",n.dataset.mapHub==="true"?selected==="hub":Number(n.dataset.mapSupplier)===selected));
+ };
+ const selectNode=n=>{if(n.dataset.mapHub==="true")detail("hub");else detail(Number(n.dataset.mapSupplier))};
+ svg.addEventListener("click",e=>{const n=e.target.closest("[data-map-supplier],[data-map-hub]");if(n)selectNode(n)});
+ svg.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-map-supplier],[data-map-hub]")){e.preventDefault();selectNode(e.target)}});
+ document.getElementById("mapZoomIn").addEventListener("click",()=>{zoom=Math.min(1.8,+(zoom+.15).toFixed(2));apply()});
+ document.getElementById("mapZoomOut").addEventListener("click",()=>{zoom=Math.max(1,+(zoom-.15).toFixed(2));if(zoom===1)tx=ty=0;apply()});
+ document.getElementById("mapReset").addEventListener("click",()=>{zoom=1;tx=ty=0;apply();detail("hub")});
+ document.getElementById("mapRoutes").addEventListener("click",e=>{const on=wrap.classList.toggle("routes-off")===false;e.currentTarget.classList.toggle("active",on);e.currentTarget.setAttribute("aria-pressed",String(on))});
+ wrap.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(1,Math.min(1.8,zoom+(e.deltaY<0?.08:-.08)));if(zoom===1)tx=ty=0;apply()},{passive:false});
+ wrap.addEventListener("pointerdown",e=>{if(e.target.closest("[data-map-supplier],[data-map-hub]"))return;drag={x:e.clientX-tx,y:e.clientY-ty};wrap.classList.add("dragging");wrap.setPointerCapture(e.pointerId)});
+ wrap.addEventListener("pointermove",e=>{if(!drag)return;tx=e.clientX-drag.x;ty=e.clientY-drag.y;apply()});
+ const end=()=>{drag=null;wrap.classList.remove("dragging")};
+ wrap.addEventListener("pointerup",end);wrap.addEventListener("pointercancel",end);detail("hub");
+})();
+
 render();
 </script>
 </body></html>
