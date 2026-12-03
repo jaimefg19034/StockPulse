@@ -203,3 +203,8 @@
 - [x] Generate a draft reference and prevent duplicate order reference + SKU lines.
 - [x] Require a registered supplier assignment; do not silently assign a different supplier.
 - [ ] Browser QA: check prefilled values, edit quantities, missing supplier, duplicate reference, and ensure the order only changes inbound stock after explicit registration.
+
+
+- [x] Display observed supplier delivery performance on supplier cards when completed purchase lines exist, separately from manually declared reliability/orders/delays.
+- [x] Calculate observed on-time share only for completed lines with promised dates and show actual average lead time only where dates are available.
+- [ ] Browser QA: compare supplier card metrics with purchasing tab calculations; verify zero-sample, missing-date and late-delivery cases.
