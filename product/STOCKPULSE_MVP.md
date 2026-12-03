@@ -15,7 +15,8 @@ Owner/operator of a small product business with physical stock, limited time, an
 3. **Buy plan:** prioritized suggested orders with reason, quantity, supplier and estimated value; approve/edit/dismiss; export draft CSV.
 4. **Suppliers:** lead time and reliability notes (demo data only).
 5. **Insights:** demand trend, dead stock, inventory health, cash tied up.
-6. **Data desk:** sample CSV download, CSV import, validation summary, export, reset demo.
+6. **Scenario simulator:** interactive what-if analysis for demand changes and supplier delays, with per-SKU risk and reorder cost impact. It is an assumption-based simulation, not a forecast.
+7. **Data desk:** sample CSV download, CSV import with quoted-field parsing and row validation, export, reset demo.
 
 ## Functional requirements
 - All navigation and visible controls must work.
@@ -63,3 +64,7 @@ Create a RACI/decision-rights table only after the actual people and availabilit
 
 ## Visual prototype update (3 December 2026)
 The standalone demo now includes a responsive operational command centre, an SVG demand trend, stock-health donut, and a schematic Spain supplier network map. The map is illustrative only: no geocoding, GPS, live routes or supplier connections. All analytics are computed from fictional demo records and local browser state.
+
+
+## Scenario simulator update (3 December 2026)
+A sixth workspace view allows users to stress-test demand from 50% to 200% and add up to 21 days of supplier delay. It recomputes stock coverage, critical/reorder status, suggested replenishment quantities and estimated purchase value per SKU without modifying inventory. Results are illustrative and depend entirely on the current demo or imported data.
