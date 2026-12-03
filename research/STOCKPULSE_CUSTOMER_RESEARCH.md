@@ -189,3 +189,9 @@ Sources reviewed:
 - [Shopify — Inventory management app features, 9 Mar 2026](https://www.shopify.com/blog/inventory-management-app)
 
 **Product decision:** keep the CSV-first decision-support wedge. Prioritise trustworthy import validation, explainable risk alerts, an audit/activity timeline, and scenario testing before barcode scanning or live integrations. Multi-location and supplier purchase-order workflows should be tested in interviews, not assumed. This is desk research, not hands-on product testing or customer validation.
+
+
+## Spreadsheet onboarding benchmark (3 December 2026)
+Competitor research reinforces that spreadsheet import/export is expected functionality, not a standalone differentiator. Several inventory products support flexible column mapping, validation previews and exports; some add reversible imports or reusable templates. Examples reviewed: Cleverence documents XLSX/XLS/CSV imports and exports with column mapping (<https://www.cleverence.com/inventory/features/excel-csv-exchange/>); StockFlow describes flexible CSV/Excel imports and exports (<https://www.stockflowsystems.com/features/csv-bulk-import>); Vintaflow describes reusable mappings, row-level validation and rollback (<https://www.vintaflow.com/features/data-imports/>); Supply Chain Manager describes multi-file imports for products, inventory, suppliers, purchase orders and transactions (<https://supplychainmanager.app/features/data-importer>); CISS describes import mapping and validation before committing (<https://cissltd.com/features/import-export/>).
+
+Product implication: Excel import is table stakes. The differentiator must be what happens after ingestion: explainable recommendations tied to source rows, data-quality scoring, actual sales-history-based demand, supplier delivery reliability and measurable business outcomes. Avoid claiming generic AI or predictive accuracy before a validated dataset and benchmark exist.
