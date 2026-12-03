@@ -107,3 +107,14 @@ No screenshot-based or browser end-to-end QA has been completed in this iteratio
 
 ### Coordinate selection workflow
 The user can click a point on the live map to select its exact WGS84 latitude/longitude. A temporary selection marker and coordinate detail appear; the user can pass that point into the new-supplier form. The supplier is not created until the user completes and submits the form. This avoids address geocoding in the prototype and keeps the selected point explicit and user-controlled. Coordinates should still be checked against the supplier's actual location before use.
+
+
+## Purchase order and goods-receiving workflow — 2026-12-03
+
+The local Data Desk now supports manual purchase-order line registration and partial goods receipts. A line records order reference, supplier, SKU, ordered quantity, order date, promised date and unit cost. Receipts capture gross quantity, accepted quantity, damaged/rejected quantity and receipt date. Only accepted units increase on-hand stock; only accepted units reduce the inbound quantity and the outstanding supplier obligation. Rejected units remain outstanding until accepted replacement units are received. This prevents a damaged delivery from being treated as a fully fulfilled line.
+
+The supplier view derives an on-time completion percentage and actual elapsed lead time from fully accepted order lines, showing the number of completed lines. This is a limited line-level OTIF measure: it does not yet aggregate multi-SKU purchase orders, returns, credits, partial delivery commitments, freight, price variance or supplier-confirmed changes. Do not compare suppliers on tiny samples. Purchase and receipt records are local to the browser and are not sent to suppliers or external systems. CSV and XLSX exports are available.
+
+Research implication: receiving must reconcile purchasing and inventory rather than simply adding all delivered units. Small-business inventory guidance emphasizes linking purchasing and receiving, while buyer research highlights the limitations of spreadsheet-based versioning and manual updates. Sources: https://www.smartsheet.com/content/inventory-control-small-business ; https://www.capterra.com/resources/inventory-management-excel/ .
+
+Outstanding QA: test partial deliveries, damaged-only deliveries, replacement receipts, multiple lines sharing an order reference, old localStorage migration, date boundaries, and CSV/XLSX exports in desktop Excel and LibreOffice. This remains a browser-only prototype, not an ERP or supplier portal.
