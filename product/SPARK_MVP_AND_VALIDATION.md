@@ -14,10 +14,10 @@ Spanish-speaking 16–30-year-olds who like competitive mobile experiences and w
 ## First experience
 1. Open a challenge without creating an account.
 2. Choose a practical situation (communication, money, critical thinking, everyday decisions).
-3. Make two decisions and see concise explanations.
-4. Finish with one action to try in real life.
-5. Share the challenge link so a friend can attempt the same scenario.
-6. Compare whether the friend finished; no public profiles, chat, photo uploads or personal-data collection in the first test.
+3. Work through five linked decision steps and see a concise explanation after each choice.
+4. Finish with a practical takeaway to try in real life.
+5. Share the category challenge link so a friend can attempt the same five-step track.
+6. Compare completion informally; the prototype does not yet report a friend's result or support persistent score comparison. No public profiles, chat, photo uploads or personal-data collection in the first test.
 
 ## MVP already committed
 `prototype/index.html` is a responsive, static prototype. It contains four scenario tracks with five decision steps each (20 total), immediate explanations, local progress, XP, a daily streak and category share-link routing. It uses no external API, account system or paid service. All progress stays in local browser storage.
