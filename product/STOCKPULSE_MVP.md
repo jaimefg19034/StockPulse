@@ -140,3 +140,7 @@ La ubicación del hub principal también queda incluida en la copia JSON complet
 
 
 El usuario también puede seleccionar un punto directamente en el mapa y reutilizar esas coordenadas al configurar el almacén, sin tener que copiarlas manualmente. El guardado sigue requiriendo confirmación en el formulario y el usuario debe verificar que el punto corresponde al emplazamiento real.
+
+
+## Convertir una recomendación en pedido
+Cada recomendación de reposición ofrece ahora "Preparar pedido". La acción abre el formulario de pedido con SKU, proveedor asignado, cantidad sugerida y coste unitario precargados; el usuario puede revisar y modificar todos los campos antes de registrar la línea. Si el producto no tiene un proveedor que exista en el directorio, se solicita asignarlo primero y no se elige otro automáticamente. Se genera una referencia de pedido y se bloquea la combinación duplicada referencia + SKU. Registrar el pedido aumenta el stock entrante, no el stock disponible; las existencias solo aumentan al registrar unidades aceptadas en una recepción. Esta acción registra el pedido en el prototipo local: no lo envía al proveedor.
