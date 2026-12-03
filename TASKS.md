@@ -122,7 +122,10 @@
 - [x] Keep rejected quantities outstanding until accepted replacement stock arrives.
 - [x] Derive line-level on-time completion and actual lead time from fully accepted lines; show sample count.
 - [x] Export purchase and receipt history to CSV and multi-sheet XLSX.
-- [ ] Browser QA: partial receipt, damaged-only receipt, replacement receipt, duplicate/overlapping PO references, legacy localStorage migration, and exports.
-- [ ] Later: workbook import for purchase orders and receipts with column mapping, row validation and duplicate IDs.
+- [ ] Browser QA: purchase workbook import in Safari/Chrome, multi-sheet selection, repeated-file idempotency, damaged/replacement receipt edge cases, legacy localStorage migration, and CSV/XLSX exports.
+- [x] Add CSV/XLS/XLSX import for purchase-order lines and goods receipts, including sheet selection, column mapping, preview, validation, duplicate checks and local-only processing.
 - [ ] Later: aggregate line-level performance to PO-level OTIF; model returns, credit notes, landed cost and supplier-confirmed date changes.
 
+
+- [x] Migrate legacy purchase records by deriving accepted quantities from saved receipt details when acceptedQty was not previously stored.
+- [x] Reconcile replacement deliveries: rejected units stay outstanding, but further gross receipts are blocked once accepted quantity fulfils the order.
