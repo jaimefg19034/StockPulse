@@ -15,6 +15,8 @@
 
 ## Demo functionality
 - [x] Command centre and KPI cards
+- [x] Demand trend SVG chart and stock-health donut
+- [x] Schematic supplier network map with route layers (fictional locations)
 - [x] Inventory list, search and filters
 - [x] Add/edit products
 - [x] Stock adjustments
