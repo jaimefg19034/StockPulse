@@ -150,3 +150,13 @@
 - [x] Expand static checks to reject known malformed dynamic HTML fragments and require the sales-coverage UI markers.
 - [ ] Browser QA: verify imported text containing harmless HTML-like payloads remains inert in every view and modal.
 - [ ] Browser QA: verify the declared coverage dates, per-SKU daily averages and partial-history caveat across multiple imports.
+
+
+## Map recovery + sales import overlap guard — 2026-12-03
+- [x] Add MapLibre compatibility check before map creation and show the actual initialization error in the fallback overlay.
+- [x] Add a user-triggered retry action for map initialization and repeated initial tile/network failures.
+- [x] Keep retry overlay accessible and provide a non-spinning failure state.
+- [x] Detect existing sales-history rows inside a new import's declared date window.
+- [x] Require explicit user confirmation before merging an overlapping sales-history period; display the existing record count and warn about potential duplicates.
+- [ ] Browser QA: test WebGL2-disabled / hardware-acceleration-disabled cases, CDN failures, OSM tile failures and retry behavior.
+- [ ] Browser QA: test same-file re-import, exact overlapping exports, partial overlaps, identical same-day transactions and the confirmation gate.
