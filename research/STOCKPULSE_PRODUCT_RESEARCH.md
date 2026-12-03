@@ -154,3 +154,13 @@ The MapLibre initialization flow now performs a compatibility check, reports the
 The sales-history importer now detects existing rows inside the new file's declared coverage window and requires explicit confirmation before merging. It reports the existing-row count and warns about potential duplication. It deliberately does not pretend to deduplicate every overlapping transaction: SKU, date and quantity do not uniquely identify a sale, and identical rows may be valid separate transactions. A robust production import would need source transaction IDs or a controlled replace/merge reconciliation workflow.
 
 OpenStreetMap's public tile service requires visible attribution, normal caching behavior and no bulk tile prefetch; availability is best-effort without an SLA. These conditions are respected in the current prototype at a basic level, but a production deployment should select a dedicated tile provider or host tiles itself. Source: https://operations.osmfoundation.org/policies/tiles/ .
+
+
+
+## Warehouse-first logistics model — 2026-12-03
+
+The first geospatial operational entity is now an optional primary warehouse/hub. It stores a user-entered name, optional address/reference and a manually verified WGS84 coordinate pair. The map uses a distinct hub marker and can center the camera on it. Supplier coordinates remain independently optional and user-entered. The implementation deliberately does not geocode addresses, infer locations from supplier names, connect points with decorative route lines, or claim road distances/ETAs.
+
+This is a safe foundation rather than a multi-warehouse inventory model. Stock quantities remain company-level. Before adding multiple warehouses, introduce a versioned location-balance model and reconcile each existing product's aggregate stock into an explicitly chosen default location. Transfers must preserve conservation of stock: dispatch reduces available stock at origin and creates in-transit quantity; receipt moves accepted quantity to destination; cancellation can reverse only quantities still in transit. Partial receipt, loss/damage, duplicate actions and concurrent edits need explicit tests. Do not silently duplicate the current aggregate stock into every new warehouse.
+
+Outstanding validation: manually test hub create/edit/remove, persistence across reload, backup/restore, map marker focus and camera, and mobile layout. Routing and geocoding remain separate provider decisions. A straight line between two verified points would only represent geodesic distance, not a road route; any such measure must be labelled and calculated explicitly.
