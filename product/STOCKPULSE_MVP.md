@@ -64,7 +64,7 @@ Create a RACI/decision-rights table only after the actual people and availabilit
 
 
 ## Visual prototype update (3 December 2026)
-The standalone demo now includes a responsive operational command centre, an SVG demand trend, stock-health donut, and a schematic Spain supplier network map. The map is illustrative only: no geocoding, GPS, live routes or supplier connections. All analytics are computed from fictional demo records and local browser state.
+The standalone demo includes a responsive operational command centre, demand and stock-health charts, and a real MapLibre/OpenStreetMap map centered on the Iberian Peninsula with an optional globe view. Supplier pins require explicit valid WGS84 coordinates; no fictional supplier locations or routes are drawn. Demo analytics use fictional records unless the user imports their own data, which remains in browser-local storage.
 
 
 ## Scenario simulator update (3 December 2026)
@@ -74,14 +74,14 @@ The activity timeline is stored locally in the browser alongside the demo state.
 
 
 ## Excel / CSV Data Desk update (3 December 2026)
-The demo now has a dedicated Data Desk. It accepts .xlsx, .xls and .csv files, reads the first worksheet in Excel workbooks, suggests column mappings from common Spanish/English headers, lets the user correct mappings, previews source rows, validates required SKU/name/stock fields, rejects invalid rows and duplicate SKUs within a file, and upserts valid records by SKU into the local inventory. It exports inventory as XLSX or CSV and provides a CSV template. The Excel reader is loaded client-side from a third-party CDN (SheetJS); files are processed in the browser and are not uploaded to a STOCKPULSE backend. The first version imports inventory/catalog data only; sales history, purchase orders and multi-sheet ingestion remain future work. A browser connection is needed to load the library, and no backend storage or company accounts exist yet.
+The Data Desk accepts .xlsx, .xls and .csv files, supports worksheet selection in multi-sheet workbooks, suggests Spanish/English column mappings, previews source rows, validates fields and rejects invalid or duplicate rows. Inventory, sales history, purchase-order lines and goods receipts each have dedicated import flows; valid rows can be imported while rejected-row reasons are downloadable as CSV reports. The Excel reader is loaded client-side from SheetJS; files are processed in the browser and are not uploaded to a STOCKPULSE backend. Exports include CSV and multi-sheet XLSX workbooks. A browser connection is needed to load the library, and no backend storage or company accounts exist yet.
 
 ## AI integrity rule
 Do not label formulas, rule-based alerts or scenario calculations as AI. Genuine AI assistance would require a model/backend, explicit data-processing consent, security controls, cost limits and evaluation against real business workflows. Prioritise trustworthy source data, traceable calculations and measurable accuracy before adding a generative assistant.
 
 
 ## Sales history import (3 December 2026)
-The Data Desk now accepts a second workbook/CSV flow for sales transactions. Required columns are SKU, date and quantity; common Spanish/English headers are suggested and can be remapped. Valid rows are stored in browser localStorage, with repeat-import protection for identical file rows. The last-30-calendar-day units are divided by 30 to calculate average daily demand for matching inventory SKUs; this replaces the previous daily-demand input for those SKUs and is tagged internally as sales-history-derived. The demand trend chart uses imported transaction dates when any sales history exists. Users can export the transaction history as CSV. This calculation assumes the imported file is a complete sales record for the selected period; partial exports will understate demand. It is not a forecast and does not infer missing sales. Manual browser QA remains required.
+The Data Desk now accepts a second workbook/CSV flow for sales transactions. Required columns are SKU, date and quantity; common Spanish/English headers are suggested and can be remapped. Valid rows are stored in browser localStorage, with repeat-import protection for identical file rows. Units are divided by the user-declared inclusive coverage window to calculate average daily demand for matching inventory SKUs; the workflow distinguishes complete history for listed SKUs from a complete catalogue export and avoids silently zeroing absent SKUs when coverage is partial. The demand trend chart uses imported transaction dates when any sales history exists. Users can export the transaction history as CSV. This calculation assumes the imported file is a complete sales record for the selected period; partial exports will understate demand. It is not a forecast and does not infer missing sales. Manual browser QA remains required.
 
 
 ## Purchase order and goods receiving — 3 December 2026
