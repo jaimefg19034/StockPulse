@@ -19,7 +19,8 @@
 - [x] Visual refinement: control-room styling, layered panels, improved charts and horizontal mobile navigation
 - [x] Command centre and KPI cards
 - [x] Demand trend SVG chart and stock-health donut
-- [x] Schematic supplier network map with route layers (fictional locations)
+- [x] Futuristic interactive supplier network map: selectable nodes, supplier detail, route toggle, pan/zoom, keyboard access (illustrative locations only)
+- [ ] Browser QA: map interactions, touch gestures, zoom boundaries and small-screen layout
 - [x] Interactive what-if simulator for demand shocks and supplier delays
 - [x] Local audit/activity timeline for stock adjustments, reviews, product/supplier changes and CSV imports
 - [x] Inventory list, search and filters
