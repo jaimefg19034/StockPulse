@@ -140,3 +140,13 @@
 - [x] Add map WebGL context interruption/recovery status messaging.
 - [x] GitHub Actions static quality gate passed on the app commit after the import-report syntax fix; duplicate IDs and Node.js syntax checks passed.
 - [ ] Run real browser QA on desktop Chrome and iOS Safari; static checks do not prove map rendering, CDN availability, touch behavior or Excel compatibility.
+
+
+## Rendering safety + sales-period consistency — 2026-12-03
+- [x] Repair malformed opening tags in scenario, command-centre, inventory and supplier-card templates; retain HTML escaping for imported product/supplier values.
+- [x] Escape modal input values and placeholders before placing imported values into HTML attributes.
+- [x] Escape dynamic category options and scenario narrative content.
+- [x] Align the sales-history KPI and SKU table with the explicitly declared import coverage window instead of always dividing by 30 days.
+- [x] Expand static checks to reject known malformed dynamic HTML fragments and require the sales-coverage UI markers.
+- [ ] Browser QA: verify imported text containing harmless HTML-like payloads remains inert in every view and modal.
+- [ ] Browser QA: verify the declared coverage dates, per-SKU daily averages and partial-history caveat across multiple imports.
