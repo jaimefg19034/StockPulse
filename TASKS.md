@@ -223,3 +223,9 @@
 - [x] No etiquetar el cálculo como rotación histórica: no existen snapshots de stock medio.
 - [x] Añadir hoja "Diagnóstico SKU" al informe Excel, manteniendo explícitamente el estado no verificado.
 - [ ] Browser QA: validar importación all-SKU, cobertura completa por SKU, cobertura parcial, SKU ausente, SKU con línea de cantidad cero y SKU sin historial; revisar la hoja XLSX con Excel/LibreOffice.
+
+
+## Procedencia visible de los datos — 4 de diciembre de 2026
+- [x] Sustituir la etiqueta DEMO fija por un indicador dinámico que diferencia inventario importado de demostración e historial de ventas importado.
+- [x] Aclarar en el panel lateral que el procesamiento se realiza en el dispositivo y que no existe sincronización en la nube.
+- [ ] Browser QA: importar solo inventario, solo ventas y ambos; comprobar etiqueta, título accesible, restauración de backup y reinicio demo.
