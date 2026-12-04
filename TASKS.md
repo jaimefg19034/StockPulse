@@ -208,3 +208,10 @@
 - [x] Display observed supplier delivery performance on supplier cards when completed purchase lines exist, separately from manually declared reliability/orders/delays.
 - [x] Calculate observed on-time share only for completed lines with promised dates and show actual average lead time only where dates are available.
 - [ ] Browser QA: compare supplier card metrics with purchasing tab calculations; verify zero-sample, missing-date and late-delivery cases.
+
+
+## Ventana temporal de tendencias — 2026-12-04
+- [x] Anclar los gráficos de ventas de 7 días al final del periodo de cobertura declarado en el último historial importado; si no existe cobertura declarada, usar la última fecha de transacción válida.
+- [x] Mantener el gráfico demo anclado al día actual.
+- [x] Mostrar en ambos gráficos el rango de fechas exacto y distinguir ventas importadas de datos demo.
+- [ ] Browser QA: importar un historial antiguo, comprobar que ambos gráficos muestran los últimos siete días de su periodo y no siete días actuales vacíos; repetir con cobertura actual, historial sin cobertura declarada, fechas no válidas y estado demo.
