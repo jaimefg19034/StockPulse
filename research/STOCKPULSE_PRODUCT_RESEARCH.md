@@ -177,3 +177,26 @@ La revisión toma como criterios de diseño WCAG 2.2: contraste mínimo de 4.5:1
 
 
 La navegación principal ahora expone su nombre accesible y la sección activa mediante `aria-current="page"`; se añadió un enlace de salto al contenido principal para navegación por teclado. La semántica HTML/ARIA está implementada, pero debe validarse con VoiceOver y navegación real de teclado antes de considerar cerrada la auditoría.
+
+
+## Interfaz de trabajo: búsqueda global y navegación contextual — 4 de diciembre de 2026
+
+### Hallazgo de diseño
+En una aplicación operativa con catálogo, compras, proveedores e informes, la navegación no debe obligar a recordar en qué sección vive cada registro. La búsqueda global reduce ese coste: permite localizar una referencia por nombre/SKU o un proveedor por nombre/categoría y abrir directamente la vista adecuada. La búsqueda local del directorio sigue disponible para acotar la lista una vez dentro de Proveedores.
+
+### Decisiones implementadas
+- Campo de búsqueda persistente en la cabecera, con resultados separados por tipo de entidad.
+- Acceso rápido Ctrl/⌘ + K, selección del primer resultado con Enter y cierre con Escape.
+- Al elegir un producto, abre Inventario y aplica su SKU como filtro; al elegir un proveedor, abre Proveedores y filtra su tarjeta.
+- La lista de resultados distingue el tipo de entidad y muestra metadatos operativos breves.
+- Estados vacíos específicos y escape HTML de los nombres/categorías importados.
+- Directorio de proveedores con filtro por nombre y categoría.
+- La cabecera cambia de disposición en tablet y móvil; el campo pasa a una segunda fila para no comprimir los controles de estado.
+
+### Evidencia y criterios
+La guía de diseño de dashboards del National Center for State Courts recomienda jerarquía clara, agrupación lógica, etiquetas descriptivas y pruebas de navegación con usuarios: https://www.ncsc.org/sites/default/files/media/document/Dashboard-Design-Guide_0.pdf. El checklist reciente de UX SaaS aconseja documentar la tarea principal, distinguir incidencias de rutina y dar contexto a métricas y periodos: https://assets.ctfassets.net/f7c5cf3am3tw/6Bl647HuYenhDK1O62slTr/f17cbc625984a221d5e6d478c5fe7ea1/SaaS_dashboard_UX_teardown_checklist.pdf. El patrón de divulgación progresiva propone mantener visibles los controles frecuentes o costosos de omitir y desplazar el resto un paso: https://www.tcules.com/insights/progressive-disclosure-in-b2b-saas.
+
+Para accesibilidad, WCAG 2.2 AA requiere contraste de texto de 4.5:1 en texto normal, contraste no textual de 3:1 para componentes/estados relevantes y objetivos de puntero de 24×24 CSS px salvo excepciones; el reflow debe conservar la información a 320 CSS px: https://www.w3.org/TR/WCAG22/. La implementación incluye roles y etiquetas para el buscador, pero no se afirma conformidad: falta validación con lector de pantalla, teclado y mediciones de contraste.
+
+### Límites y QA pendiente
+La búsqueda es local al estado cargado en este navegador; no consulta una base remota ni otros usuarios. No se han implementado sugerencias por IA ni indexación externa. La navegación global no sustituye filtros avanzados. Falta probar en Safari iOS/Chrome escritorio, nombres largos, duplicados, estados vacíos, teclado y VoiceOver. La calidad del diseño debe medirse con tareas reales y no por la cantidad de efectos visuales.
