@@ -273,3 +273,11 @@
 - [x] Escapar nombres guardados y adaptar la barra a escritorio y móvil.
 - [x] Añadir marcadores al quality gate estático.
 - [ ] Browser QA: guardar, aplicar, eliminar, duplicados, cancelar el diálogo de nombre, storage bloqueado/lleno, filtros con categorías cambiantes, caracteres especiales y móvil 320–390 px.
+
+
+## 2026-12-04 — Alertas con navegación directa
+- [x] Convertir las acciones del Centro de alertas en enlaces contextuales a la referencia afectada.
+- [x] Al abrir una alerta de producto, navegar a Inventario y filtrar por su SKU; al abrir una alerta de proveedor, abrir el directorio con ese proveedor filtrado.
+- [x] Escapar etiquetas, referencias, destinos y textos de acción antes de insertarlos en HTML dinámico.
+- [x] Ampliar el quality gate estático para exigir los atributos de navegación contextual.
+- [ ] Browser QA: probar SKU con caracteres especiales, proveedores con nombres repetidos, resultados vacíos, filtros previos y retorno desde otras secciones.
