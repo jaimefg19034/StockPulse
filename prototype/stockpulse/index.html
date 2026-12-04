@@ -500,6 +500,212 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* Keyboard access and navigation semantics */
 .skip-link{position:fixed;z-index:1000;top:10px;left:10px;padding:11px 15px;border:1px solid #63e4e6;border-radius:9px;background:#102b3b;color:#efffff;font-size:12px;font-weight:800;transform:translateY(-160%);transition:transform .16s}.skip-link:focus{transform:translateY(0);outline:2px solid #b5fff8;outline-offset:3px}#mainContent:focus{outline:none}
+
+/* STOCKPULSE / FUTURE OPERATIONS UI — full visual redesign */
+:root{
+ --bg:#050a12;--panel:#0b1725;--panel2:#102238;--line:#29465d;
+ --text:#f2f8ff;--muted:#9aafc3;--cyan:#69f0ed;--lime:#d4ff78;
+ --shadow:0 24px 80px #0009;
+}
+html{background:#050a12}
+body{
+ background:
+  radial-gradient(ellipse at 82% 4%,#0e647355 0,transparent 30%),
+  radial-gradient(ellipse at 8% 68%,#153b6544 0,transparent 34%),
+  radial-gradient(ellipse at 50% 110%,#163b4b22 0,transparent 40%),
+  #050a12;
+ color:var(--text);
+}
+.shell{grid-template-columns:264px minmax(0,1fr);background:transparent}
+.side{
+ background:linear-gradient(180deg,#091522f5 0%,#07111df7 100%);
+ border-right:1px solid #3a647a66;box-shadow:18px 0 60px #0005;
+ padding:28px 17px 20px;gap:32px;
+}
+.brand{padding:7px 10px 18px;border-bottom:1px solid #29445966}
+.logo{
+ width:42px;height:42px;border-radius:14px;
+ background:linear-gradient(145deg,#1b6874,#112c46);
+ border:1px solid #74f5ed99;color:#d9fffa;
+ box-shadow:0 0 0 5px #55e5e10d,0 0 35px #55e5e144;
+}
+.brand b{font-size:14px;letter-spacing:.2em}
+.brand small{font-size:8px;letter-spacing:.24em;color:#82a8bb}
+.navlabel{font-size:8px;color:#6d91a8;letter-spacing:.25em;padding-left:12px}
+.nav{gap:7px}
+.nav button{
+ min-height:46px;padding:12px 13px;border:1px solid transparent;
+ border-radius:12px;color:#a8bdce;font-size:11px;letter-spacing:.015em;
+ background:transparent;transition:all .2s ease;
+}
+.nav button .ico{font-size:16px;color:#7e9eb3}
+.nav button.active{
+ color:#efffff;border-color:#4bcbd366;
+ background:linear-gradient(105deg,#16465a99,#10283a88 72%,#0e2132aa);
+ box-shadow:inset 3px 0 #72f5e9,0 8px 26px #0004,0 0 25px #43d5d40b;
+}
+.nav button.active .ico{color:#7ef9ed}
+.nav button:hover:not(.active){transform:translateX(3px);background:#17334a88;border-color:#3c718366}
+.statusbox{
+ border:1px solid #376276;background:linear-gradient(145deg,#103345,#0a1c2b);
+ border-radius:15px;padding:15px;box-shadow:inset 0 1px #ffffff12,0 14px 35px #0003;
+}
+.statusline{font-size:9px;letter-spacing:.15em}
+.main{max-width:1800px;padding:27px clamp(22px,3.2vw,56px) 60px}
+.topbar{
+ min-height:48px;margin-bottom:34px;padding:0 0 15px;
+ border-bottom:1px solid #31516a66;
+}
+.crumb{font-size:10px;color:#8da9bd;letter-spacing:.08em}
+.crumb b{color:#eafaff}
+.demo{
+ padding:8px 13px;border-radius:8px;font-size:9px;letter-spacing:.13em;
+ background:linear-gradient(110deg,#142c28,#10251f);border-color:#6a965d;color:#d7ff8a;
+ box-shadow:0 0 22px #b5ef6320;
+}
+.avatar{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#1b5263,#142c45);border-color:#4c8795}
+.hero{margin-bottom:30px;align-items:flex-end}
+.hero:after{
+ content:"";position:absolute;right:5%;top:-54px;width:340px;height:190px;
+ background:radial-gradient(ellipse,#3de5e41b,transparent 68%);pointer-events:none;
+}
+.eyebrow{font-size:9px;letter-spacing:.28em;color:#75f0e8}
+.hero h1{
+ font-size:clamp(35px,4vw,58px);line-height:.98;letter-spacing:-.075em;
+ font-weight:820;margin:13px 0 12px;
+ background:linear-gradient(100deg,#f3fbff 8%,#b5e9ee 56%,#76eee0 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{max-width:700px;font-size:13px;line-height:1.75;color:#9bb4c8}
+.actions{gap:9px}
+.btn{
+ padding:11px 15px;border-radius:10px;font-size:10px;
+ background:linear-gradient(145deg,#17344a,#102438);border-color:#3b617a;
+ box-shadow:inset 0 1px #ffffff12,0 8px 24px #0002;
+}
+.btn.primary{
+ background:linear-gradient(105deg,#62e9e3,#b4f4d8);border:1px solid #a1fff0;
+ color:#041820;box-shadow:0 8px 30px #58e4df30,inset 0 1px #ffffffaa;
+}
+.btn.primary:hover{box-shadow:0 10px 38px #58e4df55;filter:brightness(1.06)}
+.grid4{gap:14px;margin-bottom:16px}
+.metric{
+ min-height:140px;padding:20px 19px;border-radius:17px;
+ background:linear-gradient(145deg,#122b40eF,#0a1828f5 72%);
+ border:1px solid #35566d;box-shadow:inset 0 1px #ffffff12,0 16px 38px #0004;
+}
+.metric:before{
+ content:"";position:absolute;inset:0 0 auto;height:2px;
+ background:linear-gradient(90deg,transparent,#64eee5,transparent);opacity:.75;
+}
+.metric:after{width:130px;height:130px;right:-42px;top:-50px;border-color:#78f3e51a;box-shadow:0 0 0 18px #78f3e509,0 0 0 38px #78f3e505}
+.metric .label{font-size:9px;letter-spacing:.16em;color:#a0b7c9}
+.metric .value{font-size:clamp(26px,2.1vw,34px);font-weight:820;letter-spacing:-.06em;margin:10px 0 5px;color:#f2fcff}
+.metric .foot{font-size:9px;color:#8da9bd}
+.metric .accent{color:#79f2eb;text-shadow:0 0 22px #64e8df33}
+.panel{
+ padding:20px;border-radius:18px;min-width:0;
+ background:linear-gradient(145deg,#102338f2 0%,#0a1725f7 76%);
+ border:1px solid #2d4d65;box-shadow:inset 0 1px #ffffff0d,0 18px 48px #0004;
+}
+.panelhead{margin-bottom:17px}
+.panelhead h2{font-size:14px;font-weight:760;letter-spacing:-.025em;color:#effaff}
+.sub{font-size:9px;color:#8faabe}
+.dashgrid,.analytics-grid{gap:16px;margin-bottom:16px}
+.qitem,.supplier,.insight,.scenario-note{
+ border:1px solid #2b4a61;background:linear-gradient(135deg,#132c41,#0c1a29);
+ border-radius:13px;box-shadow:inset 0 1px #ffffff08;
+}
+.qitem{padding:12px;transition:all .2s}
+.qitem:hover,.supplier:hover,.insight:hover{transform:translateY(-2px);border-color:#5ac8c7;box-shadow:0 12px 28px #0003,0 0 22px #4bded20b}
+.qicon{width:34px;height:34px;border:1px solid #3b6976;background:#17394a;color:#83eee5;border-radius:10px}
+.qbody b{font-size:11px;color:#effaff}.qbody small{font-size:9px;color:#91aabd}
+.qnum{font-size:12px;color:#7bf1e8}
+.tablewrap{border:1px solid #2b4a61;border-radius:13px;background:#091725;overflow:auto}
+table{border-collapse:separate;border-spacing:0}
+th{padding:13px 12px;background:#102338;color:#8eacbf;border-bottom:1px solid #34556b;font-size:8px;letter-spacing:.15em}
+td{padding:13px 12px;border-bottom:1px solid #20384b;color:#d1e0ec;font-size:10px}
+tbody tr:hover{background:#1b3d514d}
+.prod b{color:#f2fbff}.prod small{color:#819db1}
+.pill{padding:5px 9px;border-radius:7px}
+.toolbar{gap:9px}
+.field{background:#081624;border:1px solid #31516a;border-radius:10px;padding:10px 12px;color:#effaff}
+.field:focus{border-color:#70eee5;box-shadow:0 0 0 3px #63e4e61c}
+.rec{
+ border:1px solid #35566d;border-radius:16px;
+ background:linear-gradient(115deg,#15364b,#0b1a2a 78%);
+ box-shadow:inset 0 1px #ffffff0b,0 12px 28px #0002;padding:17px;
+}
+.rec h3{font-size:13px;color:#f0fbff}.rec p{font-size:10px;line-height:1.65;color:#9cb4c6}
+.recnum strong{font-size:25px;text-shadow:0 0 20px #5de1e144}
+.suppliergrid{gap:14px}
+.supplier{padding:18px}
+.supplier h3{color:#f0fbff;font-size:13px}
+.supplier p{color:#9bb2c4;line-height:1.65}
+.supstats{border-color:#2b475b;color:#a1b7c8}
+.insightgrid{gap:14px}
+.insight{padding:19px}
+.insight b{color:#bdd2e1;font-size:10px;letter-spacing:.1em}
+.insight strong{font-size:30px;color:#75eee7;text-shadow:0 0 24px #5de1e126}
+.insight p{font-size:10px;line-height:1.65;color:#9ab0c2}
+.chartbox{min-height:220px}
+.bars{height:190px}
+.bar{width:min(34px,72%);border-radius:8px 8px 3px 3px;box-shadow:0 0 24px #5de1e144}
+.analytics-grid{grid-template-columns:minmax(0,1.5fr) minmax(300px,.8fr)}
+.intel-strip{
+ padding:21px 23px;border-radius:18px;border-color:#3b687b;
+ background:radial-gradient(ellipse at 92% 0%,#2ba5a44a,transparent 38%),linear-gradient(115deg,#123448,#0b1c2c 62%,#12283a);
+ box-shadow:inset 0 1px #ffffff14,0 18px 45px #0004;
+}
+.intel-head h2{font-size:18px;color:#f1fcff}
+.intel-head p{font-size:11px;color:#a1bbcc;line-height:1.65}
+.intel-state{border-radius:8px}
+.intel-stats{gap:12px}
+.intel-stat{padding:14px;border-radius:13px;background:#091c2bbd;border-color:#3b6075}
+.intel-stat b{font-size:24px;color:#f1ffff}
+.intel-stat span{font-size:8px;letter-spacing:.16em;color:#91b1c3}
+.intel-stat small{font-size:9px;color:#91aabd}
+.intel-foot{font-size:9px;color:#a0b8c9}
+.network-panel{border-color:#376078;border-radius:19px}
+.network-map{min-height:390px}
+.map-toolbar{padding:13px 16px;border-color:#34566e;background:linear-gradient(90deg,#112b40,#14384a 55%,#102337)}
+.map-toolbar-left{font-size:9px;color:#c0d7e5}
+.map-control{height:34px;border-radius:9px;background:#17364b;border-color:#3b627b}
+.map-control.active,.map-control:hover{background:#14505a;border-color:#73f2e7;box-shadow:0 0 22px #59e4dc22}
+.map-detail{border-color:#3a6379;background:linear-gradient(110deg,#14374a,#0d1d2c);border-radius:13px}
+.modal{border-radius:20px;border-color:#4b7489;background:linear-gradient(145deg,#17354a,#091725);box-shadow:0 35px 100px #000b}
+.toast{border-color:#62dcd6;background:#123548}
+.footer{color:#7291a5;letter-spacing:.18em}
+@media(min-width:1500px){.main{padding-left:60px;padding-right:60px}.grid4{gap:16px}}
+@media(max-width:1050px){
+ .shell{grid-template-columns:224px minmax(0,1fr)}
+ .main{padding-left:22px;padding-right:22px}
+ .analytics-grid{grid-template-columns:1fr}
+ .metric{min-height:125px}
+}
+@media(max-width:700px){
+ .shell{display:block}
+ .side{padding:6px 6px calc(7px + env(safe-area-inset-bottom));background:#071522f5;border-top:1px solid #3b6378}
+ .nav button{min-height:52px;border-radius:9px}
+ .main{padding:14px 12px calc(110px + env(safe-area-inset-bottom))}
+ .topbar{margin-bottom:23px}
+ .hero h1{font-size:34px}
+ .hero p{font-size:11px}
+ .grid4{gap:8px}
+ .metric{min-height:112px;padding:12px;border-radius:13px}
+ .metric .value{font-size:21px}
+ .panel{padding:13px;border-radius:14px}
+ .dashgrid,.analytics-grid{gap:10px}
+ .intel-strip{padding:14px}
+ .intel-stats{gap:7px}
+ .intel-stat{padding:9px}
+ .network-map,.network-map svg{min-height:290px;height:290px}
+ .suppliergrid,.insightgrid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .metric,.panel,.qitem,.supplier,.insight,.btn,.nav button{transition:none!important}
+}
+
 </style>
 </head>
 <body>
