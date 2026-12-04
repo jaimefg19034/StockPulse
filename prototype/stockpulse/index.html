@@ -706,6 +706,35 @@ tbody tr:hover{background:#1b3d514d}
  .metric,.panel,.qitem,.supplier,.insight,.btn,.nav button{transition:none!important}
 }
 
+
+/* PRODUCT-LEVEL POLISH — command search, directory and responsive shell */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.topbar{display:grid;grid-template-columns:minmax(150px,1fr) minmax(250px,390px) auto;align-items:center;gap:22px}
+.global-search{position:relative;display:flex;align-items:center;min-width:0;height:42px;border:1px solid #31546b;border-radius:12px;background:linear-gradient(110deg,#0c1d2c,#0a1724);box-shadow:inset 0 1px #ffffff0a,0 8px 22px #0002}
+.global-search:focus-within{border-color:#69e8df;box-shadow:0 0 0 3px #69e8df19,0 10px 28px #0003}
+.global-search-icon{padding-left:13px;color:#76e9e2;font-size:21px;line-height:1}
+.global-search input{width:100%;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#effaff;padding:0 9px;font-size:11px}
+.global-search input::placeholder{color:#809bb0}
+.global-search kbd,.global-search-result kbd{flex:none;margin-right:9px;padding:3px 6px;border:1px solid #36566b;border-radius:5px;background:#102437;color:#91acbf;font:9px ui-monospace,monospace}
+.global-search-results{position:absolute;z-index:30;top:calc(100% + 9px);left:0;right:0;padding:6px;border:1px solid #3b687e;border-radius:13px;background:linear-gradient(145deg,#10263a,#091522);box-shadow:0 22px 55px #000b;max-height:340px;overflow:auto}
+.global-search-result{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:1px solid transparent;border-radius:9px;background:transparent;color:#eaf7ff;text-align:left;cursor:pointer}
+.global-search-result:hover,.global-search-result:focus-visible{background:#17384b;border-color:#3e7781;outline:none}
+.global-result-icon{display:grid;place-items:center;width:30px;height:30px;flex:none;border:1px solid #31566a;border-radius:9px;background:#123044;color:#78eee5}
+.global-search-result>span:nth-child(2){min-width:0;flex:1}
+.global-search-result b,.global-search-result small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.global-search-result b{font-size:11px}.global-search-result small{margin-top:3px;color:#91aabd;font-size:9px}
+.global-search-empty{padding:14px;color:#9bb2c4;font-size:10px}
+.supplier-directory{margin-top:15px}
+.supplier-directory>.toolbar{justify-content:space-between}
+.supplier-directory>.toolbar>div{margin-right:auto}
+.supplier-directory .eyebrow{font-size:8px;margin-bottom:4px}
+.supplier-directory .search{max-width:290px}
+.supplier{min-height:210px;display:flex;flex-direction:column}
+.supplier .supstats{margin-top:auto}
+@media(max-width:1050px){.topbar{grid-template-columns:1fr minmax(230px,340px);row-gap:12px}.crumb{grid-column:1}.global-search{grid-column:1;grid-row:2;max-width:100%}.topright{grid-column:2;grid-row:1}}
+@media(max-width:700px){.topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:20px}.crumb{grid-column:1;grid-row:1}.topright{grid-column:2;grid-row:1;gap:6px}.global-search{grid-column:1/-1;grid-row:2;width:100%;height:44px}.supplier-directory>.toolbar{align-items:stretch;flex-direction:column}.supplier-directory .search{max-width:none;width:100%}.supplier{min-height:0}}
+@media(max-width:380px){.topright .avatar{display:none}.global-search input{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -725,7 +754,7 @@ tbody tr:hover{background:#1b3d514d}
 <div class="sidebottom"><div class="statusbox"><div class="statusline"><i class="dot"></i> MOTOR DE DECISIONES ACTIVO</div><p>Cálculos en este dispositivo · sin sincronización en la nube.</p></div></div>
 </aside>
 <main class="main" id="mainContent" tabindex="-1">
-<div class="topbar"><div class="crumb">Workspace <span style="color:#425a74">/</span> <b id="crumb">Centro de mando</b></div><div class="topright"><span class="demo" id="workspaceSourceBadge" title="Origen de los datos del espacio de trabajo">● INVENTARIO DEMO</span><button class="btn small ghost" id="resetDemoTop">↺ Reset</button><div class="avatar">SP</div></div></div>
+<div class="topbar"><div class="crumb">Workspace <span style="color:#425a74">/</span> <b id="crumb">Centro de mando</b></div><div class="global-search" id="globalSearch"><label class="sr-only" for="globalSearchInput">Buscar productos, referencias y proveedores</label><span class="global-search-icon" aria-hidden="true">⌕</span><input id="globalSearchInput" type="search" placeholder="Buscar producto, SKU o proveedor…" autocomplete="off" aria-controls="globalSearchResults" aria-expanded="false"><kbd>⌘ K</kbd><div class="global-search-results hidden" id="globalSearchResults" role="listbox" aria-label="Resultados de búsqueda"></div></div><div class="topright"><span class="demo" id="workspaceSourceBadge" title="Origen de los datos del espacio de trabajo">● INVENTARIO DEMO</span><button class="btn small ghost" id="resetDemoTop">↺ Reset</button><div class="avatar">SP</div></div></div>
 <section class="view active" id="view-overview">
 <div class="hero"><div><div class="eyebrow">Operational intelligence / 01</div><h1>Tu stock. Bajo control.</h1><p>Deja de adivinar qué comprar. Detecta riesgos, libera capital y convierte tus datos en decisiones claras.</p></div><div class="actions"><button class="btn ghost" id="exportOverview">↓ Exportar datos</button><button class="btn primary" id="quickAdd">＋ Añadir producto</button></div></div>
 <div class="intel-strip" id="dataQuality" aria-live="polite">
@@ -778,7 +807,7 @@ tbody tr:hover{background:#1b3d514d}
 <div class="map-legend"><span><i style="background:#55e5e1"></i>Proveedor geolocalizado</span><span><i style="background:#ff7885"></i>Riesgo según ficha</span><span class="map-attribution-note">Cartografía © OpenStreetMap contributors</span></div>
 <div class="map-stats"><div class="map-stat"><b id="mapSupplierCount">00</b><small>Proveedores ubicados</small></div><div class="map-stat"><b id="mapPendingGeoCount">04</b><small>Sin coordenadas</small></div><div class="map-stat"><b>WGS84</b><small>Sistema de coordenadas</small></div></div>
 <div class="warehouse-panel" id="warehousePanel"><div class="warehouse-copy"><span class="warehouse-kicker">CENTRO LOGÍSTICO / HUB PRINCIPAL</span><b id="warehouseName">Almacén principal sin configurar</b><small id="warehouseMeta">Añade una ubicación verificada para empezar a construir tu red logística</small></div><div class="warehouse-actions"><button class="btn small primary" id="configureWarehouse" type="button">＋ Configurar almacén</button><button class="btn small ghost hidden" id="useMapForWarehouse" type="button">Usar punto seleccionado</button><button class="btn small ghost hidden" id="removeWarehouse" type="button">Eliminar</button></div></div>
-<div class="suppliergrid" id="supplierCards"></div>
+<div class="panel supplier-directory"><div class="toolbar"><div><div class="eyebrow">DIRECTORIO DE SUMINISTRO</div><div class="sub">Busca por nombre o categoría y revisa el rendimiento observado.</div></div><input class="field search" id="supplierSearch" type="search" placeholder="Filtrar proveedores…"></div><div class="suppliergrid" id="supplierCards"></div></div>
 </section>
 <section class="view" id="view-simulator">
 <div class="hero"><div><div class="eyebrow">Scenario intelligence / 06</div><h1>Simulador de escenarios.</h1><p>Anticípate a cambios de demanda y retrasos de suministro antes de modificar tu inventario. Ajusta las variables y compara el impacto estimado.</p></div><div class="actions"><span class="pill neutral">WHAT-IF · SOLO SIMULACIÓN</span></div></div>
@@ -967,7 +996,8 @@ function renderInventory(){const cats=[...new Set(state.products.map(p=>p.catego
 function renderBuy(){const ps=state.products.map(p=>({...p,c:calc(p)})).filter(p=>p.c.qty>0).sort((a,b)=>a.c.cover-b.c.cover);const pending=ps.filter(p=>!state.decisions[p.id]);const total=ps.reduce((a,p)=>a+(p._override??p.c.qty)*p.cost,0);document.getElementById("buyMetrics").innerHTML=[["REFERENCIAS A REPONER",ps.length],["PENDIENTES DE REVISIÓN",pending.length],["VALOR ESTIMADO",money(total)],["URGENTES",ps.filter(p=>p.c.status==="critical").length]].map((x,i)=>'<div class="metric"><div class="label">'+x[0]+'</div><div class="value '+(i===3?"redc":"accent")+'">'+x[1]+'</div><div class="foot">Según datos demo actuales</div></div>').join("");document.getElementById("recommendations").innerHTML=ps.length?ps.map(p=>{const d=state.decisions[p.id];return '<article class="rec"><div><h3>'+escapeHTML(p.name)+' <span class="sub">· '+escapeHTML(p.sku)+'</span></h3><p>'+escapeHTML(p.supplier)+' · '+(isFinite(p.c.cover)?num(p.c.cover)+' días de cobertura':'sin ventas')+' · plazo proveedor '+p.lead+' días</p><div class="recmeta">'+pill(p.c.status)+'<span class="pill neutral">Punto pedido: '+num(p.c.point)+'</span><span class="pill neutral">Entrante: '+p.incoming+'</span></div><p style="margin-top:8px;color:#b8cadd">Motivo: stock disponible + entrante ('+(p.stock+p.incoming)+') frente a demanda estimada durante plazo y colchón ('+num(p.c.point)+'). Objetivo: '+(p.lead+p.buffer+7)+' días de cobertura.</p></div><div class="recnum"><strong>+'+(p._override??p.c.qty)+'</strong><small>unidades sugeridas</small><div class="sub">'+money((p._override??p.c.qty)*p.cost)+'</div><div class="recactions">'+(d?'<button class="btn small ghost" data-undecide="'+p.id+'">Deshacer</button>':'<button class="btn small" data-editqty="'+p.id+'">Editar</button><button class="btn small" data-prepare-order="'+p.id+'">Preparar pedido</button><button class="btn small primary" data-approve="'+p.id+'">Revisada ✓</button>')+'</div></div></article>'}).join(""):'<div class="empty">No hay reposiciones sugeridas con los datos actuales.</div>'}
 function renderSuppliers(){
  const warehouse=state.warehouse;const warehouseName=document.getElementById("warehouseName"),warehouseMeta=document.getElementById("warehouseMeta"),configure=document.getElementById("configureWarehouse"),remove=document.getElementById("removeWarehouse");if(warehouseName)warehouseName.textContent=warehouse?.name||"Almacén principal sin configurar";if(warehouseMeta)warehouseMeta.textContent=warehouse?[(warehouse.address||"Dirección no indicada"),"WGS84 "+Number(warehouse.latitude).toFixed(5)+", "+Number(warehouse.longitude).toFixed(5),"Ubicación introducida manualmente"].join(" · "):"Añade una ubicación verificada para empezar a construir tu red logística";if(configure)configure.textContent=warehouse?"Editar almacén":"＋ Configurar almacén";if(remove)remove.classList.toggle("hidden",!warehouse);
- document.getElementById("supplierCards").innerHTML=state.suppliers.map(s=>{
+ const supplierQuery=(document.getElementById("supplierSearch")?.value||"").trim().toLocaleLowerCase("es");const visibleSuppliers=state.suppliers.filter(s=>!supplierQuery||(String(s.name||"")+" "+String(s.category||"")).toLocaleLowerCase("es").includes(supplierQuery));
+ document.getElementById("supplierCards").innerHTML=visibleSuppliers.map(s=>{
   const risk=Number(s.reliability)<85||(Number(s.orders)>0&&Number(s.late)/Number(s.orders)>=.2);
   const completed=(state.purchaseOrders||[]).filter(o=>o.supplier===s.name&&orderOutstanding(o)===0),dated=completed.filter(o=>o.expectedDate&&orderCompleteDate(o)),onTime=dated.length?dated.filter(o=>orderCompleteDate(o)<=o.expectedDate).length:null,actualLead=dated.map(o=>{const a=Date.parse(o.orderDate+"T00:00:00Z"),b=Date.parse(orderCompleteDate(o)+"T00:00:00Z");return Number.isFinite(a)&&Number.isFinite(b)?Math.max(0,(b-a)/86400000):null}).filter(x=>x!==null),avgActualLead=actualLead.length?actualLead.reduce((a,b)=>a+b,0)/actualLead.length:null;
   const hasGeo=s.latitude!==null&&s.latitude!==undefined&&s.longitude!==null&&s.longitude!==undefined&&s.latitude!==""&&s.longitude!=="";
@@ -1030,7 +1060,25 @@ function renderAnalytics(){
 function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll("#nav button").forEach(x=>{const active=x.dataset.view===v;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});document.getElementById("crumb").textContent=({overview:"Centro de mando",inventory:"Inventario",buy:"Plan de compra",suppliers:"Proveedores",insights:"Insights",simulator:"Simulador",data:"Data desk"})[v];if(v==="inventory")renderInventory();if(v==="simulator")renderScenario();if(v==="data")renderDataDesk();if(v==="suppliers"&&window.stockpulseRefreshMap)requestAnimationFrame(()=>window.stockpulseRefreshMap())}
 document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view)});
 document.addEventListener("click",e=>{const go=e.target.closest("[data-go]");if(go)showView(go.dataset.go);const a=e.target.closest("[data-adjust]");if(a)openAdjust(+a.dataset.adjust);const ed=e.target.closest("[data-edit]");if(ed)openProduct(+ed.dataset.edit);const ap=e.target.closest("[data-approve]");if(ap){state.decisions[ap.dataset.approve]="reviewed";state.history.push({type:"review",id:+ap.dataset.approve,date:new Date().toISOString()});save();toast("Recomendación marcada como revisada.")}const un=e.target.closest("[data-undecide]");if(un){delete state.decisions[un.dataset.undecide];state.history.push({type:"review_undone",id:+un.dataset.undecide,date:new Date().toISOString()});save();toast("Revisión deshecha.")}const eq=e.target.closest("[data-editqty]");if(eq)openQty(+eq.dataset.editqty);const po=e.target.closest("[data-prepare-order]");if(po)createPurchaseOrder(+po.dataset.prepareOrder)});
+
 document.getElementById("search").addEventListener("input",renderInventory);document.getElementById("categoryFilter").addEventListener("change",renderInventory);document.getElementById("statusFilter").addEventListener("change",renderInventory);
+document.getElementById("supplierSearch").addEventListener("input",renderSuppliers);
+(function initGlobalSearch(){
+ const input=document.getElementById("globalSearchInput"),results=document.getElementById("globalSearchResults"),wrap=document.getElementById("globalSearch");if(!input||!results||!wrap)return;
+ const close=()=>{results.classList.add("hidden");input.setAttribute("aria-expanded","false")},open=()=>{results.classList.remove("hidden");input.setAttribute("aria-expanded","true")};
+ const search=()=>{const q=input.value.trim().toLocaleLowerCase("es");if(!q){results.innerHTML='<div class="global-search-empty">Escribe un nombre, SKU o proveedor para buscar.</div>';open();return}
+ const products=state.products.filter(p=>(String(p.name)+" "+String(p.sku)).toLocaleLowerCase("es").includes(q)).slice(0,5),suppliers=state.suppliers.filter(s=>(String(s.name)+" "+String(s.category||"")).toLocaleLowerCase("es").includes(q)).slice(0,4);
+ const items=[...products.map(p=>({kind:"product",id:p.id,title:p.name,meta:p.sku+" · "+num(p.stock,0)+" uds. en stock"})),...suppliers.map(s=>({kind:"supplier",id:s.id,title:s.name,meta:"Proveedor · "+(s.category||"Sin categoría")}))];
+ results.innerHTML=items.length?items.map((x,i)=>'<button type="button" class="global-search-result" role="option" aria-selected="false" data-global-kind="'+x.kind+'" data-global-id="'+String(x.id).replace(/[^a-zA-Z0-9_-]/g,"")+'"><span class="global-result-icon">'+(x.kind==="product"?"▦":"⌁")+'</span><span><b>'+escapeHTML(x.title)+'</b><small>'+escapeHTML(x.meta)+'</small></span><kbd>'+(i+1)+'</kbd></button>').join(""):'<div class="global-search-empty">No se han encontrado coincidencias.</div>';open()};
+ input.addEventListener("input",search);input.addEventListener("focus",()=>{if(input.value.trim())search()});
+ input.addEventListener("keydown",e=>{if(e.key==="Escape"){close();input.blur()}if(e.key==="Enter"){const first=results.querySelector("[data-global-kind]");if(first){e.preventDefault();first.click()}}});
+ results.addEventListener("click",e=>{const item=e.target.closest("[data-global-kind]");if(!item)return;const kind=item.dataset.globalKind,id=item.dataset.globalId;
+ if(kind==="product"){const p=state.products.find(x=>String(x.id)===id);if(!p)return;showView("inventory");document.getElementById("search").value=p.sku;renderInventory();document.getElementById("search").focus()}
+ else{const s=state.suppliers.find(x=>String(x.id)===id);if(!s)return;showView("suppliers");document.getElementById("supplierSearch").value=s.name;renderSuppliers();document.getElementById("supplierSearch").focus()}
+ close();input.value=""});
+ document.addEventListener("click",e=>{if(!wrap.contains(e.target))close()});
+ document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();input.focus();input.select();search()}});
+})();
 function openModal(title,fields,onSave){
  modalAction=onSave;document.getElementById("modalTitle").textContent=title;
  document.getElementById("formFields").innerHTML=fields.map(f=>'<div class="formrow '+(f.full?"full":"")+'"><label for="f_'+escapeHTML(f.name)+'">'+escapeHTML(f.label)+'</label>'+(f.options?'<select class="field" id="f_'+escapeHTML(f.name)+'" name="'+escapeHTML(f.name)+'">'+f.options.map(o=>'<option'+(String(o)===String(f.value??"")?" selected":"")+'>'+escapeHTML(o)+'</option>').join("")+'</select>':'<input class="field" id="f_'+escapeHTML(f.name)+'" name="'+escapeHTML(f.name)+'" type="'+escapeHTML(f.type||"text")+'" '+(f.required===false?"":"required")+' value="'+escapeHTML(f.value??"")+'" placeholder="'+escapeHTML(f.placeholder||"")+'">')).join("");
