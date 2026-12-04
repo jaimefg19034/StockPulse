@@ -147,3 +147,7 @@ Cada recomendación de reposición ofrece ahora "Preparar pedido". La acción ab
 
 
 Las tarjetas de proveedores muestran ahora el rendimiento observado a partir de líneas de pedido completamente recibidas: porcentaje de entregas completas a tiempo, tamaño de muestra y plazo real medio cuando las fechas permiten calcularlo. Se mantiene separado de la fiabilidad, pedidos y retrasos declarados manualmente; no se mezclan ambos conjuntos de datos. Las líneas sin fecha prometida no entran en el denominador de puntualidad. La muestra y la comparabilidad de fechas siguen siendo importantes para interpretar el porcentaje.
+
+
+## Ventana temporal de tendencias — 4 de diciembre de 2026
+Los dos gráficos de ventas del panel principal comparten ahora una ventana de siete días coherente con la fuente: cuando hay historial importado, se anclan al final del periodo de cobertura declarado; si no hay una cobertura declarada, usan la última fecha válida de transacción. En modo demo siguen anclados al día actual. El subtítulo muestra el rango de fechas concreto y diferencia datos importados de demo. Así se evita que un Excel histórico aparezca como siete días recientes sin ventas por comparar fechas distintas. Esta corrección no verifica que el archivo importado esté completo ni sustituye la revisión de actualidad/calidad de datos. QA manual en navegador sigue pendiente.
