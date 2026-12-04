@@ -244,3 +244,10 @@
 
 - [x] Añadir enlace de salto al contenido, nombre accesible de navegación principal y `aria-current` dinámico para la sección activa.
 - [ ] Browser QA: recorrer todas las secciones con teclado/VoiceOver y verificar que el foco llega al contenido principal y el lector anuncia la sección activa.
+
+
+## 2026-12-04 — Rediseño visual futurista global
+- Aplicada una nueva dirección visual de mayor impacto en toda la aplicación: navegación lateral tipo centro de operaciones, superficies de cristal oscuro, acentos cian/menta, jerarquía tipográfica más marcada, métricas más grandes, paneles con profundidad, tablas y formularios con contraste reforzado y estados interactivos coherentes.
+- El rediseño alcanza dashboard, inventario, compras, proveedores, insights, simulador, Data Desk, modales y mapa; no se limita al mapa.
+- Mantiene la lógica funcional y los datos existentes: se ha añadido una capa de presentación CSS sin sustituir controladores ni estructuras de datos.
+- Pendiente de verificación visual real en navegador y dispositivos. El commit en GitHub no implica que exista una publicación web automática; confirmar despliegue/preview antes de validar el aspecto final.
