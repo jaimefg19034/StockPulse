@@ -200,3 +200,22 @@ Para accesibilidad, WCAG 2.2 AA requiere contraste de texto de 4.5:1 en texto no
 
 ### Límites y QA pendiente
 La búsqueda es local al estado cargado en este navegador; no consulta una base remota ni otros usuarios. No se han implementado sugerencias por IA ni indexación externa. La navegación global no sustituye filtros avanzados. Falta probar en Safari iOS/Chrome escritorio, nombres largos, duplicados, estados vacíos, teclado y VoiceOver. La calidad del diseño debe medirse con tareas reales y no por la cantidad de efectos visuales.
+
+
+## Vistas guardadas de inventario — 4 de diciembre de 2026
+
+### Investigación y decisión
+Las guías recientes de UX B2B coinciden en que los dashboards deben organizarse alrededor de tareas, excepciones y acciones, y que las vistas guardadas reducen trabajo repetitivo para usuarios recurrentes. La investigación de diseño de producto de octubre de 2026 destaca que las tablas deben facilitar encontrar, comparar, revisar y actuar sobre registros, y que las vistas guardadas ayudan a personalizar filtros y columnas: https://www.cosmos.studio/blog/b2b-saas-dashboard-design-patterns. Una guía de UX para B2B recomienda filtros y vistas guardadas para reducir esfuerzo en tareas recurrentes: https://b10.com.tr/en/insights/how-to-design-dashboard-ux-for-b2b-software/. Son fuentes de orientación, no evidencia de entrevistas con clientes de STOCKPULSE.
+
+### Implementación
+- El usuario puede guardar el estado actual de búsqueda, categoría y estado del inventario con un nombre propio.
+- Puede volver a aplicar o eliminar esas vistas desde la misma tabla.
+- Almacenamiento independiente en el navegador mediante localStorage; máximo 20 vistas y nombres de hasta 40 caracteres.
+- No se sincronizan entre dispositivos ni usuarios. Limpiar el almacenamiento del navegador las elimina.
+- El selector utiliza un diálogo nativo para nombrar una vista; puede sustituirse por un modal consistente si las pruebas lo justifican.
+
+### Hipótesis y medición
+Hipótesis: los usuarios que repiten búsquedas (por ejemplo, referencias críticas o una categoría concreta) completarán la revisión con menos pasos. Validar observando tareas: localizar SKU críticos, volver a una vista de categoría y cambiar filtros. Medir tiempo hasta primera referencia correcta, errores de filtro y número de interacciones. No asumir mejora sin pruebas.
+
+### QA pendiente
+Falta probar navegadores, móvil, almacenamiento lleno/bloqueado, nombres duplicados y lector de pantalla.
