@@ -215,3 +215,11 @@
 - [x] Mantener el gráfico demo anclado al día actual.
 - [x] Mostrar en ambos gráficos el rango de fechas exacto y distinguir ventas importadas de datos demo.
 - [ ] Browser QA: importar un historial antiguo, comprobar que ambos gráficos muestran los últimos siete días de su periodo y no siete días actuales vacíos; repetir con cobertura actual, historial sin cobertura declarada, fechas no válidas y estado demo.
+
+
+## Diagnóstico de inventario por SKU — 4 de diciembre de 2026
+- [x] Añadir tabla por referencia con unidades observadas en el periodo, demanda diaria utilizada, cobertura estimada y capital a coste.
+- [x] Diferenciar historial completo declarado, ventas observadas con cobertura parcial, ausencia de evidencia y SKU sin ventas en un periodo completo declarado.
+- [x] No etiquetar el cálculo como rotación histórica: no existen snapshots de stock medio.
+- [x] Añadir hoja "Diagnóstico SKU" al informe Excel, manteniendo explícitamente el estado no verificado.
+- [ ] Browser QA: validar importación all-SKU, cobertura completa por SKU, cobertura parcial, SKU ausente, SKU con línea de cantidad cero y SKU sin historial; revisar la hoja XLSX con Excel/LibreOffice.
