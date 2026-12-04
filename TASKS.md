@@ -233,3 +233,11 @@
 
 - [x] Corregir separadores literales `\\n` que se habían quedado dentro de dos bloques de reglas CSS; normalizados como saltos de línea reales para que los selectores del centro de alertas y la visualización de red se interpreten correctamente.
 - [ ] Browser QA: comprobar visualmente la red logística y el centro de alertas en escritorio y móvil después de la limpieza CSS.
+
+
+## Sistema visual unificado v3 — 4 de diciembre de 2026
+- [x] Consolidar superficies, jerarquía tipográfica, estados interactivos y tokens de interfaz para dashboard, inventario, compras, proveedores, simulador, datos e insights.
+- [x] Corregir la cuadrícula de métricas para que pase a dos columnas en tablet/móvil; apilar dashboards analíticos y tarjetas de proveedores en pantallas estrechas.
+- [x] Mejorar formularios, foco visible, estados deshabilitados, diálogos, tablas desplazables y áreas táctiles.
+- [ ] Browser QA visual: 1440 px, 1024 px, 390 px y 320 px; revisar scroll horizontal de tablas, navegación inferior, modales con teclado iOS, mapa y paneles analíticos.
+- [ ] Auditoría real WCAG 2.2 AA: medir contraste de texto/controles, comprobar teclado y VoiceOver; no declarar conformidad hasta completar las pruebas.
