@@ -735,6 +735,20 @@ tbody tr:hover{background:#1b3d514d}
 @media(max-width:700px){.topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:20px}.crumb{grid-column:1;grid-row:1}.topright{grid-column:2;grid-row:1;gap:6px}.global-search{grid-column:1/-1;grid-row:2;width:100%;height:44px}.supplier-directory>.toolbar{align-items:stretch;flex-direction:column}.supplier-directory .search{max-width:none;width:100%}.supplier{min-height:0}}
 @media(max-width:380px){.topright .avatar{display:none}.global-search input{font-size:10px}}
 
+
+/* SAVED VIEWS — repeatable inventory workflows */
+.inventory-workspace{overflow:hidden}
+.saved-viewbar{display:flex;align-items:center;gap:9px;padding:12px 16px;border-top:1px solid #20394c;border-bottom:1px solid #20394c;background:linear-gradient(90deg,#0d1d2c,#0b1926)}
+.saved-view-copy{display:flex;flex-direction:column;gap:3px;margin-right:auto;min-width:145px}
+.saved-view-copy b{font-size:10px;color:#dcecf6;font-weight:650}
+.saved-view-copy small{font-size:9px;color:#819bad}
+.saved-viewbar .field{max-width:210px;min-width:140px}
+.saved-viewbar .btn{white-space:nowrap}
+.saved-viewbar .btn:disabled{opacity:.38;cursor:not-allowed}
+.inventory-filters{padding-bottom:13px}
+@media(max-width:760px){.saved-viewbar{flex-wrap:wrap}.saved-view-copy{flex:1 0 100%;margin-bottom:2px}.saved-viewbar .field{flex:1;max-width:none;min-width:0}.saved-viewbar .btn{flex:1}}
+@media(max-width:390px){.saved-viewbar{gap:7px;padding:11px}.saved-viewbar .btn{font-size:9px;padding:8px 9px}}
+
 </style>
 </head>
 <body>
@@ -781,7 +795,7 @@ tbody tr:hover{background:#1b3d514d}
 </section>
 <section class="view" id="view-inventory">
 <div class="hero"><div><div class="eyebrow">Stock intelligence / 02</div><h1>Inventario</h1><p>Una vista operativa de cada referencia, su demanda y su riesgo de reposición.</p></div><div class="actions"><button class="btn" id="exportInventory">↓ CSV</button><button class="btn primary" id="addProduct">＋ Nuevo producto</button></div></div>
-<div class="panel"><div class="toolbar"><input class="field search" id="search" placeholder="Buscar SKU o producto…"><select class="field select" id="categoryFilter"><option value="">Todas las categorías</option></select><select class="field select" id="statusFilter"><option value="">Todos los estados</option><option value="critical">Crítico</option><option value="reorder">Reponer pronto</option><option value="healthy">Saludable</option><option value="excess">Exceso</option></select><span class="sub" id="inventoryCount"></span></div><div class="tablewrap"><table><thead><tr><th>Producto / SKU</th><th>Categoría</th><th>Stock</th><th>Demanda/día</th><th>Cobertura</th><th>Reposición</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div>
+<div class="panel inventory-workspace"><div class="toolbar inventory-filters"><input class="field search" id="search" placeholder="Buscar SKU o producto…" aria-label="Buscar producto o SKU"><select class="field select" id="categoryFilter" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select><select class="field select" id="statusFilter" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="critical">Crítico</option><option value="reorder">Reponer pronto</option><option value="healthy">Saludable</option><option value="excess">Exceso</option></select><span class="sub" id="inventoryCount"></span></div><div class="saved-viewbar"><div class="saved-view-copy"><b>Vistas guardadas</b><small>Conserva tus filtros habituales en este navegador</small></div><select class="field select" id="savedInventoryView" aria-label="Seleccionar vista guardada"><option value="">Vista actual</option></select><button class="btn small" id="saveInventoryView" type="button">＋ Guardar vista</button><button class="btn small ghost" id="deleteInventoryView" type="button" disabled>Eliminar</button></div><div class="tablewrap"><table><thead><tr><th>Producto / SKU</th><th>Categoría</th><th>Stock</th><th>Demanda/día</th><th>Cobertura</th><th>Reposición</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div>
 <div class="notice">Las estimaciones usan datos ficticios y reglas transparentes. Comprueba siempre los datos físicos antes de realizar un pedido.</div>
 </section>
 <section class="view" id="view-buy">
@@ -1061,7 +1075,20 @@ function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.t
 document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view)});
 document.addEventListener("click",e=>{const go=e.target.closest("[data-go]");if(go)showView(go.dataset.go);const a=e.target.closest("[data-adjust]");if(a)openAdjust(+a.dataset.adjust);const ed=e.target.closest("[data-edit]");if(ed)openProduct(+ed.dataset.edit);const ap=e.target.closest("[data-approve]");if(ap){state.decisions[ap.dataset.approve]="reviewed";state.history.push({type:"review",id:+ap.dataset.approve,date:new Date().toISOString()});save();toast("Recomendación marcada como revisada.")}const un=e.target.closest("[data-undecide]");if(un){delete state.decisions[un.dataset.undecide];state.history.push({type:"review_undone",id:+un.dataset.undecide,date:new Date().toISOString()});save();toast("Revisión deshecha.")}const eq=e.target.closest("[data-editqty]");if(eq)openQty(+eq.dataset.editqty);const po=e.target.closest("[data-prepare-order]");if(po)createPurchaseOrder(+po.dataset.prepareOrder)});
 
+
 document.getElementById("search").addEventListener("input",renderInventory);document.getElementById("categoryFilter").addEventListener("change",renderInventory);document.getElementById("statusFilter").addEventListener("change",renderInventory);
+(function initSavedInventoryViews(){
+ const key="stockpulse_inventory_views_v1",picker=document.getElementById("savedInventoryView"),saveBtn=document.getElementById("saveInventoryView"),deleteBtn=document.getElementById("deleteInventoryView");
+ if(!picker||!saveBtn||!deleteBtn)return;
+ const read=()=>{try{const x=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(x)?x.filter(v=>v&&typeof v.name==="string"&&v.filters&&typeof v.filters==="object").slice(0,20):[]}catch(e){return []}};
+ const write=items=>{try{localStorage.setItem(key,JSON.stringify(items));return true}catch(e){toast("No se pudieron guardar las vistas en este navegador.");return false}};
+ const refresh=selected=>{const views=read();picker.innerHTML='<option value="">Vista actual</option>'+views.map((v,i)=>'<option value="'+i+'">'+escapeHTML(v.name)+'</option>').join("");picker.value=selected??"";deleteBtn.disabled=picker.value===""};
+ const capture=()=>({q:document.getElementById("search").value||"",category:document.getElementById("categoryFilter").value||"",status:document.getElementById("statusFilter").value||""});
+ picker.addEventListener("change",()=>{const v=read()[Number(picker.value)];if(!v){deleteBtn.disabled=true;return}const f=v.filters;document.getElementById("search").value=String(f.q||"");document.getElementById("categoryFilter").value=String(f.category||"");document.getElementById("statusFilter").value=String(f.status||"");deleteBtn.disabled=false;renderInventory()});
+ saveBtn.addEventListener("click",()=>{const name=window.prompt("Nombre para esta vista (ej. Riesgo de rotura):");if(name===null)return;const clean=name.trim().slice(0,40);if(!clean){toast("Escribe un nombre para guardar la vista.");return}const views=read();if(views.length>=20){toast("Has alcanzado el límite de 20 vistas guardadas.");return}if(views.some(v=>v.name.toLocaleLowerCase("es")===clean.toLocaleLowerCase("es"))){toast("Ya existe una vista con ese nombre.");return}views.push({name:clean,filters:capture()});if(write(views)){refresh(String(views.length-1));toast("Vista guardada en este navegador.")}});
+ deleteBtn.addEventListener("click",()=>{const index=Number(picker.value);if(!picker.value)return;const views=read();if(!views[index])return;views.splice(index,1);if(write(views)){refresh("");toast("Vista eliminada.")}});
+ refresh("");
+})();
 document.getElementById("supplierSearch").addEventListener("input",renderSuppliers);
 (function initGlobalSearch(){
  const input=document.getElementById("globalSearchInput"),results=document.getElementById("globalSearchResults"),wrap=document.getElementById("globalSearch");if(!input||!results||!wrap)return;
