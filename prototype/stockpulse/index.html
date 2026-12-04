@@ -20,7 +20,7 @@ body{background:radial-gradient(ellipse at 74% -12%,#174b60 0,transparent 32%),r
 .nav button{border-radius:9px;padding:12px}.nav button.active{background:linear-gradient(100deg,#123047,#10243a);border-color:#2b5968;box-shadow:inset 2px 0 #55e5e1,0 8px 22px #0003}
 .main{max-width:1700px;padding-top:22px}
 .topbar{padding:0 0 15px;border-bottom:1px solid #1b2b3d;margin-bottom:27px}
-.topright{gap:12px}.demo{background:#10261f;border-color:#41664d;color:#c8f36a}
+.topright{gap:12px}.demo{background:#10261f;border-color:#41664d;color:#c8f36a}.demo.imported{background:#102b32;border-color:#36727a;color:#8ef0e5}
 .hero{margin-bottom:25px}.hero h1{font-size:clamp(31px,3.3vw,48px);font-weight:760;letter-spacing:-.065em}
 .eyebrow{font-size:9px;letter-spacing:.25em}
 .metric{background:linear-gradient(145deg,#12253a,#0b1522 80%);border-color:#233c53;box-shadow:0 12px 30px #0002;min-height:116px}
@@ -412,10 +412,10 @@ tbody tr:hover{background:#19314955}
 <button data-view="simulator"><span class="ico">⌁</span>Simulador</button>
 <button data-view="data"><span class="ico">▤</span>Data desk</button>
 </nav></div>
-<div class="sidebottom"><div class="statusbox"><div class="statusline"><i class="dot"></i> MOTOR DE DECISIONES ACTIVO</div><p>Datos locales de demostración. Última actualización: ahora.</p></div></div>
+<div class="sidebottom"><div class="statusbox"><div class="statusline"><i class="dot"></i> MOTOR DE DECISIONES ACTIVO</div><p>Cálculos en este dispositivo · sin sincronización en la nube.</p></div></div>
 </aside>
 <main class="main">
-<div class="topbar"><div class="crumb">Workspace <span style="color:#425a74">/</span> <b id="crumb">Centro de mando</b></div><div class="topright"><span class="demo">● DEMO · DATOS FICTICIOS</span><button class="btn small ghost" id="resetDemoTop">↺ Reset</button><div class="avatar">SP</div></div></div>
+<div class="topbar"><div class="crumb">Workspace <span style="color:#425a74">/</span> <b id="crumb">Centro de mando</b></div><div class="topright"><span class="demo" id="workspaceSourceBadge" title="Origen de los datos del espacio de trabajo">● INVENTARIO DEMO</span><button class="btn small ghost" id="resetDemoTop">↺ Reset</button><div class="avatar">SP</div></div></div>
 <section class="view active" id="view-overview">
 <div class="hero"><div><div class="eyebrow">Operational intelligence / 01</div><h1>Tu stock. Bajo control.</h1><p>Deja de adivinar qué comprar. Detecta riesgos, libera capital y convierte tus datos en decisiones claras.</p></div><div class="actions"><button class="btn ghost" id="exportOverview">↓ Exportar datos</button><button class="btn primary" id="quickAdd">＋ Añadir producto</button></div></div>
 <div class="intel-strip" id="dataQuality" aria-live="polite">
@@ -602,7 +602,7 @@ function label(s){return ({critical:"Crítico",reorder:"Reponer pronto",healthy:
 function pill(s){return '<span class="pill '+(s==="critical"?"bad":s==="reorder"||s==="excess"?"warn":"good")+'">'+label(s)+'</span>'}
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
 function euro(n){return money(n)}
-function render(){renderMetrics();renderAlerts();renderOverview();renderInventory();renderBuy();renderSuppliers();renderPurchasing();if(window.stockpulseRefreshMap)window.stockpulseRefreshMap();renderInsights();renderAnalytics();renderActivity();if(document.getElementById("view-simulator").classList.contains("active"))renderScenario()}
+function renderSourceBadge(){const badge=document.getElementById("workspaceSourceBadge");if(!badge)return;const events=Array.isArray(state.history)?state.history:[],inventoryImported=events.some(e=>e.type==="csv_import"),salesImported=Array.isArray(state.salesHistory)&&state.salesHistory.length>0;const parts=[inventoryImported?"INVENTARIO IMPORTADO":"INVENTARIO DEMO"];if(salesImported)parts.push("VENTAS IMPORTADAS");badge.textContent="● "+parts.join(" · ");badge.title=(inventoryImported?"El catálogo contiene una importación de inventario registrada.":"El catálogo sigue basado en los datos de demostración.")+(salesImported?" Hay historial de ventas importado.":" No hay historial de ventas importado.");badge.classList.toggle("imported",inventoryImported||salesImported)}\nfunction render(){renderSourceBadge();renderMetrics();renderAlerts();renderOverview();renderInventory();renderBuy();renderSuppliers();renderPurchasing();if(window.stockpulseRefreshMap)window.stockpulseRefreshMap();renderInsights();renderAnalytics();renderActivity();if(document.getElementById("view-simulator").classList.contains("active"))renderScenario()}
 function renderMetrics(){const ps=state.products;const value=ps.reduce((a,p)=>a+p.stock*p.cost,0);const critical=ps.filter(p=>calc(p).status==="critical").length;const excess=ps.filter(p=>calc(p).status==="excess").reduce((a,p)=>a+p.stock*p.cost,0);const recs=ps.filter(p=>calc(p).qty>0&&!state.decisions[p.id]).length;document.getElementById("metrics").innerHTML=[
 ["VALOR DE INVENTARIO",money(value),"Coste estimado de existencias","accent"],["RIESGO DE ROTURA",critical,"Referencias en nivel crítico","redc"],["CAPITAL EN EXCESO",money(excess),"Productos con cobertura > 90 días","warnc"],["DECISIONES PENDIENTES",recs,"Reposiciones por revisar","accent"]
 ].map(x=>'<div class="metric"><div class="label">'+x[0]+'</div><div class="value '+x[3]+'">'+x[1]+'</div><div class="foot">'+x[2]+'</div></div>').join("")}
