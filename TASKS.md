@@ -251,3 +251,15 @@
 - El rediseño alcanza dashboard, inventario, compras, proveedores, insights, simulador, Data Desk, modales y mapa; no se limita al mapa.
 - Mantiene la lógica funcional y los datos existentes: se ha añadido una capa de presentación CSS sin sustituir controladores ni estructuras de datos.
 - Pendiente de verificación visual real en navegador y dispositivos. El commit en GitHub no implica que exista una publicación web automática; confirmar despliegue/preview antes de validar el aspecto final.
+
+
+## 2026-12-04 — Navegación y búsqueda global
+- [x] Añadir búsqueda global de productos, SKU y proveedores desde la cabecera.
+- [x] Permitir abrir una referencia directamente en Inventario con el SKU filtrado, o localizar un proveedor en su directorio.
+- [x] Incorporar acceso rápido con Ctrl/⌘ + K, cierre con Escape, resultados vacíos y etiquetas accesibles.
+- [x] Añadir filtro por nombre/categoría en el directorio de proveedores y mantener la consulta al volver a renderizar.
+- [x] Adaptar la cabecera y el directorio a escritorio, tablet y móvil.
+- [x] Ampliar el quality gate estático para exigir la presencia de la búsqueda y el filtro.
+- [ ] Browser QA: probar Ctrl/⌘ + K, Enter, Escape, clic fuera, resultados sin coincidencias, IDs de producto, proveedores con nombres repetidos y anchos 1440/1024/390/320 px.
+- [ ] Validar el combobox/listbox con teclado y VoiceOver; la semántica añadida requiere comprobación con lector real.
+- [ ] No declarar el rediseño visual terminado hasta comparar capturas reales de navegador con los mockups de referencia.
