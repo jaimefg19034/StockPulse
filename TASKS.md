@@ -241,3 +241,6 @@
 - [x] Mejorar formularios, foco visible, estados deshabilitados, diálogos, tablas desplazables y áreas táctiles.
 - [ ] Browser QA visual: 1440 px, 1024 px, 390 px y 320 px; revisar scroll horizontal de tablas, navegación inferior, modales con teclado iOS, mapa y paneles analíticos.
 - [ ] Auditoría real WCAG 2.2 AA: medir contraste de texto/controles, comprobar teclado y VoiceOver; no declarar conformidad hasta completar las pruebas.
+
+- [x] Añadir enlace de salto al contenido, nombre accesible de navegación principal y `aria-current` dinámico para la sección activa.
+- [ ] Browser QA: recorrer todas las secciones con teclado/VoiceOver y verificar que el foco llega al contenido principal y el lector anuncia la sección activa.
