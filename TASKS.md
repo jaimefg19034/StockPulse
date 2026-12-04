@@ -229,3 +229,7 @@
 - [x] Sustituir la etiqueta DEMO fija por un indicador dinámico que diferencia inventario importado de demostración e historial de ventas importado.
 - [x] Aclarar en el panel lateral que el procesamiento se realiza en el dispositivo y que no existe sincronización en la nube.
 - [ ] Browser QA: importar solo inventario, solo ventas y ambos; comprobar etiqueta, título accesible, restauración de backup y reinicio demo.
+
+
+- [x] Corregir separadores literales `\\n` que se habían quedado dentro de dos bloques de reglas CSS; normalizados como saltos de línea reales para que los selectores del centro de alertas y la visualización de red se interpreten correctamente.
+- [ ] Browser QA: comprobar visualmente la red logística y el centro de alertas en escritorio y móvil después de la limpieza CSS.
