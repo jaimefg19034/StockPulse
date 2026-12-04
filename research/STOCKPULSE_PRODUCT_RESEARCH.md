@@ -167,3 +167,10 @@ Outstanding validation: manually test hub create/edit/remove, persistence across
 
 
 The primary hub's coordinate pair is now checked during backup restore, and the general workbook export includes a dedicated warehouse worksheet plus supplier latitude/longitude columns. Older backups without a hub remain accepted. This matters because a map location is operational master data and should survive workspace recovery/export, not exist only in the current browser session. Actual spreadsheet round-trip compatibility and restore edge cases remain untested in a browser.
+
+
+## Coherencia visual transversal y accesibilidad — 4 de diciembre de 2026
+
+Se añadió una capa visual final para reducir divergencias entre dashboard, inventario, compras, proveedores, simulador, importación de datos e insights. Unifica superficies oscuras, bordes, jerarquía, estados de foco, controles, formularios, tablas y diálogos. En pantallas estrechas las métricas pasan a dos columnas y los paneles analíticos y tarjetas de proveedores se apilan; las tablas conservan desplazamiento horizontal dentro de su contenedor para no comprimir columnas críticas. Se refuerzan estados disabled, focus-visible y objetivos táctiles.
+
+La revisión toma como criterios de diseño WCAG 2.2: contraste mínimo de 4.5:1 para texto normal y 3:1 para componentes/gráficos relevantes; no depender solo del color; navegación por teclado; reflow sin pérdida de contenido; foco visible. Referencias: https://www.w3.org/TR/WCAG22/ y https://www.w3.org/TR/WCAG22/#contrast-minimum . La implementación CSS no demuestra conformidad: faltan mediciones de contraste, pruebas de teclado, VoiceOver y validación visual en navegadores reales. Los cuadros de tabla pueden requerir desplazamiento horizontal por su naturaleza de datos densos.
