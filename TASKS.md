@@ -263,3 +263,13 @@
 - [ ] Browser QA: probar Ctrl/⌘ + K, Enter, Escape, clic fuera, resultados sin coincidencias, IDs de producto, proveedores con nombres repetidos y anchos 1440/1024/390/320 px.
 - [ ] Validar el combobox/listbox con teclado y VoiceOver; la semántica añadida requiere comprobación con lector real.
 - [ ] No declarar el rediseño visual terminado hasta comparar capturas reales de navegador con los mockups de referencia.
+
+
+## 2026-12-04 — Vistas de inventario guardadas
+- [x] Añadir selector de vistas guardadas a la tabla de inventario.
+- [x] Permitir guardar los filtros actuales de texto, categoría y estado con nombre personalizado.
+- [x] Permitir recuperar o eliminar vistas.
+- [x] Persistir las vistas en localStorage separado del inventario y limitar el máximo a 20.
+- [x] Escapar nombres guardados y adaptar la barra a escritorio y móvil.
+- [x] Añadir marcadores al quality gate estático.
+- [ ] Browser QA: guardar, aplicar, eliminar, duplicados, cancelar el diálogo de nombre, storage bloqueado/lleno, filtros con categorías cambiantes, caracteres especiales y móvil 320–390 px.
