@@ -497,24 +497,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .view.active{animation:none}
 }
 
-</style>
+\n/* Keyboard access and navigation semantics */\n.skip-link{position:fixed;z-index:1000;top:10px;left:10px;padding:11px 15px;border:1px solid #63e4e6;border-radius:9px;background:#102b3b;color:#efffff;font-size:12px;font-weight:800;transform:translateY(-160%);transition:transform .16s}.skip-link:focus{transform:translateY(0);outline:2px solid #b5fff8;outline-offset:3px}#mainContent:focus{outline:none}\n</style>
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Saltar al contenido principal</a>
 <div class="shell">
 <aside class="side">
 <div class="brand"><div class="logo">S</div><div><b>STOCKPULSE</b><small>INVENTORY INTELLIGENCE</small></div></div>
-<div><div class="navlabel">WORKSPACE</div><nav class="nav" id="nav">
-<button class="active" data-view="overview"><span class="ico">◈</span>Centro de mando</button>
-<button data-view="inventory"><span class="ico">▦</span>Inventario</button>
-<button data-view="buy"><span class="ico">↗</span>Plan de compra</button>
-<button data-view="suppliers"><span class="ico">⌁</span>Proveedores</button>
-<button data-view="insights"><span class="ico">⌗</span>Insights</button>
-<button data-view="simulator"><span class="ico">⌁</span>Simulador</button>
-<button data-view="data"><span class="ico">▤</span>Data desk</button>
+<div><div class="navlabel">WORKSPACE</div><nav class="nav" id="nav" aria-label="Navegación principal">
+<button class="active" data-view="overview" aria-controls="view-overview" aria-current="page"><span class="ico" aria-hidden="true">◈</span>Centro de mando</button>
+<button data-view="inventory" aria-controls="view-inventory"><span class="ico" aria-hidden="true">▦</span>Inventario</button>
+<button data-view="buy" aria-controls="view-buy"><span class="ico" aria-hidden="true">↗</span>Plan de compra</button>
+<button data-view="suppliers" aria-controls="view-suppliers"><span class="ico" aria-hidden="true">⌁</span>Proveedores</button>
+<button data-view="insights" aria-controls="view-insights"><span class="ico" aria-hidden="true">⌗</span>Insights</button>
+<button data-view="simulator" aria-controls="view-simulator"><span class="ico" aria-hidden="true">⌁</span>Simulador</button>
+<button data-view="data" aria-controls="view-data"><span class="ico" aria-hidden="true">▤</span>Data desk</button>
 </nav></div>
 <div class="sidebottom"><div class="statusbox"><div class="statusline"><i class="dot"></i> MOTOR DE DECISIONES ACTIVO</div><p>Cálculos en este dispositivo · sin sincronización en la nube.</p></div></div>
 </aside>
-<main class="main">
+<main class="main" id="mainContent" tabindex="-1">
 <div class="topbar"><div class="crumb">Workspace <span style="color:#425a74">/</span> <b id="crumb">Centro de mando</b></div><div class="topright"><span class="demo" id="workspaceSourceBadge" title="Origen de los datos del espacio de trabajo">● INVENTARIO DEMO</span><button class="btn small ghost" id="resetDemoTop">↺ Reset</button><div class="avatar">SP</div></div></div>
 <section class="view active" id="view-overview">
 <div class="hero"><div><div class="eyebrow">Operational intelligence / 01</div><h1>Tu stock. Bajo control.</h1><p>Deja de adivinar qué comprar. Detecta riesgos, libera capital y convierte tus datos en decisiones claras.</p></div><div class="actions"><button class="btn ghost" id="exportOverview">↓ Exportar datos</button><button class="btn primary" id="quickAdd">＋ Añadir producto</button></div></div>
@@ -817,7 +818,7 @@ function renderAnalytics(){
  document.getElementById("mapSupplierCount").textContent=String(Math.min(state.suppliers.length,4)+1).padStart(2,"0");
 }
 
-function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===v));document.getElementById("crumb").textContent=({overview:"Centro de mando",inventory:"Inventario",buy:"Plan de compra",suppliers:"Proveedores",insights:"Insights",simulator:"Simulador",data:"Data desk"})[v];if(v==="inventory")renderInventory();if(v==="simulator")renderScenario();if(v==="data")renderDataDesk();if(v==="suppliers"&&window.stockpulseRefreshMap)requestAnimationFrame(()=>window.stockpulseRefreshMap())}
+function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll("#nav button").forEach(x=>{const active=x.dataset.view===v;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});document.getElementById("crumb").textContent=({overview:"Centro de mando",inventory:"Inventario",buy:"Plan de compra",suppliers:"Proveedores",insights:"Insights",simulator:"Simulador",data:"Data desk"})[v];if(v==="inventory")renderInventory();if(v==="simulator")renderScenario();if(v==="data")renderDataDesk();if(v==="suppliers"&&window.stockpulseRefreshMap)requestAnimationFrame(()=>window.stockpulseRefreshMap())}
 document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view)});
 document.addEventListener("click",e=>{const go=e.target.closest("[data-go]");if(go)showView(go.dataset.go);const a=e.target.closest("[data-adjust]");if(a)openAdjust(+a.dataset.adjust);const ed=e.target.closest("[data-edit]");if(ed)openProduct(+ed.dataset.edit);const ap=e.target.closest("[data-approve]");if(ap){state.decisions[ap.dataset.approve]="reviewed";state.history.push({type:"review",id:+ap.dataset.approve,date:new Date().toISOString()});save();toast("Recomendación marcada como revisada.")}const un=e.target.closest("[data-undecide]");if(un){delete state.decisions[un.dataset.undecide];state.history.push({type:"review_undone",id:+un.dataset.undecide,date:new Date().toISOString()});save();toast("Revisión deshecha.")}const eq=e.target.closest("[data-editqty]");if(eq)openQty(+eq.dataset.editqty);const po=e.target.closest("[data-prepare-order]");if(po)createPurchaseOrder(+po.dataset.prepareOrder)});
 document.getElementById("search").addEventListener("input",renderInventory);document.getElementById("categoryFilter").addEventListener("change",renderInventory);document.getElementById("statusFilter").addEventListener("change",renderInventory);
