@@ -219,3 +219,19 @@ Hipótesis: los usuarios que repiten búsquedas (por ejemplo, referencias críti
 
 ### QA pendiente
 Falta probar navegadores, móvil, almacenamiento lleno/bloqueado, nombres duplicados y lector de pantalla.
+
+
+## Alertas operativas con drill-through — 4 de diciembre de 2026
+
+### Hallazgo
+Una alerta solo es operativa si permite llegar al registro que explica el problema. La investigación reciente sobre inventario recomienda priorizar excepciones accionables y conservar el contexto de SKU, ubicación, suministro y demanda al profundizar: https://inventorycontroller.org/inventory-dashboard-daily-exception-queue. La documentación de producto de Netstock separa el dashboard diario de los informes analíticos y utiliza listas de excepciones para llevar al usuario a los elementos que más contribuyen al problema: https://help.netstock.com/en/articles/12136304-dashboard-kpis-explained.
+
+### Cambio
+- Las alertas de producto abren Inventario con el SKU exacto filtrado y limpian los filtros incompatibles anteriores.
+- Las alertas de proveedor abren el directorio con el nombre del proveedor filtrado.
+- Los textos y valores dinámicos se escapan antes de insertarse en el HTML.
+
+### Límites y validación
+- El filtro de proveedor usa nombre, por lo que nombres duplicados pueden mostrar más de un registro; conviene migrar a identificadores internos en una siguiente iteración.
+- No se registra una resolución ni se asigna responsable; el drill-through solo reduce el salto entre señal y registro.
+- QA real de navegador, teclado y móvil sigue pendiente. La calidad del dato importado continúa siendo responsabilidad del usuario.
