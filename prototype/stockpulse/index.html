@@ -1180,7 +1180,7 @@ function editSale(id){
   if(!next){toast("No se encuentra el producto seleccionado.");return false}
   if(!Number.isInteger(qty)||qty<1){toast("Introduce al menos una unidad.");return false}
   if(!Number.isFinite(price)||price<0){toast("Introduce un precio válido.");return false}
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)){toast("Selecciona una fecha válida.");return false}
+  if(date.length!==10||date[4]!=="-"||date[7]!=="-"||!Number.isFinite(Date.parse(date+"T00:00:00"))){toast("Selecciona una fecha válida.");return false}
   const same=!!current&&String(current.id)===String(next.id),available=Number(next.stock||0)+(sale.stockApplied&&same?Number(sale.quantity||0):0);
   if(qty>available){toast("Stock insuficiente: hay "+num(available,0)+" unidades disponibles para esta edición.");return false}
   if(sale.stockApplied&&current){const before=Number(current.stock)||0;current.stock=before+Number(sale.quantity||0);recordStockMovement(current,before,current.stock,"stock_return","Reversión para editar venta",sale.ref,sale.date)}
