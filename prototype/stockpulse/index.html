@@ -1416,7 +1416,7 @@ function renderPurchasing(){
 }
 function createPurchaseOrder(productId){
  if(!state.products.length||!state.suppliers.length){toast("Añade al menos un producto y un proveedor.");return}
- const selected=productId?state.products.find(p=>p.id===productId):null;if(productId&&!selected){toast("No se encuentra el producto seleccionado.");return}const matchedSupplier=selected?state.suppliers.find(s=>s.name===selected.supplier):null;if(selected&&!matchedSupplier){toast("Asigna primero un proveedor registrado al producto para preparar el pedido.");return}
+ const selected=productId!==undefined&&productId!==null&&productId!==""?state.products.find(p=>String(p.id)===String(productId)):null;if(productId&&!selected){toast("No se encuentra el producto seleccionado.");return}const matchedSupplier=selected?state.suppliers.find(s=>s.name===selected.supplier):null;if(selected&&!matchedSupplier){toast("Asigna primero un proveedor registrado al producto para preparar el pedido.");return}
  const ref="PO-"+isoToday().replaceAll("-","")+"-"+String(Date.now()).slice(-5);
  openModal(selected?"Preparar pedido · "+selected.name:"Registrar línea de pedido",[
   {name:"orderRef",label:"Referencia del pedido",value:ref},
@@ -1427,7 +1427,7 @@ function createPurchaseOrder(productId){
   {name:"expectedDate",label:"Fecha prometida",type:"date",value:isoToday()},
   {name:"unitCost",label:"Coste unitario (€)",type:"number",value:selected?.cost??0}
  ],d=>{const qty=Number(d.quantity),cost=Number(d.unitCost),product=state.products.find(p=>p.sku===d.sku),supplier=state.suppliers.find(x=>x.name===d.supplier);
-  if(!d.orderRef.trim()||!product||!supplier||!Number.isInteger(qty)||qty<=0||!Number.isFinite(cost)||cost<0||!d.orderDate||!d.expectedDate||d.expectedDate<d.orderDate||state.purchaseOrders.some(o=>o.orderRef.trim().toLowerCase()===d.orderRef.trim().toLowerCase()&&o.sku===product.sku)){toast("Pedido no guardado: revisa referencia, SKU, cantidades, coste, fechas y que no exista ya esa referencia para el SKU.");return}
+  if(!d.orderRef.trim()||!product||!supplier||!Number.isInteger(qty)||qty<=0||!Number.isFinite(cost)||cost<0||!d.orderDate||!d.expectedDate||d.expectedDate<d.orderDate||state.purchaseOrders.some(o=>o.orderRef.trim().toLowerCase()===d.orderRef.trim().toLowerCase()&&o.sku===product.sku)){toast("Pedido no guardado: revisa referencia, SKU, cantidades, coste, fechas y que no exista ya esa referencia para el SKU.");return false}
   const o={id:"po_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),orderRef:d.orderRef.trim(),supplier:d.supplier,sku:product.sku,productName:product.name,quantity:qty,receivedQty:0,acceptedQty:0,unitCost:cost,orderDate:d.orderDate,expectedDate:d.expectedDate,receipts:[]};
   state.purchaseOrders.push(o);product.incoming=Number(product.incoming||0)+qty;state.history.push({type:"purchase_order_added",name:o.orderRef+" · "+o.sku,detail:qty+" unidades · "+o.supplier,date:new Date().toISOString()});toast("Pedido registrado. El stock disponible no ha cambiado.");
  });
