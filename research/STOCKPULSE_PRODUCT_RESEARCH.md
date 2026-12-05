@@ -235,3 +235,21 @@ Una alerta solo es operativa si permite llegar al registro que explica el proble
 - El filtro de proveedor usa nombre, por lo que nombres duplicados pueden mostrar más de un registro; conviene migrar a identificadores internos en una siguiente iteración.
 - No se registra una resolución ni se asigna responsable; el drill-through solo reduce el salto entre señal y registro.
 - QA real de navegador, teclado y móvil sigue pendiente. La calidad del dato importado continúa siendo responsabilidad del usuario.
+
+
+## Fotografías históricas del saldo de inventario — 5 de diciembre de 2026
+
+### Investigación y decisión
+Un histórico útil debe conservar el estado por SKU y fecha, con cantidades y coste de ese momento, y permitir reconciliar variaciones con evidencia. La guía de la GAO sobre recuentos destaca la planificación, el control de movimientos durante el corte y la reconciliación de diferencias; Microsoft Dynamics 365 también distingue los saldos/movimientos, las evidencias de recuento y los ajustes contabilizados. Fuentes: https://www.gao.gov/assets/gao-01-763g.pdf ; https://learn.microsoft.com/en-us/dynamics365/business-central/finance-prepare-audit-pbc-checklist. La rotación de inventario requiere coste de ventas y valor medio del inventario durante el mismo periodo; no puede inferirse de un único saldo final: https://openstax.org/books/principles-financial-accounting/pages/10-5-examine-the-efficiency-of-inventory-management.
+
+### Implementación
+- Captura manual del saldo de todos los productos cargados, conservando SKU, nombre, unidades y coste unitario vigentes al crear el corte.
+- Una captura por día, confirmación explícita, límite de 365 cortes y almacenamiento local.
+- Insights presenta las últimas 12 capturas y compara capital a coste entre cortes consecutivos.
+- El histórico se incorpora a backup/restore y a la hoja XLSX Histórico inventario; las copias anteriores sin el campo nuevo siguen aceptándose.
+
+### Interpretación y límites
+Estas capturas registran lo que STOCKPULSE muestra, no certifican un recuento físico. Una variación entre cortes no identifica su causa y puede reflejar operaciones, importaciones o correcciones. No se implementa todavía un ledger inmutable de movimientos, reconciliación física, stock por ubicación ni rotación contable. Para rotación real hacen falta coste de ventas y saldos medios comparables durante el mismo intervalo. La serie histórica solo empieza cuando el usuario guarda la primera fotografía; nunca se fabrican saldos pasados.
+
+### QA pendiente
+Probar dos capturas en fechas diferentes, variaciones positivas/negativas, cambios de coste, SKU añadidos/eliminados, bloqueo de duplicados, límites, restauración de backups antiguos/nuevos, exportación XLSX y almacenamiento lleno. Falta prueba real de navegador.
