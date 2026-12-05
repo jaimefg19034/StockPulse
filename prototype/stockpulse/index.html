@@ -767,6 +767,16 @@ tbody tr:hover{background:#1b3d514d}
 #inventorySnapshotsPanel .empty{padding:24px 12px;color:#8da5b7}
 @media(max-width:700px){#inventorySnapshotsPanel .panelhead{align-items:flex-start;flex-direction:column}#inventorySnapshotsPanel .actions{width:100%;justify-content:space-between}#inventorySnapshotsPanel #captureInventorySnapshot{flex:1}}
 
+
+/* STOCK MOVEMENT LEDGER — operational traceability */
+#stockMovementsPanel{position:relative;overflow:hidden;border-color:rgba(85,229,225,.24);background:linear-gradient(145deg,rgba(13,31,46,.98),rgba(8,20,32,.98))}
+#stockMovementsPanel:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#55e5e1,rgba(85,229,225,0))}
+#stockMovementsPanel .panelhead{align-items:center;gap:14px}
+#stockMovementsPanel .tablewrap{border:1px solid rgba(100,145,170,.15);border-radius:12px;background:rgba(3,13,22,.24)}
+#stockMovementsPanel table{min-width:900px}
+#stockMovementsPanel tbody tr:hover{background:rgba(54,181,183,.055)}
+#stockMovementsPanel tbody td:nth-child(4),#stockMovementsPanel tbody td:nth-child(5){font-variant-numeric:tabular-nums}
+@media(max-width:700px){#stockMovementsPanel .panelhead{align-items:flex-start;flex-direction:column}#stockMovementsPanel .actions{width:100%;justify-content:space-between}#stockMovementsPanel #exportStockMovements{flex:1}}
 </style>
 </head>
 <body>
