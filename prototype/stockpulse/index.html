@@ -6,6 +6,9 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css">
 <title>STOCKPULSE — Inventory intelligence</title>
 <style>
+/* INVENTORY INTELLIGENCE — visual hierarchy
+   Preserve the inventory snapshot panel's illuminated top edge. */
+#inventorySnapshotsPanel:before{content:"";position:absolute;z-index:0;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(190,250,255,.6),rgba(105,240,229,.5),transparent);opacity:.65;pointer-events:none}
 /* STOCKPULSE — AURORA COMMAND INTERFACE
    Complete visual-system replacement. Product logic and semantic HTML remain intact. */
 :root{
