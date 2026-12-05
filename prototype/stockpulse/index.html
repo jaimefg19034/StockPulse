@@ -393,6 +393,51 @@ body.sp-pointer-active .sp-cursor-aura{opacity:1}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.motion-reveal{opacity:1;transform:none;filter:none}#spParticleField,.sp-cursor-aura{display:none}}
 @media(max-width:760px){.sp-cursor-aura{display:none}#spParticleField{opacity:.24}}
 
+/* STOCKPULSE FUTURE SYSTEM 2035 */
+:root{--sp-cyan:#70f5e8;--sp-blue:#78aaff;--sp-line:rgba(120,213,225,.16)}
+.future-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:14px;margin:14px 0}
+.future-panel{position:relative;isolation:isolate;overflow:hidden;border-color:rgba(111,224,225,.18);background:linear-gradient(145deg,rgba(13,31,47,.88),rgba(7,17,30,.94));box-shadow:inset 0 1px rgba(255,255,255,.1),0 22px 60px rgba(0,0,0,.32),0 0 36px rgba(62,202,210,.035)}
+.future-panel:before{content:"";position:absolute;inset:0 12% auto;height:1px;background:linear-gradient(90deg,transparent,rgba(112,245,232,.8),rgba(120,170,255,.48),transparent);animation:spBeam 6s linear infinite}
+@keyframes spBeam{0%{transform:translateX(-65%);opacity:.2}50%{opacity:1}100%{transform:translateX(65%);opacity:.2}}
+.future-panel:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at 8% 0%,rgba(74,208,210,.12),transparent 34%),radial-gradient(circle at 100% 100%,rgba(106,115,255,.09),transparent 40%)}
+.future-kicker,.mono-label{font:700 9px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;color:#78dcd9}
+.future-live{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font:700 8px ui-monospace,monospace;letter-spacing:.12em;color:#91b8c5;border:1px solid rgba(112,245,232,.15);background:rgba(40,114,124,.12);padding:7px 9px;border-radius:20px}
+.future-live i,.pulse-dot{width:6px;height:6px;border-radius:50%;background:#6ef3c7;box-shadow:0 0 0 4px rgba(110,243,199,.09),0 0 14px #6ef3c7;animation:spPulse 2.2s ease-in-out infinite}
+@keyframes spPulse{50%{opacity:.42;box-shadow:0 0 0 7px rgba(110,243,199,0),0 0 5px #6ef3c7}}
+.radar-layout{display:grid;grid-template-columns:minmax(210px,1fr) minmax(145px,.72fr);align-items:center;gap:12px;padding:8px 12px 0}
+.radar-plot{min-width:0;max-width:330px;margin:auto;width:100%;aspect-ratio:1}.radar-plot svg{width:100%;height:100%;overflow:visible}
+.radar-ring{fill:none;stroke:rgba(103,201,212,.22);stroke-width:.7;stroke-dasharray:2 4}.radar-axis{stroke:rgba(103,201,212,.15);stroke-width:.65}
+.radar-sweep{fill:url(#radarSweep);transform-origin:110px 110px;animation:radarSweep 9s linear infinite}@keyframes radarSweep{to{transform:rotate(360deg)}}
+.radar-node{cursor:pointer;stroke:rgba(240,255,255,.78);stroke-width:1.2;transition:r .2s,filter .2s}.radar-node:hover,.radar-node:focus{r:6;filter:drop-shadow(0 0 7px currentColor);outline:none}
+.radar-center{fill:#8fffee;filter:drop-shadow(0 0 8px rgba(112,245,232,.8))}
+.radar-detail{min-width:0;border-left:1px solid var(--sp-line);padding:14px 0 14px 15px;display:flex;flex-direction:column;gap:9px}.radar-detail b{font-size:15px;line-height:1.3;color:#e8f7ff}.radar-detail small{font-size:10px;line-height:1.6;color:#8da8bd}.radar-detail .radar-value{font:700 19px ui-monospace,monospace;color:#85e9e3}
+.radar-legend{display:flex;gap:14px;flex-wrap:wrap;padding:6px 18px 17px;color:#8ea8bb;font-size:9px}.radar-legend span{display:flex;align-items:center;gap:6px}.radar-legend i{width:6px;height:6px;border-radius:50%}.risk-critical{background:#ff7189}.risk-reorder{background:#ffbd69}.risk-healthy{background:#61e5d3}.risk-excess{background:#8daeff}
+.command-panel{padding-bottom:14px}.command-orbit{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;color:#8fffee;font-size:25px;border:1px solid rgba(112,245,232,.25);box-shadow:0 0 22px rgba(112,245,232,.12);animation:orbitBreathe 4s ease-in-out infinite}
+@keyframes orbitBreathe{50%{transform:rotate(45deg) scale(1.05);box-shadow:0 0 30px rgba(112,245,232,.22)}}
+.command-summary{display:flex;align-items:baseline;gap:10px;margin:10px 17px 7px;padding:10px 12px;border:1px solid rgba(112,245,232,.12);border-radius:11px;background:linear-gradient(100deg,rgba(40,111,125,.15),rgba(10,26,42,.35))}
+.command-summary b{font:700 25px ui-monospace,monospace;color:#8fffee;text-shadow:0 0 20px rgba(112,245,232,.24)}.command-summary span{font:700 8px ui-monospace,monospace;letter-spacing:.12em;color:#a8c3d1}.command-summary small{margin-left:auto;color:#748fa7;font-size:9px}
+.command-list{padding:0 17px;display:grid;gap:7px}.command-item{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:9px;align-items:center;padding:10px;border:1px solid rgba(117,170,192,.12);border-radius:10px;background:linear-gradient(110deg,rgba(19,42,59,.65),rgba(10,23,37,.55));transition:transform .2s,border-color .2s,background .2s}
+.command-item:hover{transform:translateX(3px);border-color:rgba(112,245,232,.32);background:rgba(20,54,69,.65)}.command-index{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:700 10px ui-monospace,monospace;background:rgba(112,245,232,.09);color:#85e9e3}
+.command-item[data-severity="critical"] .command-index{background:rgba(255,113,137,.12);color:#ff91a2}.command-copy{min-width:0}.command-copy b{display:block;color:#e4f2fb;font-size:10px}.command-copy small{display:block;margin-top:3px;color:#839cb1;font-size:9px;line-height:1.4}.command-item .btn{font-size:9px;padding:7px 9px;white-space:nowrap}
+.command-foot{display:flex;align-items:center;gap:9px;margin:12px 18px 0;color:#6e899f;font:700 8px ui-monospace,monospace;letter-spacing:.08em}
+.supply-pulse-panel{margin:0 0 14px;padding-bottom:14px}.supply-pulse-canvas{position:relative;min-height:145px;margin:4px 16px 0;display:grid;grid-template-columns:minmax(120px,1fr) 46px minmax(120px,1.4fr);gap:10px;align-items:center}
+.supply-hub{display:grid;justify-items:center;gap:8px;text-align:center;padding:16px 8px;border:1px solid rgba(112,245,232,.24);border-radius:13px;background:radial-gradient(circle at 50% 20%,rgba(112,245,232,.12),transparent 65%),rgba(12,33,48,.65);box-shadow:inset 0 0 24px rgba(112,245,232,.04),0 0 30px rgba(112,245,232,.06)}
+.supply-hub-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;color:#8fffee;background:rgba(112,245,232,.1);border:1px solid rgba(112,245,232,.25);box-shadow:0 0 22px rgba(112,245,232,.12)}
+.supply-hub b{font-size:11px;color:#e6f5ff}.supply-hub small{font:8px ui-monospace,monospace;color:#82a2b7;letter-spacing:.08em}
+.supply-link-column{height:100%;display:flex;align-items:center;justify-content:center;position:relative}.supply-link-column:before{content:"";height:1px;width:100%;background:linear-gradient(90deg,rgba(112,245,232,.08),rgba(112,245,232,.85),rgba(120,170,255,.3));box-shadow:0 0 9px rgba(112,245,232,.45)}
+.supply-link-column:after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#a6fff1;box-shadow:0 0 13px #72f4e4;animation:supplyTravel 2.6s ease-in-out infinite}@keyframes supplyTravel{0%{transform:translateX(-22px);opacity:0}20%,80%{opacity:1}100%{transform:translateX(22px);opacity:0}}
+.supply-partners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.supply-partner{min-width:0;padding:11px;border:1px solid rgba(117,170,192,.14);border-radius:10px;background:rgba(13,29,44,.68)}
+.supply-partner b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#e0eff8}.supply-partner small{display:block;margin-top:5px;color:#839eb2;font:8px ui-monospace,monospace}.supply-partner .supply-status{display:inline-block;margin-top:7px;font:700 7px ui-monospace,monospace;letter-spacing:.1em;color:#7fe6d9}
+.supply-pulse-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 17px 0;color:#718ca3;font-size:9px}
+.future-lab-panel{margin:14px 0}.future-lab-meta{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:0 17px 10px;color:#91a9bd;font-size:9px}.future-lab-meta>span{display:flex;align-items:center;gap:6px}.lab-key{width:15px;height:3px;border-radius:4px}.lab-cover{background:#6de9df;box-shadow:0 0 8px #6de9df}.lab-lead{background:#ffbd69}.future-lab-meta .mono-label{margin-left:auto;font-size:8px}
+.future-lab-timeline{display:grid;gap:9px;padding:5px 17px 14px}.future-lab-row{display:grid;grid-template-columns:minmax(100px,150px) minmax(0,1fr) 78px;gap:10px;align-items:center}.future-lab-name{min-width:0}.future-lab-name b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d9eaf5;font-size:9px}.future-lab-name small{display:block;color:#718ba1;font:8px ui-monospace,monospace}
+.future-lab-track{position:relative;height:17px;border-radius:5px;background:repeating-linear-gradient(90deg,rgba(103,143,166,.07) 0 1px,transparent 1px 10%);border-bottom:1px solid rgba(126,177,197,.14)}.future-lab-coverbar,.future-lab-leadbar{position:absolute;left:0;border-radius:5px;max-width:100%;transition:width .35s var(--motion-ease)}.future-lab-coverbar{top:2px;height:6px;background:linear-gradient(90deg,#2c8896,#75f4e5);box-shadow:0 0 10px rgba(112,245,232,.28)}.future-lab-leadbar{top:11px;height:3px;background:#ffbd69;box-shadow:0 0 8px rgba(255,189,105,.24)}
+.future-lab-value{text-align:right;font:9px ui-monospace,monospace;color:#9cc1d1}.future-lab-foot{padding:0 17px 14px;color:#718ba1;font-size:9px}
+.future-panel .btn{box-shadow:inset 0 1px rgba(255,255,255,.08),0 0 15px rgba(112,245,232,.035)}.future-panel .panelhead{position:relative;z-index:3}.future-panel .panelhead h2{background:linear-gradient(100deg,#f1fbff,#a5d9e3 65%,#8c9dff);background-clip:text;-webkit-background-clip:text;color:transparent}
+@media(max-width:980px){.future-grid{grid-template-columns:1fr}.radar-layout{grid-template-columns:minmax(210px,.9fr) minmax(145px,1fr)}}
+@media(max-width:620px){.radar-layout{grid-template-columns:1fr}.radar-plot{max-width:280px}.radar-detail{border-left:0;border-top:1px solid var(--sp-line);padding:12px 0 4px}.supply-pulse-canvas{grid-template-columns:1fr;gap:10px}.supply-link-column{height:22px;transform:rotate(90deg)}.supply-link-column:before{width:45px}.supply-partners{grid-template-columns:1fr 1fr}.future-lab-row{grid-template-columns:90px minmax(0,1fr) 55px;gap:7px}.future-lab-meta .mono-label{margin-left:0}.supply-pulse-foot{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.radar-sweep,.command-orbit,.supply-link-column:after,.future-live i{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -426,6 +471,23 @@ body.sp-pointer-active .sp-cursor-aura{opacity:1}
 </div>
 <div class="grid4" id="metrics"></div>
 <div class="panel alert-center" id="alertCenter" aria-live="polite"><div class="panelhead"><div><h2>Centro de alertas</h2><div class="sub">Incidencias operativas calculadas a partir del inventario y las fichas de proveedor</div></div><span class="pill neutral" id="alertCount">0 activas</span></div><div class="alert-list" id="alertList"></div><div class="alert-foot">Las alertas son reglas transparentes, no predicciones. Comprueba los datos antes de tomar decisiones de compra.</div></div>
+<div class="future-grid" id="futureCommandDeck">
+<article class="panel future-panel radar-panel">
+<div class="panelhead"><div><span class="future-kicker">01 / INVENTORY RADAR</span><h2>Radar de exposición</h2><div class="sub">Cada punto representa un SKU · el núcleo indica mayor urgencia</div></div><span class="future-live"><i></i>SEÑAL LOCAL</span></div>
+<div class="radar-layout"><div class="radar-plot" id="inventoryRadarPlot" aria-label="Radar de riesgo de inventario"></div><div class="radar-detail" id="inventoryRadarDetail" aria-live="polite"><span class="future-kicker">REFERENCIA SELECCIONADA</span><b>Calculando exposición…</b><small>La lectura utiliza cobertura y plazo de suministro actuales.</small></div></div>
+<div class="radar-legend"><span><i class="risk-critical"></i>Crítico</span><span><i class="risk-reorder"></i>Reponer</span><span><i class="risk-healthy"></i>Estable</span><span><i class="risk-excess"></i>Exceso</span></div>
+</article>
+<article class="panel future-panel command-panel">
+<div class="panelhead"><div><span class="future-kicker">02 / COMMAND INTELLIGENCE</span><h2>Decisiones prioritarias</h2><div class="sub">Señales ordenadas por urgencia y explicadas con datos</div></div><span class="command-orbit">◎</span></div>
+<div class="command-summary"><b id="commandSignalCount">00</b><span>SEÑALES OPERATIVAS</span><small id="commandSignalBasis">Calculadas localmente</small></div>
+<div class="command-list" id="commandDecisionList"></div>
+<div class="command-foot"><span class="pulse-dot"></span>MOTOR DE REGLAS TRANSPARENTE · SIN PREDICCIONES OPACAS</div>
+</article></div>
+<article class="panel future-panel supply-pulse-panel">
+<div class="panelhead"><div><span class="future-kicker">03 / SUPPLY CHAIN HOLOGRAM</span><h2>Pulso de suministro</h2><div class="sub">Relaciones de proveedor, stock entrante y órdenes registradas</div></div><span class="future-live"><i></i>ESTADO DE RED</span></div>
+<div id="supplyPulseCanvas" class="supply-pulse-canvas"></div>
+<div class="supply-pulse-foot"><span>Las conexiones representan relaciones de suministro, no rutas geográficas.</span><button class="btn small ghost" data-ai-view="suppliers">Abrir red de proveedores ↗</button></div>
+</article>
 <div class="dashgrid">
 <div class="panel"><div class="panelhead"><div><h2>Ritmo de demanda</h2><div class="sub">Unidades vendidas · últimos 7 días (demo)</div></div><span class="pill neutral">TENDENCIA</span></div><div class="bars" id="salesBars"></div><div class="legend"><span><i></i>Unidades / día</span><span id="salesTotal"></span></div></div>
 <div class="panel"><div class="panelhead"><div><h2>Cola de decisiones</h2><div class="sub">Lo que necesita tu atención</div></div><span class="pill warn" id="queueCount">0 pendientes</span></div><div class="queue" id="queue"></div></div>
@@ -477,6 +539,11 @@ body.sp-pointer-active .sp-cursor-aura{opacity:1}
 <div class="scenario-control"><label for="delayDays">Retraso adicional proveedor <strong id="delayDaysValue">0 días</strong></label><input id="delayDays" type="range" min="0" max="21" step="1" value="0"><div class="range-ends"><span>Sin retraso</span><span>+21 días</span></div></div>
 </div></div>
 <div class="grid4 scenario-metrics" id="scenarioMetrics"></div>
+<div class="panel future-panel future-lab-panel">
+<div class="panelhead"><div><span class="future-kicker">04 / FUTURE LAB</span><h2>Trayectoria del escenario</h2><div class="sub">Cobertura actual frente al plazo de suministro ajustado</div></div><span class="future-live"><i></i>WHAT-IF ACTIVO</span></div>
+<div class="future-lab-meta"><span><i class="lab-key lab-cover"></i>Cobertura estimada</span><span><i class="lab-key lab-lead"></i>Plazo ajustado</span><span class="mono-label" id="futureLabScenarioLabel">100% DEMANDA · +0 DÍAS</span></div>
+<div id="futureLabTimeline" class="future-lab-timeline"></div>
+<div class="future-lab-foot" id="futureLabFoot">La simulación cambia con los controles. No modifica el inventario real.</div></div>
 <div class="panel"><div class="panelhead"><div><h2>Exposición por referencia</h2><div class="sub">Cobertura estimada frente al plazo de suministro ajustado</div></div><span class="pill neutral" id="scenarioCount">0 referencias</span></div><div class="tablewrap"><table><thead><tr><th>Producto</th><th>Cobertura simulada</th><th>Plazo ajustado</th><th>Riesgo</th><th>Reposición sugerida</th><th>Coste estimado</th></tr></thead><tbody id="scenarioRows"></tbody></table></div></div>
 <div class="panel" style="margin-top:13px"><div class="panelhead"><div><h2>Lectura del escenario</h2><div class="sub">Diferencia frente a las condiciones actuales</div></div></div><div id="scenarioNarrative" class="scenario-narrative"></div></div>
 </section>
