@@ -735,13 +735,25 @@ function renderSupplyPulse(){
  const hub=state.warehouse&&state.warehouse.name?state.warehouse.name:"Almacén principal",hubMeta=state.warehouse?"UBICACIÓN CONFIGURADA":"HUB SIN CONFIGURAR";
  host.innerHTML='<div class="supply-hub"><span class="supply-hub-icon">⌂</span><b>'+escapeHTML(hub)+'</b><small>'+hubMeta+'</small><small>'+products.length+' SKU · '+num(products.reduce((a,p)=>a+p.stock,0),0)+' UDS.</small></div><div class="supply-link-column" aria-hidden="true"></div><div class="supply-partners">'+(active.length?active.map(x=>'<div class="supply-partner"><b>'+escapeHTML(x.s.name)+'</b><small>'+x.assigned+' SKU ASIGNADOS · '+x.open+' PEDIDOS ABIERTOS</small><span class="supply-status">'+(x.open?"ORDEN EN CURSO":x.incoming?"STOCK ENTRANTE":"RELACIÓN REGISTRADA")+' · '+x.incoming+' UDS.</span></div>').join(""):'<div class="empty">Todavía no hay proveedores registrados.</div>')+'</div>';
 }
+
 function renderFutureLab(rows,demandFactor,delay){
  const host=document.getElementById("futureLabTimeline");if(!host)return;
  document.getElementById("futureLabScenarioLabel").textContent=Math.round(demandFactor*100)+"% DEMANDA · +"+delay+" DÍAS";
- const sorted=rows.filter(p=>p.daily>0).slice().sort((a,b)=>(a.cover-a.lead)-(b.cover-b.lead)).slice(0,6),max=Math.max(30,...sorted.map(p=>Math.max(p.cover,p.lead)));
- host.innerHTML=sorted.length?sorted.map(p=>'<div class="future-lab-row"><div class="future-lab-name"><b>'+escapeHTML(p.name)+'</b><small>'+escapeHTML(p.sku)+'</small></div><div class="future-lab-track" title="Cobertura '+num(p.cover)+' días · plazo '+num(p.lead)+' días"><span class="future-lab-coverbar" style="width:'+Math.min(100,p.cover/max*100)+'%"></span><span class="future-lab-leadbar" style="width:'+Math.min(100,p.lead/max*100)+'%"></span></div><span class="future-lab-value">'+(Number.isFinite(p.cover)?num(p.cover)+" / ":"— / ")+num(p.lead,0)+" d</span></div>').join(""):'<div class="empty">Añade productos con demanda diaria para proyectar su cobertura.</div>';
- const critical=rows.filter(p=>p.status==="critical").length,foot=document.getElementById("futureLabFoot");if(foot)foot.textContent=critical?critical+" referencias podrían agotar existencias antes del plazo ajustado. Es una estimación matemática, no una predicción.":"Ninguna referencia aparece en riesgo crítico con los parámetros actuales. La simulación no modifica el inventario real.";
+ const sorted=rows.filter(p=>p.daily>0).slice().sort((a,b)=>(a.cover-a.lead)-(b.cover-b.lead)).slice(0,6);
+ const max=Math.max(30,...sorted.map(p=>Math.max(p.cover,p.lead)));
+ if(sorted.length){
+  host.innerHTML=sorted.map(function(p){
+   const coverWidth=Math.min(100,p.cover/max*100),leadWidth=Math.min(100,p.lead/max*100);
+   const coverText=Number.isFinite(p.cover)?num(p.cover)+" / ":"— / ";
+   return '<div class="future-lab-row"><div class="future-lab-name"><b>'+escapeHTML(p.name)+'</b><small>'+escapeHTML(p.sku)+'</small></div><div class="future-lab-track" title="Cobertura '+num(p.cover)+' días · plazo '+num(p.lead)+' días"><span class="future-lab-coverbar" style="width:'+coverWidth+'%"></span><span class="future-lab-leadbar" style="width:'+leadWidth+'%"></span></div><span class="future-lab-value">'+coverText+num(p.lead,0)+' d</span></div>';
+  }).join("");
+ }else{
+  host.innerHTML='<div class="empty">Añade productos con demanda diaria para proyectar su cobertura.</div>';
+ }
+ const critical=rows.filter(p=>p.status==="critical").length,foot=document.getElementById("futureLabFoot");
+ if(foot)foot.textContent=critical?critical+" referencias podrían agotar existencias antes del plazo ajustado. Es una estimación matemática, no una predicción.":"Ninguna referencia aparece en riesgo crítico con los parámetros actuales. La simulación no modifica el inventario real.";
 }
+
 function render(){renderSourceBadge();renderMetrics();renderAlerts();renderOverview();renderInventory();renderBuy();renderSuppliers();renderPurchasing();if(window.stockpulseRefreshMap)window.stockpulseRefreshMap();renderInsights();renderAnalytics();renderInventorySnapshots();renderStockMovements();renderActivity();renderInventoryRadar();renderCommandIntelligence();renderSupplyPulse();if(document.getElementById("view-simulator").classList.contains("active"))renderScenario()}
 function renderMetrics(){const ps=state.products;const value=ps.reduce((a,p)=>a+p.stock*p.cost,0);const critical=ps.filter(p=>calc(p).status==="critical").length;const excess=ps.filter(p=>calc(p).status==="excess").reduce((a,p)=>a+p.stock*p.cost,0);const recs=ps.filter(p=>calc(p).qty>0&&!state.decisions[p.id]).length;document.getElementById("metrics").innerHTML=[
 ["VALOR DE INVENTARIO",money(value),"Coste estimado de existencias","accent"],["RIESGO DE ROTURA",critical,"Referencias en nivel crítico","redc"],["CAPITAL EN EXCESO",money(excess),"Productos con cobertura > 90 días","warnc"],["DECISIONES PENDIENTES",recs,"Reposiciones por revisar","accent"]
