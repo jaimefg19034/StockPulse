@@ -281,3 +281,13 @@
 - [x] Escapar etiquetas, referencias, destinos y textos de acción antes de insertarlos en HTML dinámico.
 - [x] Ampliar el quality gate estático para exigir los atributos de navegación contextual.
 - [ ] Browser QA: probar SKU con caracteres especiales, proveedores con nombres repetidos, resultados vacíos, filtros previos y retorno desde otras secciones.
+
+
+## Histórico de inventario por fotografías — 5 de diciembre de 2026
+- Añadida captura manual de una fotografía del saldo que STOCKPULSE muestra en ese momento: fecha, SKU, nombre, unidades y coste unitario.
+- Se impide duplicar un corte en el mismo día y se limita el histórico a 365 fotografías. Se confirma expresamente que la captura no es un recuento físico.
+- Insights muestra los últimos cortes, unidades registradas, capital a coste y variación de capital respecto al corte anterior.
+- Las fotografías se incluyen en la copia JSON, se validan al restaurar y se exportan en una hoja XLSX propia.
+- Los espacios de trabajo y copias antiguas sin inventorySnapshots siguen siendo compatibles.
+- Límite importante: son instantáneas manuales del saldo local, no un libro de movimientos ni un registro de recuentos físicos. No atribuyen variaciones a ventas, recepciones, ajustes o transferencias; no calculan rotación real ni precisión de inventario.
+- QA pendiente: guardar dos cortes en fechas distintas, modificar stock/coste entre ellos, revisar diferencias, duplicado diario, límite, copia/restauración antigua y nueva, exportación XLSX y localStorage lleno/bloqueado. No se ha hecho prueba de navegador real.
