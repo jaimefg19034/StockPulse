@@ -253,3 +253,15 @@ Estas capturas registran lo que STOCKPULSE muestra, no certifican un recuento f�
 
 ### QA pendiente
 Probar dos capturas en fechas diferentes, variaciones positivas/negativas, cambios de coste, SKU añadidos/eliminados, bloqueo de duplicados, límites, restauración de backups antiguos/nuevos, exportación XLSX y almacenamiento lleno. Falta prueba real de navegador.
+
+
+## Competencia: control de recuentos y ajustes — 5 de diciembre de 2026
+
+### Hallazgo competitivo
+Zoho Inventory documenta ajustes de inventario comparando la cantidad contada con el saldo del sistema y registrando la variación con un motivo para auditoría. Su oferta también incluye stock por almacén, transferencias, códigos de barras, lotes/series, pedidos, recepciones y automatización. Fuentes oficiales: https://www.zoho.com/us/inventory/kb/general-overview/zom-feature-list.html ; https://www.zoho.com/us/inventory/whats-new/ ; https://www.zoho.com/us/inventory/features/ . Esto confirma que un ajuste por delta manual es menos útil que una conciliación explícita de cantidad física contra cantidad teórica.
+
+### Decisión de producto
+STOCKPULSE mantiene su foco en inteligencia para empresas que trabajan con hojas de cálculo, no intenta igualar toda la amplitud transaccional de Zoho, Cin7 o inFlow. Se ha mejorado la acción de ajuste para pedir saldo contado, calcular delta, capturar motivo y registrar saldo antes/después.
+
+### Límites y oportunidad
+El prototipo todavía no bloquea movimientos durante un recuento, no admite conteo ciego, recuento por zonas, aprobación, doble validación, adjuntos ni stock por ubicación. La siguiente mejora seria sería un flujo de recuento por lote/ubicación con sesión abierta y conciliación, pero requiere ledger de movimientos y modelo multi-almacén coherente. No simular estas capacidades con un simple formulario.
