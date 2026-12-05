@@ -322,3 +322,15 @@
 - Actualiza el saldo y registra un evento `stock_out` en el libro de movimientos, conservando fecha de operación y fecha de registro.
 - No se conecta a TPV ni se alimenta automáticamente de las ventas importadas: registrar una salida aquí es una acción manual explícita. No importar ventas como salidas automáticas evita descontar dos veces movimientos cuyo efecto sobre el stock no está definido por el fichero de origen.
 - QA pendiente: cantidad cero, negativa, decimal, vacía, mayor que disponible, exacta al disponible, producto inexistente, fecha vacía/incorrecta, motivos, referencia, CSV/XLSX y backup/restauración.
+
+
+## Aurora glass visual refinement — 2026-12-05
+- [x] Apply one global visual layer across the existing SaaS workspace without changing navigation, data models or workflows.
+- [x] Add ambient midnight/cyan/violet lighting and a subtle technical grid texture to the application background.
+- [x] Refine sidebar and command search with translucent glass, backdrop blur and restrained edge reflections.
+- [x] Unify KPI cards, panels, alerts, supplier cards, simulator modules and intelligence strips with layered gradients, specular top edges and deeper multi-layer elevation.
+- [x] Upgrade buttons with a controlled light-sweep hover, lift/press states and clearer primary CTA contrast.
+- [x] Improve form fields, tables, modal glass, selection/focus visibility and reduced-motion behavior.
+- [x] Preserve existing information architecture, controls, responsive breakpoints and product functionality; CSS-only visual pass.
+- [ ] Browser visual QA still required: compare overview, inventory, purchasing, suppliers/map, insights, simulator and Data Desk at desktop, tablet and mobile widths; check text contrast, scroll behavior, modal stacking, map overlays and reduced-motion mode.
+- [ ] Confirm backdrop-filter and WebGL map coexistence on target browsers; provide graceful appearance where blur is unsupported.
