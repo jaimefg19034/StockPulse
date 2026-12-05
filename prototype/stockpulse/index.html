@@ -1140,7 +1140,7 @@ function renderSalesCenter(){
  const search=(document.getElementById("salesOrderSearch")?.value||"").trim().toLowerCase(),filter=document.getElementById("salesOrderFilter")?.value||"all";
  const filtered=rows.filter(x=>(filter==="all"||x.status===filter)&&(!search||[x.ref,x.customer,x.sku,x.productName].some(v=>String(v||"").toLowerCase().includes(search))));
  document.getElementById("salesOrderCount").textContent=rows.length+" OPERACIONES";
- document.getElementById("salesOrderRows").innerHTML=filtered.length?filtered.map(x=>{const total=Number(x.quantity||0)*Number(x.unitPrice||0),m=Number(x.quantity||0)*(Number(x.unitPrice||0)-Number(x.unitCost||0));return '<tr><td><b>'+escapeHTML(x.ref)+'</b><br><small>'+escapeHTML(x.date)+'</small></td><td>'+escapeHTML(x.customer||"Venta directa")+'</td><td><b>'+escapeHTML(x.productName)+'</b><br><small>'+escapeHTML(x.sku)+'</small></td><td>'+num(x.quantity,0)+'</td><td>'+money(x.unitPrice)+'</td><td><b>'+money(total)+'</b></td><td style="color:'+(m>=0?'#aaf0cf':'#ff9caf')+'">'+money(m)+'</td><td><span class="pill '+(x.status==="completed"?"good":"bad")+'">'+(x.status==="completed"?"Completada":"Cancelada")+'</span></td><td>'+(x.status==="completed"?'<button class="btn small warn" data-cancel-sale="'+escapeHTML(x.id)+'" type="button">Cancelar</button>':'<span class="sub">Stock restaurado</span>')+'</td></tr>'}).join(""):'<tr><td colspan="9"><div class="empty">No hay ventas que coincidan. Registra una venta para empezar.</div></td></tr>';
+ document.getElementById("salesOrderRows").innerHTML=filtered.length?filtered.map(x=>{const total=Number(x.quantity||0)*Number(x.unitPrice||0),m=Number(x.quantity||0)*(Number(x.unitPrice||0)-Number(x.unitCost||0));return '<tr><td><b>'+escapeHTML(x.ref)+'</b><br><small>'+escapeHTML(x.date)+'</small></td><td>'+escapeHTML(x.customer||"Venta directa")+'</td><td><b>'+escapeHTML(x.productName)+'</b><br><small>'+escapeHTML(x.sku)+'</small></td><td>'+num(x.quantity,0)+'</td><td>'+money(x.unitPrice)+'</td><td><b>'+money(total)+'</b></td><td style="color:'+(m>=0?'#aaf0cf':'#ff9caf')+'">'+money(m)+'</td><td><span class="pill '+(x.status==="completed"?"good":"bad")+'">'+(x.status==="completed"?"Completada":"Cancelada")+'</span></td><td>'+(x.status==="completed"?'<div style="display:flex;gap:5px"><button class="btn small" data-edit-sale="'+escapeHTML(x.id)+'" type="button">Editar</button><button class="btn small warn" data-cancel-sale="'+escapeHTML(x.id)+'" type="button">Cancelar</button></div>':'<span class="sub">Stock restaurado</span>')+'</td></tr>'}).join(""):'<tr><td colspan="9"><div class="empty">No hay ventas que coincidan. Registra una venta para empezar.</div></td></tr>';
 }
 function createSale(){
  const products=state.products||[];if(!products.length){toast("Añade productos al inventario antes de registrar ventas.");return}
@@ -1165,6 +1165,30 @@ function createSale(){
   state.history.push({type:"sale",detail:ref+" · "+qty+" × "+product.sku+" · "+(String(data.customer||"").trim()||"Venta directa"),date:new Date().toISOString()});
  });
 }
+function editSale(id){
+ const sale=salesOrdersActive().find(x=>x.id===id);if(!sale||sale.status!=="completed")return;
+ const products=state.products||[],current=products.find(p=>String(p.id)===String(sale.productId)||String(p.sku)===String(sale.sku));
+ const options=products.map(p=>p.sku);
+ openModal("Editar venta · "+sale.ref,[
+  {name:"customer",label:"Cliente",placeholder:"Nombre del cliente o venta directa",required:false,value:sale.customer},
+  {name:"date",label:"Fecha de venta",type:"date",value:sale.date},
+  {name:"sku",label:"Producto / SKU",options,value:sale.sku},
+  {name:"quantity",label:"Unidades",type:"number",value:sale.quantity},
+  {name:"unitPrice",label:"Precio unitario (€)",type:"number",value:sale.unitPrice}
+ ],data=>{
+  const next=products.find(p=>String(p.sku)===String(data.sku)),qty=Math.floor(Number(data.quantity)),price=Number(data.unitPrice),date=String(data.date||"");
+  if(!next){toast("No se encuentra el producto seleccionado.");return false}
+  if(!Number.isInteger(qty)||qty<1){toast("Introduce al menos una unidad.");return false}
+  if(!Number.isFinite(price)||price<0){toast("Introduce un precio válido.");return false}
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)){toast("Selecciona una fecha válida.");return false}
+  const same=!!current&&String(current.id)===String(next.id),available=Number(next.stock||0)+(sale.stockApplied&&same?Number(sale.quantity||0):0);
+  if(qty>available){toast("Stock insuficiente: hay "+num(available,0)+" unidades disponibles para esta edición.");return false}
+  if(sale.stockApplied&&current){const before=Number(current.stock)||0;current.stock=before+Number(sale.quantity||0);recordStockMovement(current,before,current.stock,"stock_return","Reversión para editar venta",sale.ref,sale.date)}
+  const beforeNext=Number(next.stock)||0;next.stock=beforeNext-qty;recordStockMovement(next,beforeNext,next.stock,"stock_out","Venta editada",sale.ref,date);
+  sale.date=date;sale.customer=String(data.customer||"").trim()||"Venta directa";sale.sku=next.sku;sale.productId=next.id;sale.productName=next.name;sale.quantity=qty;sale.unitPrice=price;sale.unitCost=Number(next.cost)||0;sale.stockApplied=true;sale.updatedAt=new Date().toISOString();
+  state.history.push({type:"sale_updated",detail:sale.ref+" · operación editada",date:new Date().toISOString()});
+ });
+}
 function cancelSale(id){
  const sale=salesOrdersActive().find(x=>x.id===id);if(!sale||sale.status!=="completed")return;
  if(!confirm("¿Cancelar "+sale.ref+"? Se restaurarán "+sale.quantity+" unidades al inventario una sola vez."))return;
@@ -1174,7 +1198,7 @@ function cancelSale(id){
 document.getElementById("newSale").addEventListener("click",createSale);
 document.getElementById("salesOrderSearch").addEventListener("input",renderSalesCenter);
 document.getElementById("salesOrderFilter").addEventListener("change",renderSalesCenter);
-document.getElementById("salesOrderRows").addEventListener("click",e=>{const b=e.target.closest("[data-cancel-sale]");if(b)cancelSale(b.dataset.cancelSale)});
+document.getElementById("salesOrderRows").addEventListener("click",e=>{const edit=e.target.closest("[data-edit-sale]");if(edit){editSale(edit.dataset.editSale);return}const cancel=e.target.closest("[data-cancel-sale]");if(cancel)cancelSale(cancel.dataset.cancelSale)});
 document.getElementById("exportSalesRegister").addEventListener("click",()=>{const rows=[["Referencia","Fecha","Cliente","SKU","Producto","Unidades","Precio unitario","Facturación","Coste unitario","Margen bruto estimado","Estado"],...salesOrdersActive().map(x=>[x.ref,x.date,x.customer,x.sku,x.productName,x.quantity,x.unitPrice,Number(x.quantity)*Number(x.unitPrice),x.unitCost,Number(x.quantity)*(Number(x.unitPrice)-Number(x.unitCost)),x.status])];download("stockpulse-registro-ventas.csv",csv(rows));toast("Registro comercial exportado.")});
 
 function render(){renderSourceBadge();renderMetrics();renderAlerts();renderOverview();renderInventory();renderBuy();renderSuppliers();renderPurchasing();if(window.stockpulseRefreshMap)window.stockpulseRefreshMap();renderInsights();renderAnalytics();renderInventorySnapshots();renderStockMovements();renderActivity();renderSalesCenter();renderInventoryRadar();renderCommandIntelligence();renderSupplyPulse();if(document.getElementById("view-simulator").classList.contains("active"))renderScenario()}
