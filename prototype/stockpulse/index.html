@@ -694,6 +694,7 @@ function renderScenario(){
   ["Suministro aplicado","Se han añadido "+delay+" días al plazo de todos los proveedores para este cálculo."]
  ];
  document.getElementById("scenarioNarrative").innerHTML=narrative.map(x=>'<div class="scenario-note"><b>'+escapeHTML(x[0])+'</b>'+escapeHTML(x[1])+'</div>').join("");
+ renderFutureLab(rows,demandFactor,delay);
 }
 document.getElementById("demandFactor").addEventListener("input",renderScenario);
 document.getElementById("delayDays").addEventListener("input",renderScenario);
@@ -703,7 +704,45 @@ function pill(s){return '<span class="pill '+(s==="critical"?"bad":s==="reorder"
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
 function euro(n){return money(n)}
 function renderSourceBadge(){const badge=document.getElementById("workspaceSourceBadge");if(!badge)return;const events=Array.isArray(state.history)?state.history:[],inventoryImported=events.some(e=>e.type==="csv_import"),salesImported=Array.isArray(state.salesHistory)&&state.salesHistory.length>0;const parts=[inventoryImported?"INVENTARIO IMPORTADO":"INVENTARIO DEMO"];if(salesImported)parts.push("VENTAS IMPORTADAS");badge.textContent="● "+parts.join(" · ");badge.title=(inventoryImported?"El catálogo contiene una importación de inventario registrada.":"El catálogo sigue basado en los datos de demostración.")+(salesImported?" Hay historial de ventas importado.":" No hay historial de ventas importado.");badge.classList.toggle("imported",inventoryImported||salesImported)}
-function render(){renderSourceBadge();renderMetrics();renderAlerts();renderOverview();renderInventory();renderBuy();renderSuppliers();renderPurchasing();if(window.stockpulseRefreshMap)window.stockpulseRefreshMap();renderInsights();renderAnalytics();renderInventorySnapshots();renderStockMovements();renderActivity();if(document.getElementById("view-simulator").classList.contains("active"))renderScenario()}
+
+/* STOCKPULSE FUTURE SYSTEM 2035 */
+let radarSelectedId=null;
+function renderInventoryRadar(){
+ const host=document.getElementById("inventoryRadarPlot"),detail=document.getElementById("inventoryRadarDetail");
+ if(!host||!detail)return;
+ const items=state.products.map(p=>{const c=calc(p),ratio=p.daily>0?c.cover/Math.max(1,p.lead):2.4;return {p,c,ratio:Number.isFinite(ratio)?ratio:2.4}}).sort((a,b)=>a.ratio-b.ratio);
+ if(!items.length){host.innerHTML='<div class="empty">Añade referencias para activar el radar.</div>';detail.innerHTML='<span class="future-kicker">SIN REFERENCIAS</span><b>Radar en espera</b><small>Importa tu catálogo para calcular la exposición.</small>';return}
+ if(!items.some(x=>x.p.id===radarSelectedId))radarSelectedId=items[0].p.id;
+ const cx=110,cy=110,R=91,colors={critical:"#ff7189",reorder:"#ffbd69",healthy:"#61e5d3",excess:"#8daeff"};
+ const nodes=items.map(item=>{let hash=0;for(const ch of String(item.p.sku||item.p.id))hash=(hash*31+ch.charCodeAt(0))>>>0;const angle=(hash%360)*Math.PI/180,radius=12+Math.min(2.4,Math.max(.08,item.ratio))/2.4*R,x=cx+Math.cos(angle)*radius,y=cy+Math.sin(angle)*radius;return '<circle class="radar-node" data-radar-id="'+item.p.id+'" tabindex="0" role="button" aria-label="'+escapeHTML(item.p.name)+', '+label(item.c.status)+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(item.p.id===radarSelectedId?5.2:3.7)+'" fill="'+colors[item.c.status]+'" style="color:'+colors[item.c.status]+'"><title>'+escapeHTML(item.p.name)+' · '+label(item.c.status)+'</title></circle>'}).join("");
+ host.innerHTML='<svg viewBox="0 0 220 220" role="img" aria-label="Radar de referencias según cobertura respecto al plazo de suministro"><defs><radialGradient id="radarSweep"><stop offset="0" stop-color="#70f5e8" stop-opacity=".16"/><stop offset="1" stop-color="#70f5e8" stop-opacity="0"/></radialGradient></defs><circle class="radar-sweep" cx="110" cy="110" r="91" fill="url(#radarSweep)"/>'+[22,45,68,91].map(r=>'<circle class="radar-ring" cx="110" cy="110" r="'+r+'"/>').join("")+'<path class="radar-axis" d="M110 8V212M8 110H212M38 38L182 182M182 38L38 182"/><circle class="radar-center" cx="110" cy="110" r="2.8"/>'+nodes+'<text x="110" y="12" text-anchor="middle" fill="#6f9baa" font-size="5.5" letter-spacing="1">MAYOR EXPOSICIÓN</text><text x="110" y="218" text-anchor="middle" fill="#6f9baa" font-size="5.5">ESTABLE / MAYOR COBERTURA</text></svg>';
+ const item=items.find(x=>x.p.id===radarSelectedId)||items[0],p=item.p,c=item.c;
+ detail.innerHTML='<span class="future-kicker">REFERENCIA SELECCIONADA</span><b>'+escapeHTML(p.name)+'</b><small>'+escapeHTML(p.sku)+' · '+label(c.status)+'</small><span class="radar-value">'+(Number.isFinite(c.cover)?num(c.cover)+" d":"—")+'</span><small>COBERTURA ESTIMADA</small><small>Plazo: '+num(p.lead,0)+' días · Stock: '+num(p.stock,0)+' uds.</small><button class="btn small ghost" data-radar-open="'+p.id+'">Ver referencia ↗</button>';
+}
+function renderCommandIntelligence(){
+ const list=document.getElementById("commandDecisionList"),count=document.getElementById("commandSignalCount"),basis=document.getElementById("commandSignalBasis");
+ if(!list||!count)return;
+ const signals=[];
+ state.products.forEach(p=>{const c=calc(p);if(c.status==="critical")signals.push({rank:0,id:p.id,name:p.name,title:"Riesgo de rotura",detail:"Cobertura "+num(c.cover)+" días frente a "+num(p.lead,0)+" días de suministro.",action:"Revisar compra",view:"buy"});else if(c.status==="reorder")signals.push({rank:1,id:p.id,name:p.name,title:"Punto de pedido alcanzado",detail:"Stock y entradas: "+num(p.stock+(p.incoming||0),0)+" uds. · umbral "+num(c.point,0)+".",action:"Preparar compra",view:"buy"});else if(c.status==="excess")signals.push({rank:2,id:p.id,name:p.name,title:"Capital inmovilizado",detail:num(c.cover)+" días de cobertura · "+money(p.stock*p.cost)+" a coste.",action:"Analizar capital",view:"insights"})});
+ state.suppliers.forEach(s=>{const late=Number(s.orders)>0?Number(s.late)/Number(s.orders):0;if(Number(s.reliability)<85||late>=.2)signals.push({rank:1,name:s.name,title:"Fiabilidad de suministro a revisar",detail:num(s.reliability,0)+"% de fiabilidad declarada · "+num(s.late,0)+" retrasos.",action:"Ver proveedor",view:"suppliers",target:s.name})});
+ signals.sort((a,b)=>a.rank-b.rank);count.textContent=String(signals.length).padStart(2,"0");basis.textContent=state.salesHistory&&state.salesHistory.length?"Con historial importado":"Demanda demo / reglas declaradas";
+ list.innerHTML=signals.length?signals.slice(0,4).map((x,i)=>'<div class="command-item" data-severity="'+(x.rank===0?"critical":x.rank===1?"warning":"normal")+'"><span class="command-index">0'+(i+1)+'</span><div class="command-copy"><b>'+escapeHTML(x.title)+' · '+escapeHTML(x.name)+'</b><small>'+escapeHTML(x.detail)+'</small></div><button class="btn small ghost" '+(x.id!==undefined?'data-ai-product="'+x.id+'"':'data-ai-supplier="'+escapeHTML(x.target||"")+'"')+' data-ai-view="'+x.view+'">'+x.action+' ↗</button></div>').join(""):'<div class="empty">No hay señales prioritarias. El inventario no presenta riesgos según las reglas actuales.</div>';
+}
+function renderSupplyPulse(){
+ const host=document.getElementById("supplyPulseCanvas");if(!host)return;
+ const suppliers=state.suppliers||[],orders=state.purchaseOrders||[],products=state.products||[];
+ const active=suppliers.map(s=>{const assigned=products.filter(p=>String(p.supplier||"").toLowerCase()===String(s.name||"").toLowerCase()),open=orders.filter(o=>o.supplier===s.name&&orderOutstanding(o)>0),incoming=assigned.reduce((sum,p)=>sum+Number(p.incoming||0),0);return {s,assigned:assigned.length,open:open.length,incoming}}).sort((a,b)=>(b.open*100+b.incoming)-(a.open*100+a.incoming)).slice(0,4);
+ const hub=state.warehouse&&state.warehouse.name?state.warehouse.name:"Almacén principal",hubMeta=state.warehouse?"UBICACIÓN CONFIGURADA":"HUB SIN CONFIGURAR";
+ host.innerHTML='<div class="supply-hub"><span class="supply-hub-icon">⌂</span><b>'+escapeHTML(hub)+'</b><small>'+hubMeta+'</small><small>'+products.length+' SKU · '+num(products.reduce((a,p)=>a+p.stock,0),0)+' UDS.</small></div><div class="supply-link-column" aria-hidden="true"></div><div class="supply-partners">'+(active.length?active.map(x=>'<div class="supply-partner"><b>'+escapeHTML(x.s.name)+'</b><small>'+x.assigned+' SKU ASIGNADOS · '+x.open+' PEDIDOS ABIERTOS</small><span class="supply-status">'+(x.open?"ORDEN EN CURSO":x.incoming?"STOCK ENTRANTE":"RELACIÓN REGISTRADA")+' · '+x.incoming+' UDS.</span></div>').join(""):'<div class="empty">Todavía no hay proveedores registrados.</div>')+'</div>';
+}
+function renderFutureLab(rows,demandFactor,delay){
+ const host=document.getElementById("futureLabTimeline");if(!host)return;
+ document.getElementById("futureLabScenarioLabel").textContent=Math.round(demandFactor*100)+"% DEMANDA · +"+delay+" DÍAS";
+ const sorted=rows.filter(p=>p.daily>0).slice().sort((a,b)=>(a.cover-a.lead)-(b.cover-b.lead)).slice(0,6),max=Math.max(30,...sorted.map(p=>Math.max(p.cover,p.lead)));
+ host.innerHTML=sorted.length?sorted.map(p=>'<div class="future-lab-row"><div class="future-lab-name"><b>'+escapeHTML(p.name)+'</b><small>'+escapeHTML(p.sku)+'</small></div><div class="future-lab-track" title="Cobertura '+num(p.cover)+' días · plazo '+num(p.lead)+' días"><span class="future-lab-coverbar" style="width:'+Math.min(100,p.cover/max*100)+'%"></span><span class="future-lab-leadbar" style="width:'+Math.min(100,p.lead/max*100)+'%"></span></div><span class="future-lab-value">'+(Number.isFinite(p.cover)?num(p.cover)+" / ":"— / ")+num(p.lead,0)+" d</span></div>').join(""):'<div class="empty">Añade productos con demanda diaria para proyectar su cobertura.</div>';
+ const critical=rows.filter(p=>p.status==="critical").length,foot=document.getElementById("futureLabFoot");if(foot)foot.textContent=critical?critical+" referencias podrían agotar existencias antes del plazo ajustado. Es una estimación matemática, no una predicción.":"Ninguna referencia aparece en riesgo crítico con los parámetros actuales. La simulación no modifica el inventario real.";
+}
+function render(){renderSourceBadge();renderMetrics();renderAlerts();renderOverview();renderInventory();renderBuy();renderSuppliers();renderPurchasing();if(window.stockpulseRefreshMap)window.stockpulseRefreshMap();renderInsights();renderAnalytics();renderInventorySnapshots();renderStockMovements();renderActivity();renderInventoryRadar();renderCommandIntelligence();renderSupplyPulse();if(document.getElementById("view-simulator").classList.contains("active"))renderScenario()}
 function renderMetrics(){const ps=state.products;const value=ps.reduce((a,p)=>a+p.stock*p.cost,0);const critical=ps.filter(p=>calc(p).status==="critical").length;const excess=ps.filter(p=>calc(p).status==="excess").reduce((a,p)=>a+p.stock*p.cost,0);const recs=ps.filter(p=>calc(p).qty>0&&!state.decisions[p.id]).length;document.getElementById("metrics").innerHTML=[
 ["VALOR DE INVENTARIO",money(value),"Coste estimado de existencias","accent"],["RIESGO DE ROTURA",critical,"Referencias en nivel crítico","redc"],["CAPITAL EN EXCESO",money(excess),"Productos con cobertura > 90 días","warnc"],["DECISIONES PENDIENTES",recs,"Reposiciones por revisar","accent"]
 ].map(x=>'<div class="metric"><div class="label">'+x[0]+'</div><div class="value '+x[3]+'">'+x[1]+'</div><div class="foot">'+x[2]+'</div></div>').join("")}
@@ -841,6 +880,20 @@ function renderAnalytics(){
 
 function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll("#nav button").forEach(x=>{const active=x.dataset.view===v;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});document.getElementById("crumb").textContent=({overview:"Centro de mando",inventory:"Inventario",buy:"Plan de compra",suppliers:"Proveedores",insights:"Insights",simulator:"Simulador",data:"Data desk"})[v];if(v==="inventory")renderInventory();if(v==="simulator")renderScenario();if(v==="data")renderDataDesk();if(v==="suppliers"&&window.stockpulseRefreshMap)requestAnimationFrame(()=>window.stockpulseRefreshMap())}
 document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view)});
+
+document.addEventListener("click",e=>{
+ const dot=e.target.closest("[data-radar-id]");
+ if(dot){radarSelectedId=Number(dot.dataset.radarId);renderInventoryRadar();return}
+ const openRadar=e.target.closest("[data-radar-open]");
+ if(openRadar){showView("inventory");const p=state.products.find(x=>x.id===Number(openRadar.dataset.radarOpen));if(p){document.getElementById("search").value=p.sku;renderInventory()}return}
+ const action=e.target.closest("[data-ai-view]");
+ if(action){
+  if(action.dataset.aiProduct){showView("inventory");const p=state.products.find(x=>x.id===Number(action.dataset.aiProduct));if(p){document.getElementById("search").value=p.sku;renderInventory()}}
+  else if(action.dataset.aiSupplier){showView("suppliers");const field=document.getElementById("supplierSearch");if(field){field.value=action.dataset.aiSupplier;renderSuppliers()}}
+  else showView(action.dataset.aiView);
+ }
+});
+
 document.addEventListener("click",e=>{const alertTarget=e.target.closest("[data-alert-kind]");if(alertTarget){const target=alertTarget.dataset.alertTarget||"";if(alertTarget.dataset.alertKind==="product"){showView("inventory");document.getElementById("search").value=target;document.getElementById("categoryFilter").value="";document.getElementById("statusFilter").value="";renderInventory()}else{showView("suppliers");const field=document.getElementById("supplierSearch");if(field){field.value=target;renderSuppliers()}}}const go=e.target.closest("[data-go]");if(go)showView(go.dataset.go);const out=e.target.closest("[data-outbound]");if(out)openStockOut(+out.dataset.outbound);const a=e.target.closest("[data-adjust]");if(a)openAdjust(+a.dataset.adjust);const ed=e.target.closest("[data-edit]");if(ed)openProduct(+ed.dataset.edit);const ap=e.target.closest("[data-approve]");if(ap){state.decisions[ap.dataset.approve]="reviewed";state.history.push({type:"review",id:+ap.dataset.approve,date:new Date().toISOString()});save();toast("Recomendación marcada como revisada.")}const un=e.target.closest("[data-undecide]");if(un){delete state.decisions[un.dataset.undecide];state.history.push({type:"review_undone",id:+un.dataset.undecide,date:new Date().toISOString()});save();toast("Revisión deshecha.")}const eq=e.target.closest("[data-editqty]");if(eq)openQty(+eq.dataset.editqty);const po=e.target.closest("[data-prepare-order]");if(po)createPurchaseOrder(+po.dataset.prepareOrder)});
 
 
