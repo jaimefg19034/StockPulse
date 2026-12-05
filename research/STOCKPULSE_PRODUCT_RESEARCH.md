@@ -265,3 +265,15 @@ STOCKPULSE mantiene su foco en inteligencia para empresas que trabajan con hojas
 
 ### Límites y oportunidad
 El prototipo todavía no bloquea movimientos durante un recuento, no admite conteo ciego, recuento por zonas, aprobación, doble validación, adjuntos ni stock por ubicación. La siguiente mejora seria sería un flujo de recuento por lote/ubicación con sesión abierta y conciliación, pero requiere ledger de movimientos y modelo multi-almacén coherente. No simular estas capacidades con un simple formulario.
+
+
+## Libro de movimientos: criterios de diseño y competencia — 5 de diciembre de 2026
+
+La comparación de modelos de inventario y guías de control apunta a una diferencia esencial entre un saldo y su trazabilidad: el saldo indica cuánto hay; el libro de movimientos explica cómo se llegó a esa cantidad. El patrón recomendado es una línea por evento con cantidad firmada, saldo anterior/posterior, fecha, referencia documental y motivo para ajustes.
+
+- SKU.io describe un ledger de solo lectura con filas para recepciones, ventas, ajustes, transferencias y recuentos, y correcciones mediante nuevos movimientos en lugar de editar filas antiguas: https://www.sku.io/docs/guides/inventory/stock-levels/the-movement-ledger/
+- Microsoft Dynamics 365 Business Central destaca la trazabilidad de movimientos, resultados de recuentos físicos y evidencia de aprobación de diferencias: https://learn.microsoft.com/en-us/dynamics365/business-central/finance-prepare-audit-pbc-checklist
+- La guía de GAO sobre recuentos de inventario distingue recuentos cíclicos y generales, y condiciona la fiabilidad de los recuentos a que los movimientos de inventario estén correctamente registrados: https://www.gao.gov/assets/gao-02-447g.pdf
+- Las guías de stock-taking de Crowe recomiendan definir corte temporal, controlar movimientos durante el recuento, investigar diferencias y conservar evidencia: https://www.crowe.com/ye/insights/stock-taking-guidelines
+
+Decisión de producto: implementar en STOCKPULSE un libro operativo local para los cambios cubiertos, sin fingir que reconstruye movimientos históricos ni que ofrece inmutabilidad, aprobaciones, usuarios o auditoría legal. El siguiente salto de calidad no es etiquetarlo como ERP/WMS, sino completar la cobertura de eventos, validar los flujos en navegador y diseñar una migración a backend con transacciones e identidad de usuario antes de ofrecer trazabilidad multiusuario.
