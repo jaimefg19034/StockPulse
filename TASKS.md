@@ -300,3 +300,14 @@
 - Motivos: recuento físico, mercancía dañada, pérdida/merma, error de registro u otro.
 - Límite: flujo manual de una referencia cada vez; no congela movimientos concurrentes, no tiene aprobación, doble conteo ni evidencia adjunta. No equivale a un módulo WMS de inventario cíclico.
 - QA pendiente: valores cero, decimales, negativos, vacíos, diferencias positivas/negativas, coincidencia, referencias eliminadas y exportación/backup del historial.
+
+
+## Libro de movimientos de stock — 5 de diciembre de 2026
+- Añadido un registro estructurado de cambios de existencias con ID local, fecha, SKU, producto, tipo, saldo anterior, saldo posterior, variación firmada, motivo y referencia de documento.
+- Instrumentados los cambios de stock cubiertos por la aplicación: alta con saldo inicial declarado, edición manual del saldo, conciliación de recuento físico, recepciones aceptadas de pedidos y recepciones importadas, y actualizaciones/importaciones de inventario.
+- Las recepciones registran únicamente unidades aceptadas; las rechazadas no aumentan el saldo.
+- Se muestran los últimos 100 movimientos en Insights; se conserva un máximo de 10.000 eventos locales y se ofrece exportación CSV y hoja XLSX «Movimientos».
+- El libro se incluye en la copia JSON y en la restauración. Las copias antiguas sin stockMovements siguen siendo compatibles.
+- No se reconstruyen movimientos históricos anteriores a la función. Los saldos de partida se identifican como «Saldo inicial» y no se presentan como recepciones o ventas históricas.
+- Límite: el registro vive en localStorage, no es inmutable, no tiene usuario/roles ni aprobación, y no sincroniza entre dispositivos. No debe presentarse como auditoría legal o libro contable.
+- QA pendiente: verificar altas y ediciones manuales (incluido delta negativo), recuentos con delta positivo/negativo/cero, recepción parcial y rechazada, importación de inventario sobre SKU existente y nuevo, recepciones importadas, backup antiguo/nuevo, límite 10.000, exportaciones CSV/XLSX y almacenamiento lleno/bloqueado. No se ha realizado QA real en navegador.
