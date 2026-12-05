@@ -277,3 +277,10 @@ La comparación de modelos de inventario y guías de control apunta a una difere
 - Las guías de stock-taking de Crowe recomiendan definir corte temporal, controlar movimientos durante el recuento, investigar diferencias y conservar evidencia: https://www.crowe.com/ye/insights/stock-taking-guidelines
 
 Decisión de producto: implementar en STOCKPULSE un libro operativo local para los cambios cubiertos, sin fingir que reconstruye movimientos históricos ni que ofrece inmutabilidad, aprobaciones, usuarios o auditoría legal. El siguiente salto de calidad no es etiquetarlo como ERP/WMS, sino completar la cobertura de eventos, validar los flujos en navegador y diseñar una migración a backend con transacciones e identidad de usuario antes de ofrecer trazabilidad multiusuario.
+
+
+## Salidas de stock y control del recuento — 5 de diciembre de 2026
+- La guía 2026 de Shopify recomienda registrar movimientos de ubicación, devoluciones, mercancía dañada y ajustes, y contabilizar movimientos en el momento de la acción: https://www.shopify.com/blog/inventory-tracking
+- La guía de recuento cíclico de Shopify identifica como disparadores de verificación la recepción, picking/packing, devoluciones, movimientos de ubicación y ajustes: https://www.shopify.com/blog/cycle-count
+- La guía de GAO sobre inventarios físicos establece controles de corte, integridad del recuento, investigación y evaluación de diferencias; destaca el conteo ciego como práctica de control: https://www.gao.gov/assets/gao-02-447g.pdf
+- Implementación: se añade una salida manual por SKU con cantidad positiva, motivo, fecha de operación y referencia opcional. Se impide que la salida supere el saldo actual. No se convierte la importación de ventas en descuento automático porque los ficheros de ventas pueden ser informativos, parciales o solapados, y no acreditan por sí mismos que el stock no se haya descontado ya en otro sistema.
