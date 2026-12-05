@@ -307,6 +307,7 @@
 - Instrumentados los cambios de stock cubiertos por la aplicación: alta con saldo inicial declarado, edición manual del saldo, conciliación de recuento físico, recepciones aceptadas de pedidos y recepciones importadas, y actualizaciones/importaciones de inventario.
 - Las recepciones registran únicamente unidades aceptadas; las rechazadas no aumentan el saldo.
 - Se muestran los últimos 100 movimientos en Insights; se conserva un máximo de 10.000 eventos locales y se ofrece exportación CSV y hoja XLSX «Movimientos».
+- Se separa la fecha del documento/operación de la fecha en que STOCKPULSE registró el evento; las recepciones conservan la fecha de recepción importada o introducida.
 - El libro se incluye en la copia JSON y en la restauración. Las copias antiguas sin stockMovements siguen siendo compatibles.
 - No se reconstruyen movimientos históricos anteriores a la función. Los saldos de partida se identifican como «Saldo inicial» y no se presentan como recepciones o ventas históricas.
 - Límite: el registro vive en localStorage, no es inmutable, no tiene usuario/roles ni aprobación, y no sincroniza entre dispositivos. No debe presentarse como auditoría legal o libro contable.
