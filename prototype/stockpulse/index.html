@@ -733,6 +733,25 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
 #purchaseControlPanel>.panelhead h2{font-size:16px}
 #purchaseControlPanel>.toolbar{padding:12px;border:1px solid rgba(105,240,229,.14);border-radius:13px;background:rgba(4,15,27,.42)}
 #purchaseControlPanel .tablewrap{margin-top:14px}
+
+/* Dedicated procurement workspace */
+#view-orders .purchase-intro{margin:0 0 16px}
+#view-orders #purchaseControlPanel{margin-top:0;border-color:rgba(105,240,229,.3);background:linear-gradient(145deg,rgba(17,45,62,.9),rgba(8,20,35,.96) 72%);box-shadow:inset 0 1px rgba(255,255,255,.09),0 20px 55px rgba(0,0,0,.3),0 0 32px rgba(61,218,214,.06)}
+#view-orders #purchaseControlPanel>.panelhead{align-items:center}
+#view-orders #purchaseControlPanel>.toolbar{display:flex;flex-wrap:wrap;gap:8px;padding:13px;border:1px solid rgba(105,240,229,.14);border-radius:13px;background:rgba(4,15,27,.42)}
+#view-orders #purchaseControlPanel>.toolbar .btn{min-width:0}
+.purchase-filterbar{display:grid;grid-template-columns:minmax(220px,1fr) minmax(160px,220px) auto;align-items:center;gap:10px;margin-top:16px;padding:12px;border:1px solid rgba(105,240,229,.13);border-radius:12px;background:rgba(4,15,27,.34)}
+.purchase-filterbar .field{width:100%;min-width:0}
+.purchase-filterbar .sub{white-space:nowrap}
+#view-orders .tablewrap{overflow-x:auto}
+#view-orders table{min-width:1120px}
+.purchase-lower-grid{margin-top:16px;align-items:stretch}
+.purchase-lower-grid>.panel{min-width:0}
+.purchase-rules{display:grid;gap:10px}
+.purchase-rules>div{display:grid;gap:4px;padding:11px 12px;border:1px solid rgba(112,191,207,.14);border-radius:10px;background:rgba(7,22,36,.42)}
+.purchase-rules b{color:#eaf8ff;font-size:11px}
+.purchase-rules span{color:#8faabd;font-size:10px;line-height:1.55}
+@media(max-width:760px){.purchase-filterbar{grid-template-columns:1fr}.purchase-filterbar .sub{white-space:normal}}
 </style>
 </head>
 <body>
@@ -744,6 +763,7 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
 <button class="active" data-view="overview" aria-controls="view-overview" aria-current="page"><span class="ico" aria-hidden="true">◈</span>Centro de mando</button>
 <button data-view="inventory" aria-controls="view-inventory"><span class="ico" aria-hidden="true">▦</span>Inventario</button>
 <button data-view="buy" aria-controls="view-buy"><span class="ico" aria-hidden="true">↗</span>Plan de compra</button>
+<button data-view="orders" aria-controls="view-orders"><span class="ico" aria-hidden="true">▣</span>Pedidos</button>
 <button data-view="suppliers" aria-controls="view-suppliers"><span class="ico" aria-hidden="true">⌁</span>Proveedores</button>
 <button data-view="insights" aria-controls="view-insights"><span class="ico" aria-hidden="true">⌗</span>Insights</button>
 <button data-view="simulator" aria-controls="view-simulator"><span class="ico" aria-hidden="true">⌁</span>Simulador</button>
@@ -800,16 +820,24 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
 <div class="notice">Las estimaciones usan datos ficticios y reglas transparentes. Comprueba siempre los datos físicos antes de realizar un pedido.</div>
 </section>
 <section class="view" id="view-buy">
-<div class="hero"><div><div class="eyebrow">Procurement intelligence / 03</div><h1>Plan de compra</h1><p>Recomendaciones priorizadas, con el motivo y la cantidad sugerida. Tú mantienes el control.</p></div><div class="actions"><button class="btn" id="exportPO">↓ CSV</button><button class="btn" id="exportPOXlsx">↓ Excel</button><button class="btn primary" id="createPurchaseOrderTop">＋ Registrar pedido</button><button class="btn ghost" id="recalc">↻ Recalcular</button></div></div>
+<div class="hero"><div><div class="eyebrow">Procurement intelligence / 03</div><h1>Plan de compra</h1><p>Recomendaciones priorizadas, con el motivo y la cantidad sugerida. Tú mantienes el control.</p></div><div class="actions"><button class="btn" id="exportPO">↓ CSV</button><button class="btn" id="exportPOXlsx">↓ Excel</button><button class="btn ghost" id="recalc">↻ Recalcular</button></div></div>
 <div class="grid4" id="buyMetrics"></div><div class="recommendations" id="recommendations"></div>
+<div class="notice">Aprobar una recomendación solo la marca como revisada en esta demo. No se envían pedidos ni se contacta con proveedores.</div>
+</section>
+
+<section class="view" id="view-orders">
+<div class="hero"><div><div class="eyebrow">Procurement operations / 04</div><h1>Centro de pedidos</h1><p>Un espacio dedicado al ciclo completo de compra: creación manual, seguimiento, recepciones, costes y cumplimiento de proveedores.</p></div><div class="actions"><button class="btn primary" id="createPurchaseOrder">＋ Registrar pedido</button></div></div>
+<div class="intel-strip purchase-intro"><div class="intel-head"><div><span class="intel-kicker">PURCHASE CONTROL TOWER</span><h2>Seguimiento de compras en tiempo real</h2><p>Consulta qué has pedido, qué ha llegado, qué falta por recibir y qué entregas requieren atención.</p></div><span class="intel-state">OPERACIONES</span></div></div>
 <div class="panel" style="margin-top:16px" id="purchaseControlPanel">
 <div class="panelhead"><div><h2>Órdenes de compra y recepciones</h2><div class="sub">Registra pedidos reales, recepciones parciales y diferencias. El stock solo aumenta con unidades aceptadas.</div></div><span class="pill neutral" id="poCountBadge">0 LÍNEAS</span></div>
 <div class="toolbar"><button class="btn primary" id="createPurchaseOrder">＋ Registrar pedido</button><button class="btn" id="importPurchaseWorkbook">↑ Importar pedidos / recepciones</button><button class="btn" id="downloadPurchaseOrderTemplate">↓ Plantilla pedidos</button><button class="btn" id="downloadPurchaseReceiptTemplate">↓ Plantilla recepciones</button><input id="purchaseWorkbookFile" type="file" accept=".xlsx,.xls,.csv,text/csv" hidden><button class="btn" id="exportPurchasingCsv">↓ Exportar CSV</button><button class="btn" id="exportPurchasingXlsx">↓ Exportar Excel</button></div>
 <div class="grid4" style="margin-top:12px" id="purchasingMetrics"></div>
-<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Pedido</th><th>Proveedor</th><th>SKU</th><th>Pedido</th><th>Unidades aceptadas</th><th>Pendiente</th><th>Prometido</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="purchaseOrderRows"></tbody></table></div>
+<div class="purchase-filterbar"><label class="sr-only" for="purchaseSearch">Buscar pedido</label><input class="field search" id="purchaseSearch" placeholder="Buscar referencia, proveedor, SKU o almacén…"><select class="field select" id="purchaseStatusFilter" aria-label="Filtrar pedidos"><option value="all">Todos los estados</option><option value="open">Abiertos</option><option value="late">Atrasados</option><option value="complete">Completados</option></select><span class="sub" id="purchaseResultsCount"></span></div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Referencia / fecha</th><th>Proveedor</th><th>Producto / SKU</th><th>Almacén</th><th>Unidades pedidas</th><th>Aceptadas</th><th>Pendientes</th><th>Coste unitario</th><th>Valor pedido</th><th>Entrega prevista</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="purchaseOrderRows"></tbody></table></div>
 <div class="notice">Cada registro representa una línea SKU de un pedido. Las recepciones parciales se acumulan; las unidades dañadas/rechazadas no entran en stock. El OTIF y el plazo real solo se calculan para líneas completamente recibidas y con fechas registradas. Muestra pequeña = señal orientativa.</div>
 <div class="insightgrid" id="supplierActualMetrics"></div></div>
-<div class="notice">Aprobar una recomendación solo la marca como revisada en esta demo. No se envían pedidos ni se contacta con proveedores.</div>
+
+<div class="grid2 purchase-lower-grid"><div class="panel"><div class="panelhead"><div><h2>Rendimiento por proveedor</h2><div class="sub">Fiabilidad calculada únicamente con líneas completamente recibidas.</div></div></div><div class="insightgrid" id="supplierActualMetrics"></div></div><div class="panel"><div class="panelhead"><div><h2>Cómo interpretar el seguimiento</h2><div class="sub">Reglas operativas de este módulo</div></div></div><div class="purchase-rules"><div><b>Pedido abierto</b><span>Quedan unidades aceptadas pendientes de recibir.</span></div><div><b>Pedido atrasado</b><span>La fecha prometida ya ha pasado y aún queda mercancía pendiente.</span></div><div><b>Pedido completado</b><span>Todas las unidades solicitadas han sido aceptadas.</span></div><div><b>Coste recibido</b><span>Se calcula sobre unidades aceptadas, no sobre unidades dañadas o rechazadas.</span></div></div></div></div>
 </section>
 <section class="view" id="view-suppliers">
 <div class="hero"><div><div class="eyebrow">Supply network / 04</div><h1>Proveedores</h1><p>Controla plazos y fiabilidad. En esta versión, los datos son ilustrativos y editables.</p></div><div class="actions"><button class="btn primary" id="addSupplier">＋ Añadir proveedor</button></div></div>
@@ -1197,7 +1225,7 @@ function renderAnalytics(){
  // El contador geográfico lo calcula updateMarkers() según coordenadas válidas; no contar nodos demo ni almacenes como proveedores.
 }
 
-function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll("#nav button").forEach(x=>{const active=x.dataset.view===v;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});document.getElementById("crumb").textContent=({overview:"Centro de mando",inventory:"Inventario",buy:"Plan de compra",suppliers:"Proveedores",insights:"Insights",simulator:"Simulador",data:"Data desk"})[v];if(v==="inventory")renderInventory();if(v==="simulator")renderScenario();if(v==="data")renderDataDesk();if(v==="suppliers"&&window.stockpulseRefreshMap)requestAnimationFrame(()=>window.stockpulseRefreshMap())}
+function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll("#nav button").forEach(x=>{const active=x.dataset.view===v;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});document.getElementById("crumb").textContent=({overview:"Centro de mando",inventory:"Inventario",buy:"Plan de compra",orders:"Pedidos",suppliers:"Proveedores",insights:"Insights",simulator:"Simulador",data:"Data desk"})[v];if(v==="inventory")renderInventory();if(v==="orders")renderPurchasing();if(v==="simulator")renderScenario();if(v==="data")renderDataDesk();if(v==="suppliers"&&window.stockpulseRefreshMap)requestAnimationFrame(()=>window.stockpulseRefreshMap())}
 document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view)});
 
 document.addEventListener("click",e=>{
@@ -1230,6 +1258,7 @@ document.getElementById("search").addEventListener("input",renderInventory);docu
  refresh("");
 })();
 document.getElementById("supplierSearch").addEventListener("input",renderSuppliers);
+document.getElementById("purchaseSearch")?.addEventListener("input",renderPurchasing);document.getElementById("purchaseStatusFilter")?.addEventListener("change",renderPurchasing);
 (function initGlobalSearch(){
  const input=document.getElementById("globalSearchInput"),results=document.getElementById("globalSearchResults"),wrap=document.getElementById("globalSearch");if(!input||!results||!wrap)return;
  const close=()=>{results.classList.add("hidden");input.setAttribute("aria-expanded","false")},open=()=>{results.classList.remove("hidden");input.setAttribute("aria-expanded","true")};
@@ -1532,8 +1561,11 @@ function renderPurchasing(){
  const metrics=[["LÍNEAS ABIERTAS",open.length,"Pedidos aún no recibidos por completo"],["UNIDADES PENDIENTES",num(open.reduce((a,o)=>a+orderOutstanding(o),0),0),"Unidades pendientes"],["VALOR PENDIENTE",money(outstandingValue),"Al coste unitario del pedido"],["VALOR RECIBIDO",money(receivedValue),"Valor de unidades aceptadas"]];
  document.getElementById("purchasingMetrics").innerHTML=metrics.map(x=>'<div class="metric"><div class="label">'+x[0]+'</div><div class="value">'+x[1]+'</div><div class="foot">'+x[2]+'</div></div>').join("");
  document.getElementById("poCountBadge").textContent=orders.length+" LÍNEAS";
- const rows=orders.slice().sort((a,b)=>(b.orderDate||"").localeCompare(a.orderDate||"")).map(o=>{const left=orderOutstanding(o),status=left===0?"Completada":(o.expectedDate&&o.expectedDate<isoToday()?"Atrasada":"Abierta"),tone=left===0?"good":status==="Atrasada"?"bad":"warn";return '<tr><td><b>'+escapeHTML(o.orderRef)+'</b><br><small>'+escapeHTML(o.orderDate||"")+'</small></td><td>'+escapeHTML(o.supplier)+'</td><td>'+escapeHTML(o.sku)+'</td><td>'+num(o.quantity,0)+'</td><td>'+num(o.acceptedQty??o.receivedQty??0,0)+'</td><td>'+num(left,0)+'</td><td>'+escapeHTML(o.expectedDate||"—")+'</td><td><span class="pill '+tone+'">'+status+'</span></td><td>'+(left>0?'<button class="btn small primary" data-receive-order="'+escapeHTML(o.id)+'">Registrar recepción</button>':'<span class="sub">Sin pendiente</span>')+'</td></tr>'}).join("");
- document.getElementById("purchaseOrderRows").innerHTML=rows||'<tr><td colspan="9"><div class="empty">Todavía no hay pedidos registrados.</div></td></tr>';
+ const query=(document.getElementById("purchaseSearch")?.value||"").trim().toLocaleLowerCase("es"),filter=document.getElementById("purchaseStatusFilter")?.value||"all";
+ const filtered=orders.filter(o=>{const left=orderOutstanding(o),late=left>0&&o.expectedDate&&o.expectedDate<isoToday(),complete=left===0,statusOk=filter==="all"||(filter==="open"&&left>0&&!late)||(filter==="late"&&late)||(filter==="complete"&&complete),hay=[o.orderRef,o.supplier,o.sku,o.productName,o.warehouseName].join(" ").toLocaleLowerCase("es");return statusOk&&(!query||hay.includes(query))});
+ const rows=filtered.slice().sort((a,b)=>(b.orderDate||"").localeCompare(a.orderDate||"")).map(o=>{const left=orderOutstanding(o),accepted=Number(o.acceptedQty??o.receivedQty??0),late=left>0&&o.expectedDate&&o.expectedDate<isoToday(),status=left===0?"Completado":late?"Atrasado":"Abierto",tone=left===0?"good":late?"bad":"warn",cost=Number(o.unitCost||0),value=Number(o.quantity||0)*cost;return '<tr><td><b>'+escapeHTML(o.orderRef)+'</b><br><small>Emitido '+escapeHTML(o.orderDate||"—")+'</small></td><td>'+escapeHTML(o.supplier)+'</td><td><b>'+escapeHTML(o.productName||o.sku)+'</b><br><small>'+escapeHTML(o.sku)+'</small></td><td>'+escapeHTML(o.warehouseName||"Almacén principal")+'</td><td>'+num(o.quantity,0)+'</td><td>'+num(accepted,0)+'</td><td><b>'+num(left,0)+'</b></td><td>'+money(cost)+'</td><td>'+money(value)+'</td><td>'+escapeHTML(o.expectedDate||"—")+'</td><td><span class="pill '+tone+'">'+status+'</span></td><td>'+(left>0?'<button class="btn small primary" data-receive-order="'+escapeHTML(o.id)+'">Registrar recepción</button>':'<span class="sub">Completo</span>')+'</td></tr>'}).join("");
+ document.getElementById("purchaseOrderRows").innerHTML=rows||'<tr><td colspan="12"><div class="empty">No hay pedidos que coincidan con estos filtros.</div></td></tr>';
+ const count=document.getElementById("purchaseResultsCount");if(count)count.textContent=filtered.length+" de "+orders.length+" líneas";
  const stats=state.suppliers.map(s=>{const sample=closed.filter(o=>o.supplier===s.name);if(!sample.length)return null;const onTime=sample.filter(o=>{const done=orderCompleteDate(o);return done&&o.expectedDate&&done<=o.expectedDate}).length;const lead=sample.map(o=>{const a=Date.parse(o.orderDate+"T00:00:00Z"),b=Date.parse(orderCompleteDate(o)+"T00:00:00Z");return Number.isFinite(a)&&Number.isFinite(b)?Math.max(0,(b-a)/86400000):null}).filter(x=>x!==null);const avg=lead.length?lead.reduce((a,b)=>a+b,0)/lead.length:null;return '<article class="insight"><b>'+escapeHTML(s.name)+'</b><strong>'+(onTime/sample.length*100).toFixed(0)+'% OTIF</strong><p>'+sample.length+' líneas completas · '+(avg===null?"Sin plazo calculable":num(avg,1)+" días reales de media")+'. OTIF = línea completa recibida antes o en fecha prometida.</p></article>'}).filter(Boolean);
  document.getElementById("supplierActualMetrics").innerHTML=stats.join("")||'<div class="empty" style="grid-column:1/-1">Aún no hay líneas completas. El rendimiento real aparecerá al registrar pedidos y recepciones.</div>';
 }
@@ -1566,7 +1598,7 @@ function receivePurchaseOrder(id){
   state.history.push({type:"goods_receipt",name:o.orderRef+" · "+o.sku,detail:received+" recibidas · "+accepted+" aceptadas · "+damaged+" rechazadas",date:new Date().toISOString()});toast("Recepción aplicada: +"+accepted+" unidades aceptadas. Pendientes: "+orderOutstanding(o)+".");
  });
 }
-document.getElementById("createPurchaseOrder").addEventListener("click",createPurchaseOrder);document.getElementById("createPurchaseOrderTop")?.addEventListener("click",()=>{showView("data");createPurchaseOrder()});
+document.getElementById("createPurchaseOrder").addEventListener("click",createPurchaseOrder);
 document.getElementById("purchaseOrderRows").addEventListener("click",e=>{const b=e.target.closest("[data-receive-order]");if(b)receivePurchaseOrder(b.dataset.receiveOrder)});
 function purchasingRows(){return [["Referencia","Proveedor","SKU","Producto","Unidades pedidas","Unidades aceptadas","Unidades recibidas brutas","Pendientes","Coste unitario","Fecha pedido","Fecha prometida","Fecha última recepción","Estado"],...state.purchaseOrders.map(o=>[o.orderRef,o.supplier,o.sku,o.productName,o.quantity,o.acceptedQty??o.receivedQty??0,o.receivedQty||0,orderOutstanding(o),o.unitCost,o.orderDate,o.expectedDate,orderCompleteDate(o)||"",orderOutstanding(o)===0?"Completada":o.expectedDate<isoToday()?"Atrasada":"Abierta"])]}
 
