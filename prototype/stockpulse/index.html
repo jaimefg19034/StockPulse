@@ -749,6 +749,24 @@ tbody tr:hover{background:#1b3d514d}
 @media(max-width:760px){.saved-viewbar{flex-wrap:wrap}.saved-view-copy{flex:1 0 100%;margin-bottom:2px}.saved-viewbar .field{flex:1;max-width:none;min-width:0}.saved-viewbar .btn{flex:1}}
 @media(max-width:390px){.saved-viewbar{gap:7px;padding:11px}.saved-viewbar .btn{font-size:9px;padding:8px 9px}}
 
+
+/* INVENTORY INTELLIGENCE — visual hierarchy for audit and snapshot workflows */
+#inventorySnapshotsPanel{position:relative;overflow:hidden;border-color:rgba(70,205,207,.24);background:linear-gradient(145deg,rgba(13,31,46,.98),rgba(8,20,32,.98))}
+#inventorySnapshotsPanel:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#49e0d0,rgba(73,224,208,0))}
+#inventorySnapshotsPanel .panelhead{align-items:center;gap:14px}
+#inventorySnapshotsPanel .panelhead h2{letter-spacing:-.025em}
+#inventorySnapshotsPanel .panelhead .sub{max-width:620px;line-height:1.55}
+#inventorySnapshotsPanel .actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#inventorySnapshotsPanel #snapshotCount{border:1px solid rgba(81,205,207,.24);background:rgba(41,160,163,.1);color:#9cebe1;letter-spacing:.1em}
+#inventorySnapshotsPanel #captureInventorySnapshot{box-shadow:0 7px 22px rgba(34,196,185,.12)}
+#inventorySnapshotsPanel .tablewrap{border:1px solid rgba(100,145,170,.15);border-radius:12px;background:rgba(3,13,22,.24)}
+#inventorySnapshotsPanel table{min-width:650px}
+#inventorySnapshotsPanel tbody tr:hover{background:rgba(54,181,183,.055)}
+#inventorySnapshotsPanel tbody td:nth-child(4),#inventorySnapshotsPanel tbody td:nth-child(5){font-variant-numeric:tabular-nums}
+#inventorySnapshotsPanel tbody td:nth-child(5) b{display:inline-flex;min-width:76px;justify-content:center;padding:5px 8px;border-radius:7px;background:rgba(112,145,167,.09)}
+#inventorySnapshotsPanel .empty{padding:24px 12px;color:#8da5b7}
+@media(max-width:700px){#inventorySnapshotsPanel .panelhead{align-items:flex-start;flex-direction:column}#inventorySnapshotsPanel .actions{width:100%;justify-content:space-between}#inventorySnapshotsPanel #captureInventorySnapshot{flex:1}}
+
 </style>
 </head>
 <body>
