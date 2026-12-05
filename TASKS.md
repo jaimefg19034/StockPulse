@@ -312,3 +312,13 @@
 - No se reconstruyen movimientos históricos anteriores a la función. Los saldos de partida se identifican como «Saldo inicial» y no se presentan como recepciones o ventas históricas.
 - Límite: el registro vive en localStorage, no es inmutable, no tiene usuario/roles ni aprobación, y no sincroniza entre dispositivos. No debe presentarse como auditoría legal o libro contable.
 - QA pendiente: verificar altas y ediciones manuales (incluido delta negativo), recuentos con delta positivo/negativo/cero, recepción parcial y rechazada, importación de inventario sobre SKU existente y nuevo, recepciones importadas, backup antiguo/nuevo, límite 10.000, exportaciones CSV/XLSX y almacenamiento lleno/bloqueado. No se ha realizado QA real en navegador.
+
+
+## Salidas manuales de stock — 5 de diciembre de 2026
+- Añadida acción «Salida» por referencia en Inventario.
+- Modal solicita unidades, motivo, fecha del documento/operación y referencia opcional.
+- Motivos disponibles: venta registrada manualmente, consumo interno, mercancía dañada, pérdida/merma, devolución al proveedor y otro.
+- Valida cantidad finita y estrictamente positiva; bloquea salidas superiores al saldo disponible; permite llegar exactamente a cero.
+- Actualiza el saldo y registra un evento `stock_out` en el libro de movimientos, conservando fecha de operación y fecha de registro.
+- No se conecta a TPV ni se alimenta automáticamente de las ventas importadas: registrar una salida aquí es una acción manual explícita. No importar ventas como salidas automáticas evita descontar dos veces movimientos cuyo efecto sobre el stock no está definido por el fichero de origen.
+- QA pendiente: cantidad cero, negativa, decimal, vacía, mayor que disponible, exacta al disponible, producto inexistente, fecha vacía/incorrecta, motivos, referencia, CSV/XLSX y backup/restauración.
