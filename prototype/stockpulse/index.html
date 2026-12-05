@@ -768,6 +768,11 @@ tbody tr:hover{background:#1b3d514d}
 @media(max-width:700px){#inventorySnapshotsPanel .panelhead{align-items:flex-start;flex-direction:column}#inventorySnapshotsPanel .actions{width:100%;justify-content:space-between}#inventorySnapshotsPanel #captureInventorySnapshot{flex:1}}
 
 
+/* STOCK OUT — primary action hierarchy */
+.inventory-workspace [data-outbound]{border-color:rgba(85,229,225,.32);background:rgba(35,145,151,.12);color:#8ce8e3}
+.inventory-workspace [data-outbound]:hover{background:rgba(35,145,151,.22);border-color:rgba(85,229,225,.6)}
+.inventory-workspace [data-adjust]{border-color:rgba(138,164,188,.22)}
+@media(max-width:900px){.inventory-workspace td:last-child{min-width:190px}.inventory-workspace td:last-child .btn{margin:2px 3px 2px 0}}
 /* STOCK MOVEMENT LEDGER — operational traceability */
 #stockMovementsPanel{position:relative;overflow:hidden;border-color:rgba(85,229,225,.24);background:linear-gradient(145deg,rgba(13,31,46,.98),rgba(8,20,32,.98))}
 #stockMovementsPanel:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#55e5e1,rgba(85,229,225,0))}
