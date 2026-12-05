@@ -530,17 +530,18 @@ body.sp-pointer-active .sp-cursor-aura{opacity:1}
 <div class="modalback" id="purchaseImportWizard"><div class="modal" style="width:min(980px,100%)"><div class="modalhead"><div><h2>Importar compras y recepciones</h2><div class="sub" id="purchaseImportSubtitle">Los datos se procesan en este navegador; no se suben a un servidor.</div></div><button class="close" id="closePurchaseImport" aria-label="Cerrar">×</button></div><div id="purchaseImportBody"></div><div class="modalfoot"><button class="btn ghost" id="cancelPurchaseImport">Cancelar</button><button class="btn" id="recheckPurchaseImport">Validar de nuevo</button><button class="btn primary" id="confirmPurchaseImport" disabled>Importar filas válidas</button></div></div></div>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://unpkg.com/lucide@1.88.0"></script>
 <script>
 (()=>{"use strict";
  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const coarse=window.matchMedia("(pointer: coarse)").matches;
  const iconMap={overview:"layout-dashboard",inventory:"boxes",buy:"shopping-cart",suppliers:"truck",insights:"chart-no-axes-combined",simulator:"sliders-horizontal",data:"database"};
- document.querySelectorAll("#nav button[data-view]").forEach(btn=>{const key=btn.dataset.view,slot=btn.querySelector(".ico");if(slot&&iconMap[key])slot.innerHTML='<i data-lucide="'+iconMap[key]+'"></i>'});
- const searchIcon=document.querySelector(".global-search-icon");if(searchIcon)searchIcon.innerHTML='<i data-lucide="search"></i>';
- const reset=document.getElementById("resetDemoTop");if(reset)reset.innerHTML='<i data-lucide="refresh-ccw"></i> Reset';
- const exportBtn=document.getElementById("exportOverview");if(exportBtn)exportBtn.innerHTML='<i data-lucide="download"></i> Exportar datos';
- const addBtn=document.getElementById("quickAdd");if(addBtn)addBtn.innerHTML='<i data-lucide="plus"></i> Añadir producto';
+ const fallbackMap={overview:"◈",inventory:"▦",buy:"↗",suppliers:"⌁",insights:"⌗",simulator:"⌁",data:"▤"};
+ document.querySelectorAll("#nav button[data-view]").forEach(btn=>{const key=btn.dataset.view,slot=btn.querySelector(".ico");if(slot&&iconMap[key])slot.innerHTML=window.lucide?'<i data-lucide="'+iconMap[key]+'"></i>':fallbackMap[key]});
+ const searchIcon=document.querySelector(".global-search-icon");if(searchIcon)searchIcon.innerHTML=window.lucide?'<i data-lucide="search"></i>':"⌕";
+ const reset=document.getElementById("resetDemoTop");if(reset)reset.innerHTML=(window.lucide?'<i data-lucide="refresh-ccw"></i>':"↺")+" Reset";
+ const exportBtn=document.getElementById("exportOverview");if(exportBtn)exportBtn.innerHTML=(window.lucide?'<i data-lucide="download"></i>':"↓")+" Exportar datos";
+ const addBtn=document.getElementById("quickAdd");if(addBtn)addBtn.innerHTML=(window.lucide?'<i data-lucide="plus"></i>':"＋")+" Añadir producto";
  if(window.lucide?.createIcons)window.lucide.createIcons({attrs:{"aria-hidden":"true"}});
  const aura=document.createElement("div");aura.className="sp-cursor-aura";aura.setAttribute("aria-hidden","true");document.body.appendChild(aura);
  let px=innerWidth*.7,py=innerHeight*.25,tx=px,ty=py,raf=0;
@@ -549,7 +550,7 @@ body.sp-pointer-active .sp-cursor-aura{opacity:1}
  const ctx=canvas.getContext("2d",{alpha:true});let w=0,h=0,dpr=1,pts=[],frame=0;
  const resize=()=>{dpr=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";ctx?.setTransform(dpr,0,0,dpr,0,0);const n=Math.min(46,Math.max(18,Math.round(w*h/31000)));pts=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.12,r:.7+Math.random()*1.1}))};
  if(ctx&&!reduced){resize();let last=0;const draw=t=>{if(t-last<32){frame=requestAnimationFrame(draw);return}last=t;ctx.clearRect(0,0,w,h);for(let i=0;i<pts.length;i++){const p=pts[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle="rgba(111,224,225,.43)";ctx.fill();for(let j=i+1;j<pts.length;j++){const q=pts[j],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy);if(dist<112){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle="rgba(100,204,218,"+((1-dist/112)*.105)+")";ctx.lineWidth=.65;ctx.stroke()}}}frame=requestAnimationFrame(draw)};frame=requestAnimationFrame(draw);window.addEventListener("resize",resize,{passive:true})}
- const revealTargets=".view.active .hero,.view.active .metric,.view.active .panel,.view.active .intel-strip,.view.active .supplier,.view.active .insight,.view.active .rec,.view.active .warehouse-panel";
+ const revealTargets=".view.active .metric,.view.active .panel,.view.active .intel-strip,.view.active .supplier,.view.active .insight,.view.active .rec,.view.active .warehouse-panel";
  let observer=null;
  if("IntersectionObserver"in window&&!reduced){observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in-view");observer.unobserve(e.target)}}),{threshold:.08,rootMargin:"0px 0px -24px 0px"})}
  const decorate=root=>{if(!root?.querySelectorAll)return;root.querySelectorAll(revealTargets).forEach((el,i)=>{if(!el.classList.contains("motion-reveal")){el.classList.add("motion-reveal");el.dataset.spDelay=String(i%4);if(observer)observer.observe(el);else el.classList.add("in-view")}});root.querySelectorAll(".metric,.supplier,.insight,.rec,.qitem,.alert-item,.panel,.intel-strip,.warehouse-panel").forEach(el=>{el.classList.add("sp-interactive")})};
