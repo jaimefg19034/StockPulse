@@ -766,7 +766,7 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
 <button class="active" data-view="overview" aria-controls="view-overview" aria-current="page"><span class="ico" aria-hidden="true">◈</span>Centro de mando</button>
 <button data-view="inventory" aria-controls="view-inventory"><span class="ico" aria-hidden="true">▦</span>Inventario</button>
 <button data-view="buy" aria-controls="view-buy"><span class="ico" aria-hidden="true">↗</span>Plan de compra</button>
-<button data-view="orders" aria-controls="view-orders"><span class="ico" aria-hidden="true">▣</span>Pedidos</button>
+<button data-view="orders" aria-controls="view-orders"><span class="ico" aria-hidden="true">▣</span>Centro de compras</button>
 <button data-view="suppliers" aria-controls="view-suppliers"><span class="ico" aria-hidden="true">⌁</span>Proveedores</button>
 <button data-view="insights" aria-controls="view-insights"><span class="ico" aria-hidden="true">⌗</span>Insights</button>
 <button data-view="simulator" aria-controls="view-simulator"><span class="ico" aria-hidden="true">⌁</span>Simulador</button>
@@ -829,8 +829,8 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
 </section>
 
 <section class="view" id="view-orders">
-<div class="hero"><div><div class="eyebrow">Procurement operations / 04</div><h1>Centro de pedidos</h1><p>Un espacio dedicado al ciclo completo de compra: creación manual, seguimiento, recepciones, costes y cumplimiento de proveedores.</p></div><div class="actions"></div></div>
-<div class="intel-strip purchase-intro"><div class="intel-head"><div><span class="intel-kicker">PURCHASE CONTROL TOWER</span><h2>Seguimiento de compras en tiempo real</h2><p>Consulta qué has pedido, qué ha llegado, qué falta por recibir y qué entregas requieren atención.</p></div><span class="intel-state">OPERACIONES</span></div></div>
+<div class="hero"><div><div class="eyebrow">Purchasing operations / 04</div><h1>Centro de compras</h1><p>El centro operativo para gestionar todo el ciclo de aprovisionamiento: registra pedidos, importa documentos, controla recepciones, supervisa costes y mide el rendimiento de tus proveedores.</p></div><div class="actions"></div></div>
+<div class="intel-strip purchase-intro"><div class="intel-head"><div><span class="intel-kicker">PURCHASING COMMAND CENTER</span><h2>Control integral del aprovisionamiento</h2><p>Una única vista para coordinar órdenes de compra, entradas de mercancía, compromisos económicos y cumplimiento de proveedores.</p></div><span class="intel-state">OPERACIONES</span></div></div>
 <div class="panel" style="margin-top:16px" id="purchaseControlPanel">
 <div class="panelhead"><div><h2>Órdenes de compra y recepciones</h2><div class="sub">Registra pedidos reales, recepciones parciales y diferencias. El stock solo aumenta con unidades aceptadas.</div></div><span class="pill neutral" id="poCountBadge">0 LÍNEAS</span></div>
 <div class="toolbar"><button class="btn primary" id="createPurchaseOrder">＋ Registrar pedido</button><button class="btn" id="importPurchaseWorkbook">↑ Importar pedidos / recepciones</button><button class="btn" id="downloadPurchaseOrderTemplate">↓ Plantilla pedidos</button><button class="btn" id="downloadPurchaseReceiptTemplate">↓ Plantilla recepciones</button><input id="purchaseWorkbookFile" type="file" accept=".xlsx,.xls,.csv,text/csv" hidden><button class="btn" id="exportPurchasingCsv">↓ Exportar CSV</button><button class="btn" id="exportPurchasingXlsx">↓ Exportar Excel</button></div>
@@ -1228,7 +1228,7 @@ function renderAnalytics(){
  // El contador geográfico lo calcula updateMarkers() según coordenadas válidas; no contar nodos demo ni almacenes como proveedores.
 }
 
-function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll("#nav button").forEach(x=>{const active=x.dataset.view===v;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});document.getElementById("crumb").textContent=({overview:"Centro de mando",inventory:"Inventario",buy:"Plan de compra",orders:"Pedidos",suppliers:"Proveedores",insights:"Insights",simulator:"Simulador",data:"Data desk"})[v];if(v==="inventory")renderInventory();if(v==="orders")renderPurchasing();if(v==="simulator")renderScenario();if(v==="data")renderDataDesk();if(v==="suppliers"&&window.stockpulseRefreshMap)requestAnimationFrame(()=>window.stockpulseRefreshMap())}
+function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll("#nav button").forEach(x=>{const active=x.dataset.view===v;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});document.getElementById("crumb").textContent=({overview:"Centro de mando",inventory:"Inventario",buy:"Plan de compra",orders:"Centro de compras",suppliers:"Proveedores",insights:"Insights",simulator:"Simulador",data:"Data desk"})[v];if(v==="inventory")renderInventory();if(v==="orders")renderPurchasing();if(v==="simulator")renderScenario();if(v==="data")renderDataDesk();if(v==="suppliers"&&window.stockpulseRefreshMap)requestAnimationFrame(()=>window.stockpulseRefreshMap())}
 document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view)});
 
 document.addEventListener("click",e=>{
