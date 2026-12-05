@@ -291,3 +291,12 @@
 - Los espacios de trabajo y copias antiguas sin inventorySnapshots siguen siendo compatibles.
 - Límite importante: son instantáneas manuales del saldo local, no un libro de movimientos ni un registro de recuentos físicos. No atribuyen variaciones a ventas, recepciones, ajustes o transferencias; no calculan rotación real ni precisión de inventario.
 - QA pendiente: guardar dos cortes en fechas distintas, modificar stock/coste entre ellos, revisar diferencias, duplicado diario, límite, copia/restauración antigua y nueva, exportación XLSX y localStorage lleno/bloqueado. No se ha hecho prueba de navegador real.
+
+
+## Recuento físico y conciliación de existencias — 5 de diciembre de 2026
+- La acción de ajuste de una referencia ahora solicita la cantidad realmente contada, muestra el saldo de sistema y calcula la diferencia antes de aplicar el nuevo saldo.
+- Exige cantidad finita y no negativa; si el recuento coincide no crea un movimiento.
+- Guarda evento `stock_count` con SKU, nombre, saldo anterior, cantidad contada, diferencia, motivo y fecha. El registro de actividad muestra la conciliación.
+- Motivos: recuento físico, mercancía dañada, pérdida/merma, error de registro u otro.
+- Límite: flujo manual de una referencia cada vez; no congela movimientos concurrentes, no tiene aprobación, doble conteo ni evidencia adjunta. No equivale a un módulo WMS de inventario cíclico.
+- QA pendiente: valores cero, decimales, negativos, vacíos, diferencias positivas/negativas, coincidencia, referencias eliminadas y exportación/backup del historial.
