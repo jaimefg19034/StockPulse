@@ -401,3 +401,79 @@ export function readLegacyStockMovements(): StockMovementRow[] {
     }));
   } catch { return []; }
 }
+
+
+export type LegacyProductInput = {
+  id?: string;
+  sku: string;
+  name: string;
+  stock: number;
+  daily: number;
+  lead: number;
+  buffer: number;
+  cost: number;
+  supplier: string;
+};
+export type ProductSaveResult = { ok: true } | { ok: false; error: string };
+
+/** Creates or updates a product in the legacy local workspace, preserving fields
+ * owned by the classic application. This is deliberately local-only. */
+export function saveLegacyProduct(input: LegacyProductInput): ProductSaveResult {
+  try {
+    const sku = input.sku.trim();
+    const name = input.name.trim();
+    if (!sku || !name) return { ok: false, error: "La referencia y el nombre son obligatorios." };
+    const numeric = [input.stock, input.daily, input.lead, input.buffer, input.cost];
+    if (numeric.some((value) => !Number.isFinite(value) || value < 0)) {
+      return { ok: false, error: "Stock, consumo, plazo, colchón y coste deben ser números iguales o superiores a cero." };
+    }
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { ok: false, error: "No existe un espacio de trabajo local. Abre primero la aplicación clásica y guarda los datos." };
+    const state = JSON.parse(raw) as LegacyState & {
+      stockMovements?: Array<Record<string, unknown>>;
+      history?: Array<Record<string, unknown>>;
+    };
+    if (!Array.isArray(state.products)) return { ok: false, error: "El inventario guardado no tiene un formato válido." };
+    const duplicate = state.products.find((item) =>
+      String(item.sku || "").trim().toLocaleLowerCase() === sku.toLocaleLowerCase() &&
+      String(item.id ?? item.sku) !== String(input.id ?? "")
+    );
+    if (duplicate) return { ok: false, error: "Ya existe un producto con esa referencia." };
+    const existingIndex = input.id
+      ? state.products.findIndex((item) => String(item.id ?? item.sku) === input.id)
+      : -1;
+    if (input.id && existingIndex < 0) return { ok: false, error: "No se encuentra el producto que quieres editar." };
+    const previous = existingIndex >= 0 ? state.products[existingIndex] : undefined;
+    const product: LegacyProduct = {
+      ...previous,
+      id: previous?.id ?? (input.id || "prod_react_" + Date.now()),
+      sku, name, stock: input.stock, daily: input.daily, lead: input.lead,
+      buffer: input.buffer, cost: input.cost, supplier: input.supplier.trim(),
+    };
+    if (existingIndex >= 0) state.products[existingIndex] = product;
+    else state.products.push(product);
+    const before = safeNumber(previous?.stock);
+    const delta = input.stock - before;
+    const now = new Date().toISOString();
+    state.stockMovements = Array.isArray(state.stockMovements) ? state.stockMovements : [];
+    state.history = Array.isArray(state.history) ? state.history : [];
+    if (!previous || Math.abs(delta) > 0.000001) {
+      state.stockMovements.push({
+        id: "mov_react_" + Date.now(), date: now, documentDate: isoToday(),
+        sku, name, type: previous ? (delta > 0 ? "manual_edit" : "stock_out") : "initial_stock",
+        before: previous ? before : 0, after: input.stock, delta: previous ? delta : input.stock,
+        reason: previous ? "Edición de ficha de producto" : "Alta inicial de producto",
+        sourceRef: "REACT-LOCAL",
+      });
+    }
+    state.history.push({
+      type: previous ? "react_product_updated" : "react_product_created",
+      name, detail: previous ? "Ficha de producto actualizada" : "Producto creado · stock inicial " + input.stock,
+      date: now,
+    });
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "No se pudo guardar el producto en el almacenamiento local." };
+  }
+}
