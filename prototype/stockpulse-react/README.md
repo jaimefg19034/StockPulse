@@ -32,15 +32,16 @@ npm run build
 
 - **Centro de mando:** interfaz React funcional con filtros, selección de señales y lectura de métricas.
 - **Puente de datos:** lee el almacenamiento local heredado `stockpulse_demo_v1` en el mismo navegador/origen. Actualiza la vista periódicamente.
-- **Radar de inventario:** vista React de lectura con existencias, entrantes, consumo, plazo, cobertura, alertas y valoración orientativa.
+- **Radar de inventario:** lectura de existencias y cobertura, con ajuste manual de stock que registra el movimiento y el motivo en el almacenamiento local.
 - **Proveedores:** vista React de lectura con fiabilidad, plazo, volumen de pedidos y retrasos registrados.
 - **Centro de compras:** vista React de lectura con pedidos, unidades recibidas/pendientes y detección de pedidos vencidos.
 - **Plan de compra:** cálculo orientativo de reposición por consumo, plazo, stock y entradas pendientes; no emite órdenes.
-- **Solo lectura:** los módulos migrados todavía no escriben cambios. Los flujos de edición, movimientos, compras, recepciones y ventas siguen en la aplicación clásica.
+- **Escritura local parcial:** el Radar de inventario permite ajustar existencias y registrar el movimiento en el historial local. No hay sincronización cloud ni multiusuario.
 - **Automatizaciones:** cola de tareas e historial de ejecuciones en lectura local; todavía no permite ejecutar análisis, cambiar reglas ni gestionar tareas desde React.
 - **Ventas:** panel e histórico comercial en lectura local; alta, edición y cancelación siguen en la aplicación clásica.
 - **Insights:** indicadores económicos y operativos calculados con los registros locales; no es contabilidad ni previsión validada.
-- **Pendiente:** edición de inventario, movimientos, registro de recepciones, generación de pedidos, operaciones de ventas, simulador, Demand Intelligence, Data Desk y SaaS/conexiones.
+- **Data Desk:** revisión básica de calidad de datos, libro de movimientos y exportación CSV de los últimos 200 movimientos.
+- **Pendiente:** alta y edición completa de productos, recepciones, generación y modificación de pedidos, operaciones de ventas, gestión activa de automatizaciones, simulador, Demand Intelligence y SaaS/conexiones.
 - **Persistencia:** el puente usa localStorage. No representa una conexión cloud, multiusuario, Supabase ni ERP.
 - **Despliegue:** esta carpeta no se ha establecido todavía como raíz del proyecto Vercel existente.
 
