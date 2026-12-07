@@ -21,9 +21,11 @@ Create one warehouse, supplier, product, purchase order and automation task in e
 | A operator | Delete Organization A product | Deny |
 | A viewer | Read Organization A product | Allow |
 | A viewer | Insert/update/delete product | Deny |
-| A operator | Insert stock movement in Organization A | Allow |
+| A operator | Insert stock movement directly in Organization A | Deny (ledger is append-only) |
+| A operator | Call apply_stock_movement() in Organization A | Allow; balance and ledger update atomically |
 | A operator | Insert movement referencing Organization B product | Deny |
-| A operator | Insert receipt for Organization A purchase line | Allow |
+| A operator | Insert receipt row directly | Deny (must use RPC) |
+| A operator | Call receive_purchase_order_line() for an approved Organization A line | Allow; only accepted units enter stock |
 | A operator | Insert receipt referencing Organization B purchase line | Deny |
 | A member | Read Organization A activity events | Allow |
 | A member | Update/delete activity event | Deny |
@@ -32,7 +34,9 @@ Create one warehouse, supplier, product, purchase order and automation task in e
 ## Integrity assertions
 
 - A purchase order must not increase on-hand stock.
-- Only accepted receipt quantity increases on-hand stock.
+- A purchase order cannot be received before manager approval.
+- Only accepted receipt quantity increases on-hand stock, atomically with the receipt and movement ledger.
+- Direct client writes to inventory_balances, stock_movements and purchase_order_receipts are denied.
 - Replaying an import/run/webhook idempotency key must not create duplicates.
 - A SKU cannot be duplicated within an organization, but the same SKU may exist in another organization.
 - A user cannot change a record's organization_id to move it to another tenant.
