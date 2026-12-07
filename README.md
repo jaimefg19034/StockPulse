@@ -21,7 +21,7 @@ It is not a replacement for POS, accounting, ecommerce or ERP systems. The initi
 
 Open prototype/stockpulse/index.html in a browser. The standalone prototype uses fictional seed data and browser-local storage. The command centre prioritizes operational exceptions and automation over inventory KPIs.
 
-The workspace includes five transparent local automation rules: replenishment risk, overdue deliveries, supplier risk, excess stock and incomplete product data. It also includes a task queue, scan history, review/approval states and supplier follow-up drafts. Local drafts are not sent automatically.
+The workspace includes transparent local operational rules for replenishment risk, overdue deliveries, supplier risk, excess stock and incomplete product data. The product direction is modular: a shared operations, automation and financial core, with inventory, warehouses, purchasing and supplier workflows as specialist capabilities for product businesses. It also includes a task queue, scan history, review/approval states and supplier follow-up drafts. Local drafts are not sent automatically.
 
 Purchasing recommendations and purchase-order/receipt workflows with human review; supplier, sales, demand, insights and a real map view when verified coordinates are supplied; inventory detail; CSV/XLSX imports and exports; validation; audit history; and a supporting scenario simulator are retained.
 
