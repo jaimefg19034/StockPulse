@@ -20,7 +20,7 @@ const source = [
   block("purchaseInvoiceSummary(order,invoices)", "registerPurchaseInvoice(id)"),
   block("financeSummary(sales,expenses,fromDate,toDate)", "openExpense(id)"),
   block("cashLinkRecords()", "openCashMovement(id)")
-].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.financeSummary=financeSummary;this.cashflowSummary=cashflowSummary;this.cashLinkRecords=cashLinkRecords;this.cashLinkSettledAmount=cashLinkSettledAmount;";
+].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.financeSummary=financeSummary;this.cashflowSummary=cashflowSummary;this.cashLinkRecords=cashLinkRecords;this.cashLinkSettledAmount=cashLinkSettledAmount;this.cashLinkPaidAmount=cashLinkPaidAmount;this.cashLinkPendingAmount=cashLinkPendingAmount;this.openFinancialBalances=openFinancialBalances;";
 
 const key = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today = key(new Date());
@@ -146,3 +146,20 @@ assert.equal(context.cashLinkSettledAmount("sale","S1"),25,"pending and confirme
 assert.equal(context.cashLinkSettledAmount("invoice","I1"),10);
 assert.equal(context.cashLinkSettledAmount("expense","E1"),0);
 console.log("STOCKPULSE integration tests passed: treasury links to sales, supplier invoices and operating expenses.");
+state.cashMovements=[
+ {id:"C1",linkedType:"sale",linkedId:"S1",amount:20,status:"Confirmado"},
+ {id:"C2",linkedType:"sale",linkedId:"S1",amount:5,status:"Pendiente"},
+ {id:"C3",linkedType:"invoice",linkedId:"I1",amount:10,status:"Confirmado"},
+ {id:"C4",linkedType:"invoice",linkedId:"I1",amount:5,status:"Pendiente"}
+];
+assert.equal(context.cashLinkPaidAmount("sale","S1"),20,"only confirmed sale collections count as paid");
+assert.equal(context.cashLinkPendingAmount("sale","S1"),5,"pending sale collections remain separate");
+const balances=context.openFinancialBalances();
+const saleBalance=balances.find(x=>x.type==="sale"),invoiceBalance=balances.find(x=>x.type==="invoice");
+assert.equal(saleBalance.unpaid,30,"receivables must subtract confirmed collections only");
+assert.equal(saleBalance.remaining,25,"pending collections must reserve, not settle, receivables");
+assert.equal(invoiceBalance.unpaid,20,"payables must subtract confirmed payments only");
+assert.equal(invoiceBalance.remaining,15,"pending payments must remain reserved but unsettled");
+state.cashMovements.push({id:"C5",linkedType:"sale",linkedId:"S1",amount:30,status:"Confirmado"});
+assert.equal(context.openFinancialBalances().some(x=>x.type==="sale"),false,"fully collected sales must disappear from outstanding balances");
+console.log("STOCKPULSE receivables/payables tests passed: partial settlement, pending reservations and fully settled records.");
