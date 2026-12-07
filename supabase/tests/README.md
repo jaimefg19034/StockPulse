@@ -72,3 +72,5 @@ These are required tests, not a claim that the live Supabase project has already
 - Profile survives snapshot upload/download and changing browser/device.
 - Existing organizations receive the safe default `other` and remain accessible.
 - Invalid business types and unauthorized profile updates are rejected.
+
+- The accepted organization profile catalogue includes services, professional services, technology/software, retail, ecommerce, wholesale/distribution, manufacturing, hospitality, construction, healthcare/wellness and other.
