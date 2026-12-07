@@ -83,7 +83,7 @@ The proposed 29/79/199 EUR prices in the UI are hypotheses for customer validati
 1. Set `AUTOMATION_CRON_SECRET` as an Edge Function secret.
 2. Enable pg_cron, pg_net and Vault in Supabase.
 3. Add Vault secrets named `stockpulse_functions_url` and `stockpulse_automation_cron_secret`.
-4. Run `supabase/schedules/stockpulse-hourly-automation.sql`.
+4. Run `supabase/schedules/stockpulse-daily-automation.sql`.
 5. Inspect Edge Function logs and the `automation_runs` / `automation_tasks` tables.
 
 The current scheduled worker reads the latest organization workspace snapshot once per day. It creates explainable tasks for replenishment, overdue orders, supplier reliability and excess stock. It does not create purchase orders or send supplier messages automatically. Email sending requires a task to be approved by a user.
