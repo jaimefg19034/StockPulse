@@ -79,7 +79,7 @@ Never rely only on a React route guard, hidden button or a client-side organizat
 7. Success/failure and provider response are written to an append-only log.
 8. A failed run can be retried safely; a repeated trigger must not duplicate tasks or orders.
 
-The browser prototype's automation rules are local demonstration logic only. Production scheduling and actions must run server-side.
+The browser prototype's automation rules are local demonstration logic only. Production scheduling and actions must run server-side. The migration is a database foundation and must be applied and tested in a separate Supabase project before the frontend is connected.
 
 ## Security checklist
 
