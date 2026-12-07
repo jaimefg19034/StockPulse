@@ -6,6 +6,7 @@ on:
     paths:
       - "prototype/stockpulse/**"
       - "scripts/check_stockpulse.py"
+      - "supabase/**"
       - ".github/workflows/stockpulse-quality.yml"
   pull_request:
     paths:
@@ -30,5 +31,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
       - name: Run STOCKPULSE static checks
         run: python scripts/check_stockpulse.py
+      - name: Type-check Supabase Edge Functions
+        run: deno check --no-lock supabase/functions/invite-member/index.ts supabase/functions/create-checkout-session/index.ts supabase/functions/create-portal-session/index.ts supabase/functions/send-supplier-email/index.ts supabase/functions/stripe-webhook/index.ts supabase/functions/run-automations/index.ts
