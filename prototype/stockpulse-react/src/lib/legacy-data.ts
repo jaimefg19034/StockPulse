@@ -217,3 +217,44 @@ export function readLegacySuppliers(): SupplierRow[] {
     return [];
   }
 }
+
+export type PurchaseOrderRow = {
+  id: string;
+  reference: string;
+  supplier: string;
+  sku: string;
+  product: string;
+  quantity: number;
+  received: number;
+  pending: number;
+  expectedDate: string;
+  status: "Recibido" | "Retrasado" | "En plazo";
+};
+
+export function readLegacyPurchaseOrders(): PurchaseOrderRow[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const state = JSON.parse(raw) as LegacyState;
+    if (!Array.isArray(state.purchaseOrders)) return [];
+    const today = isoToday();
+    return state.purchaseOrders.map((order, index) => {
+      const quantity = safeNumber(order.quantity);
+      const received = safeNumber(order.acceptedQty ?? order.receivedQty);
+      const pending = Math.max(0, quantity - received);
+      const expectedDate = String(order.expectedDate || "");
+      const status = pending <= 0 ? "Recibido" : expectedDate && expectedDate < today ? "Retrasado" : "En plazo";
+      const product = (state.products || []).find((item) => String(item.sku || "") === String(order.sku || ""));
+      return {
+        id: String(order.id ?? index),
+        reference: String(order.orderRef || order.id || "Sin referencia"),
+        supplier: String(order.supplier || "Sin proveedor"),
+        sku: String(order.sku || "—"),
+        product: String(order.productName || product?.name || "Producto sin nombre"),
+        quantity, received, pending, expectedDate, status,
+      };
+    }).sort((a, b) => Number(b.status === "Retrasado") - Number(a.status === "Retrasado"));
+  } catch {
+    return [];
+  }
+}
