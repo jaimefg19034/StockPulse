@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { readLegacyOverview } from "./lib/legacy-data";
+import { readLegacyInventory, readLegacyOverview, type InventoryRow } from "./lib/legacy-data";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity, AlertTriangle, ArrowUpRight, Boxes, BrainCircuit,
@@ -55,11 +55,37 @@ function StockChart() {
   </svg>;
 }
 
+
+function InventoryView({ rows, query }: { rows: InventoryRow[]; query: string }) {
+  const visible = rows.filter((row) => (row.sku + " " + row.name).toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  const critical = rows.filter((row) => row.status === "Crítico").length;
+  const reorder = rows.filter((row) => row.status === "Reponer").length;
+  const stockValue = rows.reduce((sum, row) => sum + row.stock * row.cost, 0);
+  const money = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  return <motion.div key="inventory" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+    <div className="mb-7">
+      <div className="mb-3 font-mono text-[9px] tracking-[.2em] text-cyanpulse/80">OPERATIONS INTELLIGENCE / 02</div>
+      <h1 className="text-3xl font-semibold tracking-[-.055em] text-white md:text-[42px]">Radar de inventario.</h1>
+      <p className="mt-3 max-w-2xl text-[12px] leading-6 text-slate-400">Lectura del inventario guardado en el navegador. Cobertura calculada con stock y consumo diario; no sustituye una sincronización con ERP.</p>
+    </div>
+    <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {[{label:"REFERENCIAS",value:String(rows.length),sub:"Productos del espacio local"},{label:"RIESGO DE ROTURA",value:String(critical),sub:"Cobertura igual o inferior al plazo"},{label:"REPOSICIÓN",value:String(reorder),sub:"Por debajo del punto de pedido"},{label:"VALOR A COSTE",value:money.format(stockValue),sub:"Estimación con coste unitario registrado"}].map((item)=><div key={item.label} className="rounded-xl border border-white/[.07] bg-panel/80 p-4 shadow-panel"><div className="font-mono text-[8px] tracking-[.16em] text-slate-500">{item.label}</div><div className="mt-4 font-mono text-[25px] tracking-tight text-slate-100">{item.value}</div><div className="mt-1 text-[9px] text-slate-500">{item.sub}</div></div>)}
+    </div>
+    <section className="overflow-hidden rounded-xl border border-white/[.08] bg-panel/70 shadow-panel">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[.06] px-5 py-4"><div><div className="font-mono text-[9px] tracking-[.16em] text-slate-500">INVENTORY INTELLIGENCE</div><h2 className="mt-1 text-[14px] font-semibold">Existencias y cobertura</h2></div><span className="rounded-md border border-cyanpulse/15 bg-cyanpulse/[.06] px-2 py-1 font-mono text-[8px] text-cyanpulse">LECTURA LOCAL</span></div>
+      <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left"><thead className="bg-black/20 font-mono text-[8px] tracking-wider text-slate-500"><tr>{["REFERENCIA","PRODUCTO","STOCK","ENTRANTE","CONSUMO / DÍA","PLAZO","COBERTURA","ESTADO"].map((head)=><th key={head} className="px-4 py-3 font-medium">{head}</th>)}</tr></thead><tbody className="divide-y divide-white/[.05]">{visible.map((row)=><tr key={row.id} className="transition hover:bg-white/[.025]"><td className="px-4 py-3 font-mono text-[10px] text-cyan-100">{row.sku}</td><td className="max-w-[230px] truncate px-4 py-3 text-[10px] font-semibold text-slate-200">{row.name}</td><td className="px-4 py-3 font-mono text-[10px] text-slate-200">{row.stock.toLocaleString("es-ES")}</td><td className="px-4 py-3 font-mono text-[10px] text-slate-400">{row.incoming.toLocaleString("es-ES")}</td><td className="px-4 py-3 font-mono text-[10px] text-slate-400">{row.daily.toLocaleString("es-ES")}</td><td className="px-4 py-3 font-mono text-[10px] text-slate-400">{row.lead} d</td><td className="px-4 py-3 font-mono text-[10px] text-slate-200">{row.cover === null ? "—" : row.cover.toLocaleString("es-ES",{maximumFractionDigits:1})+" d"}</td><td className="px-4 py-3"><span className={row.status === "Crítico" ? "rounded px-2 py-1 text-[8px] bg-rose-400/10 text-rose-200" : row.status === "Reponer" ? "rounded px-2 py-1 text-[8px] bg-amber-300/10 text-amber-200" : "rounded px-2 py-1 text-[8px] bg-cyanpulse/10 text-cyan-100"}>{row.status}</span></td></tr>)}</tbody></table></div>
+      {visible.length===0&&<div className="p-10 text-center text-[11px] text-slate-500">{rows.length===0?"No se han encontrado datos de inventario locales. Abre primero la aplicación clásica y guarda un espacio de trabajo.":"No hay referencias que coincidan con la búsqueda."}</div>}
+      <div className="border-t border-white/[.06] px-5 py-3 text-[9px] text-slate-500">Datos procedentes de <code className="text-slate-300">stockpulse_demo_v1</code> · solo lectura · actualización automática cada 3 segundos</div>
+    </section>
+  </motion.div>;
+}
+
 export default function App() {
   const [view, setView] = useState<View>("overview");
   const [signals, setSignals] = useState(initialSignals);
   const [workspaceSource, setWorkspaceSource] = useState<"demo" | "workspace">("demo");
   const [workspaceCounts, setWorkspaceCounts] = useState({ products: 0, suppliers: 0, openOrders: 0 });
+  const [inventoryRows, setInventoryRows] = useState<InventoryRow[]>([]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"Todas" | "Críticas" | "Atención">("Todas");
   const [selected, setSelected] = useState("SIG-1042");
@@ -68,6 +94,7 @@ export default function App() {
   const [notice, setNotice] = useState("");
   useEffect(() => {
     const refreshFromClassicWorkspace = () => {
+      setInventoryRows(readLegacyInventory());
       const overview = readLegacyOverview();
       if (!overview) {
         setWorkspaceSource("demo");
@@ -174,7 +201,7 @@ export default function App() {
               </div>
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[.06] bg-white/[.02] px-4 py-3 text-[9px] text-slate-500"><span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-cyanpulse"/> Motor de reglas transparente · decisiones bajo control humano</span><span className="font-mono">ÚLTIMA ACTUALIZACIÓN · SESIÓN LOCAL</span></div>
-          </motion.div> : <motion.section key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-white/[.08] bg-panel/70 p-8 shadow-panel"><div className="mb-3 font-mono text-[9px] tracking-[.18em] text-cyanpulse/80">STOCKPULSE / MÓDULO</div><h1 className="text-3xl font-semibold tracking-tight">{viewTitles[view]}</h1><p className="mt-3 max-w-xl text-[12px] leading-6 text-slate-400">Este módulo se migrará a React conservando los flujos y datos de la versión operativa actual. La pantalla de Centro de mando ya está construida en React; el resto de módulos se incorporará por etapas.</p><div className="mt-7 flex items-center gap-2 rounded-lg border border-amber-300/15 bg-amber-300/[.05] p-4 text-[10px] text-amber-100/80"><CircleHelp size={15}/> Migración en curso · el módulo antiguo sigue disponible en la versión clásica.</div></motion.section>}
+          </motion.div> : view === "inventory" ? <InventoryView rows={inventoryRows} query={query}/> : <motion.section key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-white/[.08] bg-panel/70 p-8 shadow-panel"><div className="mb-3 font-mono text-[9px] tracking-[.18em] text-cyanpulse/80">STOCKPULSE / MÓDULO</div><h1 className="text-3xl font-semibold tracking-tight">{viewTitles[view]}</h1><p className="mt-3 max-w-xl text-[12px] leading-6 text-slate-400">Este módulo se migrará a React conservando los flujos y datos de la versión operativa actual. La pantalla de Centro de mando ya está construida en React; el resto de módulos se incorporará por etapas.</p><div className="mt-7 flex items-center gap-2 rounded-lg border border-amber-300/15 bg-amber-300/[.05] p-4 text-[10px] text-amber-100/80"><CircleHelp size={15}/> Migración en curso · el módulo antiguo sigue disponible en la versión clásica.</div></motion.section>}
         </div>
       </main>
     </div>
