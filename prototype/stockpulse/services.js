@@ -25,8 +25,45 @@ function render(){
  const pq=document.getElementById("svcProjectSearch").value.toLowerCase(),filter=document.getElementById("svcProjectFilter").value,shown=projects.filter(p=>(filter==="all"||p.status===filter)&&(p.title+" "+p.customerName+" "+p.owner).toLowerCase().includes(pq)).sort((a,b)=>String(a.dueDate||"9999").localeCompare(String(b.dueDate||"9999")));
  document.getElementById("svcProjectRows").innerHTML=shown.length?shown.map(p=>'<tr><td><b>'+esc(p.title)+'</b><br><small>'+esc(p.notes||"")+'</small></td><td>'+esc(p.customerName)+'</td><td>'+esc(p.owner||"—")+'</td><td><span class="pill '+(p.dueDate&&p.dueDate<today()&&!["Completado","Cancelado"].includes(p.status)?"bad":"neutral")+'">'+esc(p.dueDate||"—")+'</span></td><td>'+money(p.value)+'</td><td><span class="pill '+(p.status==="Completado"?"good":p.status==="Cancelado"?"neutral":p.dueDate&&p.dueDate<today()?"bad":"warn")+'">'+esc(p.status)+'</span></td><td><button class="btn small ghost" data-edit-project="'+esc(p.id)+'">Editar</button> <button class="btn small warn" data-delete-project="'+esc(p.id)+'">Eliminar</button></td></tr>').join(""):'<tr><td colspan="7"><div class="empty">No hay proyectos en este filtro. Crea el primer encargo.</div></td></tr>';
 }
-function customerForm(id){const c=state.customers.find(x=>x.id===id)||{},editing=!!id;const name=prompt("Nombre o empresa:",c.name||"");if(name===null)return;const clean=name.trim();if(clean.length<2||clean.length>120){app.toast("El nombre debe tener entre 2 y 120 caracteres.");return}if(state.customers.some(x=>x.id!==id&&x.name.toLowerCase()===clean.toLowerCase())){app.toast("Ya existe una ficha con ese nombre.");return}const email=prompt("Correo electrónico (opcional):",c.email||"");if(email===null)return;const phone=prompt("Teléfono (opcional):",c.phone||"");if(phone===null)return;const segment=prompt("Segmento / sector (opcional):",c.segment||"");if(segment===null)return;const notes=prompt("Notas internas (opcional):",c.notes||"");if(notes===null)return;const row={id:c.id||"cus_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name:clean,email:email.trim(),phone:phone.trim(),segment:segment.trim(),notes:notes.trim(),createdAt:c.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};if(editing)Object.assign(c,row);else state.customers.push(row);app.save();render();app.toast(editing?"Cliente actualizado":"Cliente añadido")}
-function projectForm(id){const p=state.serviceEngagements.find(x=>x.id===id)||{},editing=!!id,customers=allCustomers().map(c=>c.name);if(!customers.length){app.toast("Añade primero un cliente a la cartera.");return}const title=prompt("Nombre del proyecto o servicio:",p.title||"");if(title===null)return;if(title.trim().length<2){app.toast("El nombre del proyecto es demasiado corto.");return}const customerName=prompt("Cliente (escribe el nombre exacto):\n"+customers.join("\n"),p.customerName||customers[0]);if(customerName===null)return;if(!customers.includes(customerName.trim())){app.toast("Selecciona un cliente existente de la cartera.");return}const owner=prompt("Responsable:",p.owner||"");if(owner===null)return;const status=prompt("Estado:\n"+statuses.join(" / "),p.status||"Propuesta");if(status===null)return;if(!statuses.includes(status)){app.toast("Estado no válido.");return}const startDate=prompt("Fecha de inicio (AAAA-MM-DD):",p.startDate||today());if(startDate===null)return;const dueDate=prompt("Entrega prevista (AAAA-MM-DD, opcional):",p.dueDate||"");if(dueDate===null)return;const valueText=prompt("Valor previsto en euros (no es facturación):",String(p.value??0));if(valueText===null)return;const value=Number(valueText);const notes=prompt("Alcance / notas:",p.notes||"");if(notes===null)return;const validDate=v=>!v||/^\d{4}-\d{2}-\d{2}$/.test(v);if(!validDate(startDate)||!startDate||!validDate(dueDate)||(dueDate&&dueDate<startDate)||!Number.isFinite(value)||value<0){app.toast("Revisa fechas e importe.");return}const customer=allCustomers().find(c=>c.name===customerName.trim()),row={id:p.id||"srv_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),title:title.trim(),customerName:customer.name,customerId:customer.id||"",owner:owner.trim(),status,startDate,dueDate,value,notes:notes.trim(),createdAt:p.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};if(editing)Object.assign(p,row);else state.serviceEngagements.push(row);app.save();render();app.toast(editing?"Proyecto actualizado":"Proyecto registrado")}
+function customerForm(id){
+ const c=state.customers.find(x=>x.id===id)||{},editing=!!id;
+ app.openModal(editing?"Editar cliente":"Nuevo cliente",[
+  {name:"name",label:"Nombre / empresa",value:c.name||""},
+  {name:"email",label:"Correo electrónico",type:"email",required:false,value:c.email||""},
+  {name:"phone",label:"Teléfono",required:false,value:c.phone||""},
+  {name:"segment",label:"Segmento / sector",required:false,value:c.segment||""},
+  {name:"notes",label:"Notas internas",required:false,value:c.notes||""}
+ ],d=>{
+  const name=String(d.name||"").trim(),email=String(d.email||"").trim(),phone=String(d.phone||"").trim();
+  if(name.length<2||name.length>120||email.length>180||phone.length>60){app.toast("Revisa el nombre y los datos de contacto.");return false}
+  if(state.customers.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase())){app.toast("Ya existe una ficha con ese nombre.");return false}
+  const row={id:c.id||"cus_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name,email,phone,segment:String(d.segment||"").trim(),notes:String(d.notes||"").trim(),createdAt:c.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+  if(editing)Object.assign(c,row);else state.customers.push(row);
+  app.toast(editing?"Cliente actualizado":"Cliente añadido");
+ });
+}
+function projectForm(id){
+ const p=state.serviceEngagements.find(x=>x.id===id)||{},editing=!!id,customers=allCustomers().map(c=>c.name);
+ if(!customers.length){app.toast("Añade primero un cliente a la cartera.");return}
+ app.openModal(editing?"Editar proyecto":"Nuevo proyecto / servicio",[
+  {name:"title",label:"Nombre del proyecto o servicio",value:p.title||""},
+  {name:"customerName",label:"Cliente",options:customers,value:p.customerName||customers[0]},
+  {name:"owner",label:"Responsable",required:false,value:p.owner||""},
+  {name:"status",label:"Estado",options:statuses,value:p.status||"Propuesta"},
+  {name:"startDate",label:"Fecha de inicio",type:"date",value:p.startDate||today()},
+  {name:"dueDate",label:"Entrega prevista",type:"date",required:false,value:p.dueDate||""},
+  {name:"value",label:"Valor previsto (€)",type:"number",value:p.value??0},
+  {name:"notes",label:"Alcance / notas",required:false,value:p.notes||""}
+ ],d=>{
+  const title=String(d.title||"").trim(),customerName=String(d.customerName||"").trim(),startDate=String(d.startDate||""),dueDate=String(d.dueDate||""),value=Number(d.value);
+  const validDate=v=>!v||(/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+"T00:00:00")));
+  if(title.length<2||title.length>140||!customers.includes(customerName)||!statuses.includes(d.status)||!validDate(startDate)||!startDate||!validDate(dueDate)||(dueDate&&dueDate<startDate)||!Number.isFinite(value)||value<0||value>100000000){app.toast("Revisa nombre, cliente, fechas, estado e importe.");return false}
+  const customer=allCustomers().find(c=>c.name===customerName),row={id:p.id||"srv_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),title,customerName:customer.name,customerId:customer.id||"",owner:String(d.owner||"").trim(),status:d.status,startDate,dueDate,value,notes:String(d.notes||"").trim(),createdAt:p.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+  state.serviceEngagements=Array.isArray(state.serviceEngagements)?state.serviceEngagements:[];
+  if(editing)Object.assign(p,row);else state.serviceEngagements.push(row);
+  app.toast(editing?"Proyecto actualizado":"Proyecto registrado");
+ });
+}
 function remove(kind,id){if(kind==="customer"){const c=state.customers.find(x=>x.id===id);if(!c)return;if(state.serviceEngagements.some(p=>p.customerId===id&&!["Completado","Cancelado"].includes(p.status))){app.toast("No puedes eliminar un cliente con proyectos activos.");return}if(!confirm("¿Eliminar la ficha de "+c.name+"?"))return;state.customers=state.customers.filter(x=>x.id!==id)}else{const p=state.serviceEngagements.find(x=>x.id===id);if(!p||!confirm("¿Eliminar el proyecto "+p.title+"?"))return;state.serviceEngagements=state.serviceEngagements.filter(x=>x.id!==id)}app.save();render()}
 view.addEventListener("click",e=>{const x=e.target.closest("[data-edit-customer]");if(x)customerForm(x.dataset.editCustomer);const y=e.target.closest("[data-delete-customer]");if(y)remove("customer",y.dataset.deleteCustomer);const z=e.target.closest("[data-edit-project]");if(z)projectForm(z.dataset.editProject);const w=e.target.closest("[data-delete-project]");if(w)remove("project",w.dataset.deleteProject)});
 document.getElementById("svcAddCustomer").onclick=()=>customerForm();document.getElementById("svcAddCustomer2").onclick=()=>customerForm();document.getElementById("svcAddProject").onclick=()=>projectForm();
