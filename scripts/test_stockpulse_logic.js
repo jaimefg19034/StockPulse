@@ -18,9 +18,10 @@ const source = [
   block("businessPulseData()", "renderBusinessPulse()"),
   block("customerDirectoryRows()", "renderCustomers()"),
   block("purchaseInvoiceSummary(order,invoices)", "registerPurchaseInvoice(id)"),
+  block("effectiveExpensePaymentStatus(expense,movements)", "financeSummary(sales,expenses,fromDate,toDate)"),
   block("financeSummary(sales,expenses,fromDate,toDate)", "openExpense(id)"),
   block("cashLinkRecords()", "openCashMovement(id,prelinkedType,prelinkedId)")
-].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.financeSummary=financeSummary;this.cashflowSummary=cashflowSummary;this.cashLinkRecords=cashLinkRecords;this.cashLinkSettledAmount=cashLinkSettledAmount;this.cashLinkedToRecord=cashLinkedToRecord;this.cashLinkPaidAmount=cashLinkPaidAmount;this.cashLinkPendingAmount=cashLinkPendingAmount;this.openFinancialBalances=openFinancialBalances;";
+].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.effectiveExpensePaymentStatus=effectiveExpensePaymentStatus;this.financeSummary=financeSummary;this.cashflowSummary=cashflowSummary;this.cashLinkRecords=cashLinkRecords;this.cashLinkSettledAmount=cashLinkSettledAmount;this.cashLinkedToRecord=cashLinkedToRecord;this.cashLinkPaidAmount=cashLinkPaidAmount;this.cashLinkPendingAmount=cashLinkPendingAmount;this.openFinancialBalances=openFinancialBalances;";
 
 const key = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today = key(new Date());
@@ -112,6 +113,11 @@ assert.equal(finance.salesCount,1);
 const futureFinance=context.financeSummary([{status:"completed",date:"2026-12-08",quantity:1,unitPrice:100,unitCost:50}],[{date:"2026-12-09",amount:25,paymentStatus:"Pendiente"}],"2026-11-01","2026-12-07");
 assert.equal(futureFinance.revenue,0,"future-dated sales must not be reported as actual revenue");
 assert.equal(futureFinance.operatingExpenses,0,"future-dated expenses must not be reported in a closed period");
+const expensePayment={id:"E-PAY",amount:120,paymentStatus:"Pendiente"};
+assert.equal(context.effectiveExpensePaymentStatus(expensePayment,[{linkedType:"expense",linkedId:"E-PAY",amount:120,status:"Confirmado"}]),"Pagado","fully confirmed linked treasury payments should reconcile the expense status");
+assert.equal(context.effectiveExpensePaymentStatus(expensePayment,[{linkedType:"expense",linkedId:"E-PAY",amount:60,status:"Confirmado"},{linkedType:"expense",linkedId:"E-PAY",amount:60,status:"Pendiente"}]),"Pendiente","partial or pending treasury allocations must not mark the expense fully paid");
+assert.equal(context.effectiveExpensePaymentStatus({...expensePayment,paymentStatus:"Pagado"},[]),"Pagado","manual paid confirmation remains supported without a treasury link");
+
 console.log("STOCKPULSE logic tests passed: demand, customer and business pulse, supplier invoice reconciliation and finance P&L.");
 
 const cash = context.cashflowSummary([
