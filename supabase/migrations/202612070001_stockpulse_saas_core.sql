@@ -319,9 +319,23 @@ alter table public.integration_connections enable row level security;
 alter table public.organization_subscriptions enable row level security;
 alter table public.activity_events enable row level security;
 
+revoke all on function public.is_org_member(uuid) from public;
+revoke all on function public.has_org_role(uuid, public.organization_role[]) from public;
+revoke all on function public.create_organization(text, text) from public;
 grant execute on function public.is_org_member(uuid) to authenticated;
 grant execute on function public.has_org_role(uuid, public.organization_role[]) to authenticated;
 grant execute on function public.create_organization(text, text) to authenticated;
+
+-- Explicit grants complement RLS; policies remain the row-level security boundary.
+revoke all on all tables in schema public from anon, authenticated;
+grant select, update on public.organizations to authenticated;
+grant select on public.organization_members to authenticated;
+grant select, insert, update, delete on public.warehouses, public.suppliers, public.products,
+  public.stock_movements, public.sales_history, public.purchase_orders, public.purchase_order_lines,
+  public.purchase_order_receipts, public.automation_rules, public.automation_runs,
+  public.automation_tasks, public.integration_connections to authenticated;
+grant select on public.organization_subscriptions to authenticated;
+grant select, insert on public.activity_events to authenticated;
 
 create policy "organization members can read their organizations"
 on public.organizations for select to authenticated
