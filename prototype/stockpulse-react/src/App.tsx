@@ -1,0 +1,155 @@
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Activity, AlertTriangle, ArrowDownRight, ArrowUpRight, Boxes, BrainCircuit,
+  Building2, Check, ChevronDown, CircleHelp, Command, Database, Download,
+  Gauge, LayoutDashboard, Menu, PackageCheck, Search, Settings2, ShoppingCart,
+  Sparkles, Truck, X, Zap,
+} from "lucide-react";
+
+type View = "overview" | "automations" | "buy" | "orders" | "suppliers" | "sales" | "insights" | "forecast" | "inventory" | "data" | "simulator" | "saas";
+type Signal = { id: string; title: string; detail: string; level: "Crítico" | "Atención" | "Estable"; sku: string; metric: string; note: string };
+
+const nav: { id: View; label: string; icon: typeof LayoutDashboard; group?: string }[] = [
+  { id: "overview", label: "Centro de mando", icon: LayoutDashboard },
+  { id: "automations", label: "Automatizaciones", icon: Zap },
+  { id: "buy", label: "Plan de compra", icon: ShoppingCart },
+  { id: "orders", label: "Centro de compras", icon: PackageCheck },
+  { id: "suppliers", label: "Proveedores", icon: Truck },
+  { id: "sales", label: "Ventas", icon: ArrowUpRight },
+  { id: "insights", label: "Insights", icon: BrainCircuit },
+  { id: "forecast", label: "Demand intelligence", icon: Activity },
+  { id: "inventory", label: "Inventario", icon: Boxes, group: "DATOS Y CONFIGURACIÓN" },
+  { id: "data", label: "Data desk", icon: Database },
+  { id: "simulator", label: "Simulador", icon: Gauge },
+  { id: "saas", label: "SaaS & Conexiones", icon: Settings2 },
+];
+
+const initialSignals: Signal[] = [
+  { id: "SIG-1042", title: "Cobertura insuficiente en Válvula X-200", detail: "La demanda supera el ritmo previsto de consumo", level: "Crítico", sku: "SKU-1042", metric: "3,5 días", note: "Tiempo estimado hasta agotar existencias" },
+  { id: "SIG-019", title: "Desviación de plazo · Suministros Levante", detail: "El plazo medio aumenta en los últimos cuatro envíos", level: "Atención", sku: "SUP-019", metric: "+4,2 días", note: "Desviación frente al plazo habitual" },
+  { id: "SIG-7721", title: "Recepción pendiente · PO-7721", detail: "Pedido vencido sin confirmación de entrada", level: "Atención", sku: "PO-7721", metric: "48 h", note: "Retraso respecto a la fecha prevista" },
+  { id: "SIG-DATA", title: "Datos maestros incompletos", detail: "Referencias sin proveedor o parámetros de reposición", level: "Estable", sku: "23 SKU", metric: "23", note: "Referencias pendientes de completar" },
+];
+
+const viewTitles: Record<View, string> = {
+  overview: "Centro de mando", automations: "Automatizaciones", buy: "Plan de compra", orders: "Centro de compras",
+  suppliers: "Proveedores", sales: "Ventas", insights: "Insights", forecast: "Demand intelligence",
+  inventory: "Inventario", data: "Data desk", simulator: "Simulador", saas: "SaaS & Conexiones",
+};
+
+function Sparkline({ color = "#54e2df" }: { color?: string }) {
+  return <svg viewBox="0 0 120 34" className="h-9 w-28 overflow-visible" aria-hidden="true"><path d="M1 27 C12 26 12 20 23 22 S38 28 48 17 64 18 73 12 88 17 98 7 110 9 119 3" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" /><path d="M1 27 C12 26 12 20 23 22 S38 28 48 17 64 18 73 12 88 17 98 7 110 9 119 3 L119 34 L1 34Z" fill={color} opacity=".08" /></svg>;
+}
+
+function StockChart() {
+  return <svg viewBox="0 0 680 210" className="h-full w-full" role="img" aria-label="Evolución ilustrativa de cobertura de inventario">
+    <defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#54e2df" stopOpacity=".2"/><stop offset="1" stopColor="#54e2df" stopOpacity="0"/></linearGradient></defs>
+    {[35,78,121,164].map(y => <line key={y} x1="38" x2="665" y1={y} y2={y} stroke="#243449" strokeDasharray="3 7" />)}
+    <path d="M38 40 C90 48 104 50 145 66 S205 79 246 88 308 110 352 119 415 134 455 147 535 160 575 174 626 183 665 192 L665 196 L38 196Z" fill="url(#chartFill)" />
+    <path d="M38 40 C90 48 104 50 145 66 S205 79 246 88 308 110 352 119 415 134 455 147 535 160 575 174 626 183 665 192" fill="none" stroke="#54e2df" strokeWidth="2.5" strokeLinecap="round"/>
+    <path d="M38 40 C90 48 104 50 145 66 S205 79 246 88 308 110 352 119 415 134 455 147" fill="none" stroke="#4b8cff" strokeWidth="2" strokeDasharray="5 6" opacity=".8"/>
+    {["HOY","DÍA 3","DÍA 6","DÍA 9","DÍA 12","DÍA 14"].map((x,i)=><text key={x} x={38+i*125} y="207" fill="#62758d" fontSize="9" fontFamily="DM Mono">{x}</text>)}
+    <circle cx="455" cy="147" r="5" fill="#f59e0b"/><circle cx="455" cy="147" r="10" fill="#f59e0b" opacity=".13"/>
+  </svg>;
+}
+
+export default function App() {
+  const [view, setView] = useState<View>("overview");
+  const [signals, setSignals] = useState(initialSignals);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"Todas" | "Críticas" | "Atención">("Todas");
+  const [selected, setSelected] = useState("SIG-1042");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [notice, setNotice] = useState("");
+  const current = signals.find((s) => s.id === selected) ?? signals[0];
+  const filtered = useMemo(() => signals.filter((s) => {
+    const matches = (s.title + s.detail + s.sku).toLocaleLowerCase().includes(query.toLocaleLowerCase());
+    return matches && (filter === "Todas" || s.level === (filter === "Críticas" ? "Crítico" : "Atención"));
+  }), [signals, query, filter]);
+  const critical = signals.filter((s) => s.level === "Crítico").length;
+  const attention = signals.filter((s) => s.level === "Atención").length;
+
+  const selectView = (id: View) => { setView(id); setMenuOpen(false); setNotice(""); };
+  const runAnalysis = () => {
+    setNotice("Análisis local completado · se han actualizado las señales de demostración.");
+    window.setTimeout(() => setNotice(""), 4200);
+  };
+  const resolveSignal = () => {
+    setSignals((old) => old.map((s) => s.id === selected ? { ...s, level: "Estable", note: "Revisado en esta sesión de demostración" } : s));
+    setNotice("Señal marcada como revisada en esta sesión local.");
+    setDetailOpen(false);
+  };
+
+  return <div className="min-h-screen bg-obsidian text-slate-100">
+    <div className="flex min-h-screen">
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col border-r border-white/[.07] bg-[#090f1a] px-4 py-5 transition-transform lg:static lg:translate-x-0 ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="mb-9 flex items-center gap-3 px-2">
+          <div className="grid h-10 w-10 place-items-center rounded-xl border border-cyanpulse/25 bg-cyanpulse/[.08] text-cyanpulse shadow-glow"><Activity size={21}/></div>
+          <div><div className="text-[13px] font-extrabold tracking-[.2em]">STOCKPULSE</div><div className="mt-1 text-[9px] tracking-[.16em] text-slate-500">OPERATIONS INTELLIGENCE</div></div>
+        </div>
+        <div className="mb-3 px-3 font-mono text-[9px] tracking-[.18em] text-slate-600">WORKSPACE</div>
+        <nav className="flex-1 space-y-1 overflow-y-auto">
+          {nav.map((item) => <div key={item.id}>
+            {item.group && <div className="mb-2 mt-6 border-t border-white/[.07] px-3 pt-5 font-mono text-[9px] tracking-[.16em] text-slate-600">{item.group}</div>}
+            <button onClick={() => selectView(item.id)} className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[12px] transition-all ${view === item.id ? "border border-cyanpulse/15 bg-cyanpulse/[.09] text-cyan-100 shadow-[inset_2px_0_0_#54e2df]" : "text-slate-400 hover:bg-white/[.04] hover:text-slate-100"}`}>
+              <item.icon size={16} strokeWidth={1.7} className={view === item.id ? "text-cyanpulse" : "text-slate-500 group-hover:text-slate-300"}/>{item.label}
+            </button>
+          </div>)}
+        </nav>
+        <div className="mt-4 rounded-xl border border-white/[.07] bg-white/[.025] p-3"><div className="flex items-center gap-2 text-[10px] text-slate-300"><span className="h-1.5 w-1.5 rounded-full bg-cyanpulse shadow-[0_0_10px_#54e2df]"/> Entorno de demostración</div><div className="mt-1.5 text-[9px] text-slate-600">Datos locales · sin conexión ERP</div></div>
+      </aside>
+
+      <main className="min-w-0 flex-1">
+        <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-white/[.06] bg-obsidian/85 px-5 backdrop-blur-xl md:px-8">
+          <div className="flex items-center gap-3"><button onClick={() => setMenuOpen(!menuOpen)} className="rounded-lg border border-white/10 p-2 text-slate-400 lg:hidden"><Menu size={17}/></button><div className="text-[11px] text-slate-500">Workspace <span className="mx-2 text-slate-700">/</span><b className="font-semibold text-slate-200">{viewTitles[view]}</b></div></div>
+          <div className="flex items-center gap-2">
+            <label className="hidden h-9 w-[270px] items-center gap-2 rounded-lg border border-white/[.08] bg-white/[.025] px-3 md:flex"><Search size={14} className="text-slate-500"/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar referencia o proveedor..." className="w-full bg-transparent text-[10px] outline-none placeholder:text-slate-600"/><kbd className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[9px] text-slate-600">⌘ K</kbd></label>
+            <span className="hidden rounded-md border border-amber-400/15 bg-amber-400/[.05] px-2.5 py-1.5 font-mono text-[8px] tracking-wider text-amber-200/80 sm:inline-flex">DEMO DATA</span>
+            <button onClick={runAnalysis} className="rounded-lg border border-cyanpulse/20 bg-cyanpulse/[.08] px-3 py-2 text-[10px] font-semibold text-cyan-100 transition hover:bg-cyanpulse/[.14]"><span className="flex items-center gap-2"><Sparkles size={13}/> Analizar</span></button>
+          </div>
+        </header>
+
+        <div className="mx-auto max-w-[1680px] px-5 py-7 md:px-8 md:py-9">
+          {view === "overview" ? <motion.div key="overview" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .35 }}>
+            <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
+              <div><div className="mb-3 flex items-center gap-2 font-mono text-[9px] tracking-[.2em] text-cyanpulse/80"><span className="h-1.5 w-1.5 rounded-full bg-cyanpulse"/> OPERATIONS INTELLIGENCE / 01</div><h1 className="max-w-3xl text-3xl font-semibold tracking-[-.055em] text-white md:text-[42px]">Tu operación. Un paso por delante.</h1><p className="mt-3 max-w-2xl text-[12px] leading-6 text-slate-400">Detecta incidencias antes de que cuesten dinero. Prioriza compras, anticipa retrasos y convierte cada señal operativa en una acción controlada.</p></div>
+              <div className="flex gap-2"><button onClick={() => setNotice("Exportación disponible cuando conectemos el modelo de datos de producción.")} className="rounded-lg border border-white/10 px-3 py-2.5 text-[10px] text-slate-300 hover:bg-white/[.04]"><Download size={13}/></button><button onClick={runAnalysis} className="rounded-lg bg-cyanpulse px-4 py-2.5 text-[10px] font-bold text-[#07131a] shadow-glow transition hover:brightness-110">Analizar operaciones <ArrowUpRight size={13} className="ml-1 inline"/></button></div>
+            </div>
+
+            <section className="mb-5 overflow-hidden rounded-xl border border-cyanpulse/20 bg-gradient-to-r from-[#10313a]/70 via-[#0d1b2b] to-[#0d1421] p-5 shadow-panel">
+              <div className="flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-lg border border-cyanpulse/20 bg-cyanpulse/[.08] text-cyanpulse"><Zap size={18}/></div><div><div className="font-mono text-[9px] tracking-[.17em] text-cyanpulse/75">CONTROL OPERATIVO</div><h2 className="mt-1 text-[14px] font-semibold">Automatización operativa</h2><p className="mt-1 text-[10px] text-slate-400">Reglas transparentes para reposiciones, entregas atrasadas y riesgos de proveedor.</p></div></div><div className="flex items-center gap-3"><span className="rounded-full border border-white/10 px-3 py-1.5 font-mono text-[9px] text-slate-400">{signals.length} señales de demostración</span><button onClick={() => selectView("automations")} className="rounded-lg border border-cyanpulse/20 px-3 py-2 text-[10px] text-cyan-100 hover:bg-cyanpulse/[.08]">Abrir automatizaciones <ArrowUpRight size={12} className="ml-1 inline"/></button></div></div>
+            </section>
+
+            <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                { label: "SEÑALES OPERATIVAS", value: String(signals.length).padStart(2,"0"), sub: "Casos ilustrativos", icon: Activity, color: "text-cyanpulse" },
+                { label: "RIESGO CRÍTICO", value: String(critical).padStart(2,"0"), sub: "Requieren atención prioritaria", icon: AlertTriangle, color: "text-rose-300" },
+                { label: "EN OBSERVACIÓN", value: String(attention).padStart(2,"0"), sub: "Desviaciones detectadas", icon: Gauge, color: "text-amber-300" },
+                { label: "REFERENCIAS", value: "2.000", sub: "Volumen ilustrativo de demo", icon: Boxes, color: "text-blue-300" },
+              ].map((k) => <div key={k.label} className="rounded-xl border border-white/[.07] bg-panel/80 p-4 shadow-panel"><div className="flex items-center justify-between"><span className="font-mono text-[8px] tracking-[.16em] text-slate-500">{k.label}</span><k.icon size={15} className={k.color}/></div><div className="mt-4 font-mono text-[28px] tracking-tight text-slate-100">{k.value}</div><div className="mt-1 text-[9px] text-slate-500">{k.sub}</div></div>)}
+            </div>
+
+            <div className="grid gap-4 2xl:grid-cols-[minmax(0,1.08fr)_minmax(380px,.92fr)]">
+              <section className="overflow-hidden rounded-xl border border-white/[.08] bg-panel/70 shadow-panel">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[.06] px-5 py-4"><div><div className="font-mono text-[9px] tracking-[.16em] text-slate-500">01 / OPERATIONS SIGNALS</div><h2 className="mt-1 text-[14px] font-semibold">Decisiones prioritarias</h2></div><div className="flex gap-1 rounded-lg border border-white/[.07] bg-black/20 p-1">{(["Todas","Críticas","Atención"] as const).map(f=><button key={f} onClick={()=>setFilter(f)} className={`rounded-md px-2.5 py-1.5 text-[9px] ${filter===f?"bg-white/[.09] text-white":"text-slate-500 hover:text-slate-200"}`}>{f}</button>)}</div></div>
+                <div className="divide-y divide-white/[.05]">{filtered.map((s,i)=><button key={s.id} onClick={()=>{setSelected(s.id);setDetailOpen(true)}} className="group flex w-full items-center gap-4 px-5 py-4 text-left transition hover:bg-white/[.025]"><span className={`h-9 w-[3px] rounded-full ${s.level==="Crítico"?"bg-rose-400":s.level==="Atención"?"bg-amber-300":"bg-cyanpulse"}`}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="font-mono text-[9px] text-slate-500">{s.id}</span><span className={`rounded px-1.5 py-0.5 text-[8px] ${s.level==="Crítico"?"bg-rose-400/10 text-rose-200":s.level==="Atención"?"bg-amber-300/10 text-amber-200":"bg-cyanpulse/10 text-cyan-100"}`}>{s.level}</span></div><div className="mt-1 truncate text-[11px] font-semibold text-slate-200">{s.title}</div><div className="mt-1 truncate text-[9px] text-slate-500">{s.detail}</div></div><div className="hidden text-right sm:block"><div className="font-mono text-[13px] text-slate-200">{s.metric}</div><div className="mt-1 text-[8px] text-slate-600">{s.sku}</div></div><ChevronDown size={14} className="-rotate-90 text-slate-600 transition group-hover:translate-x-0.5 group-hover:text-cyanpulse"/></button>)}</div>
+                {filtered.length===0&&<div className="p-8 text-center text-[11px] text-slate-500">No hay señales que coincidan con la búsqueda.</div>}
+              </section>
+
+              <div className="space-y-4">
+                <section className="rounded-xl border border-white/[.08] bg-panel/70 p-5 shadow-panel"><div className="flex items-start justify-between"><div><div className="font-mono text-[9px] tracking-[.16em] text-slate-500">02 / INVENTORY RADAR</div><h2 className="mt-1 text-[14px] font-semibold">Radar de exposición</h2><p className="mt-1 text-[9px] text-slate-500">Cobertura estimada · escenario ilustrativo</p></div><span className="rounded-md border border-cyanpulse/15 bg-cyanpulse/[.06] px-2 py-1 font-mono text-[8px] text-cyanpulse">SEÑAL LOCAL</span></div><div className="mt-5 h-[185px]"><StockChart/></div><div className="mt-2 flex justify-between text-[8px] text-slate-600"><span>Existencias proyectadas</span><span>Horizonte 14 días</span></div></section>
+                <section className="rounded-xl border border-white/[.08] bg-panel/70 p-5 shadow-panel"><div className="flex items-center justify-between"><div><div className="font-mono text-[9px] tracking-[.16em] text-slate-500">03 / SUPPLIER NETWORK</div><h2 className="mt-1 text-[14px] font-semibold">Estado de suministro</h2></div><Building2 size={16} className="text-cyanpulse"/></div><div className="mt-4 grid grid-cols-3 gap-2">{[{v:"30",l:"Proveedores"},{v:"12",l:"Pedidos abiertos"},{v:"04",l:"Recepciones"}].map(x=><div key={x.l} className="rounded-lg border border-white/[.05] bg-black/20 p-3"><div className="font-mono text-[19px] text-slate-100">{x.v}</div><div className="mt-1 text-[8px] text-slate-500">{x.l}</div></div>)}</div><div className="mt-4 flex items-center justify-between text-[9px] text-slate-500"><span>Resumen ilustrativo de red</span><button onClick={()=>selectView("suppliers")} className="text-cyanpulse hover:text-white">Ver proveedores <ArrowUpRight size={11} className="inline"/></button></div></section>
+              </div>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[.06] bg-white/[.02] px-4 py-3 text-[9px] text-slate-500"><span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-cyanpulse"/> Motor de reglas transparente · decisiones bajo control humano</span><span className="font-mono">ÚLTIMA ACTUALIZACIÓN · SESIÓN LOCAL</span></div>
+          </motion.div> : <motion.section key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-white/[.08] bg-panel/70 p-8 shadow-panel"><div className="mb-3 font-mono text-[9px] tracking-[.18em] text-cyanpulse/80">STOCKPULSE / MÓDULO</div><h1 className="text-3xl font-semibold tracking-tight">{viewTitles[view]}</h1><p className="mt-3 max-w-xl text-[12px] leading-6 text-slate-400">Este módulo se migrará a React conservando los flujos y datos de la versión operativa actual. La pantalla de Centro de mando ya está construida en React; el resto de módulos se incorporará por etapas.</p><div className="mt-7 flex items-center gap-2 rounded-lg border border-amber-300/15 bg-amber-300/[.05] p-4 text-[10px] text-amber-100/80"><CircleHelp size={15}/> Migración en curso · el módulo antiguo sigue disponible en la versión clásica.</div></motion.section>}
+        </div>
+      </main>
+    </div>
+
+    <AnimatePresence>{detailOpen&&<motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setDetailOpen(false)}><motion.div initial={{opacity:0,y:14,scale:.98}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:10}} onClick={(e)=>e.stopPropagation()} className="w-full max-w-lg rounded-2xl border border-cyanpulse/20 bg-[#101a29] p-6 shadow-2xl"><div className="flex items-start justify-between"><div><div className="font-mono text-[9px] tracking-[.18em] text-cyanpulse">SEÑAL OPERATIVA · {current.id}</div><h2 className="mt-3 text-xl font-semibold">{current.title}</h2></div><button onClick={()=>setDetailOpen(false)} className="rounded-lg p-2 text-slate-500 hover:bg-white/5 hover:text-white"><X size={17}/></button></div><p className="mt-3 text-[11px] leading-6 text-slate-400">{current.detail}. {current.note}.</p><div className="mt-5 grid grid-cols-2 gap-3"><div className="rounded-lg border border-white/[.07] bg-black/20 p-3"><div className="text-[8px] text-slate-500">REFERENCIA</div><div className="mt-2 font-mono text-sm">{current.sku}</div></div><div className="rounded-lg border border-white/[.07] bg-black/20 p-3"><div className="text-[8px] text-slate-500">INDICADOR</div><div className="mt-2 font-mono text-sm">{current.metric}</div></div></div><div className="mt-6 flex justify-end gap-2"><button onClick={()=>setDetailOpen(false)} className="rounded-lg border border-white/10 px-4 py-2 text-[10px] text-slate-300">Cerrar</button><button onClick={resolveSignal} className="rounded-lg bg-cyanpulse px-4 py-2 text-[10px] font-bold text-[#07131a]"><Check size={13} className="mr-1 inline"/> Marcar revisada</button></div></motion.div></motion.div>}</AnimatePresence>
+    <AnimatePresence>{notice&&<motion.div initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} exit={{opacity:0,y:8}} className="fixed bottom-5 right-5 z-[60] flex max-w-sm items-center gap-3 rounded-xl border border-cyanpulse/20 bg-[#101c2b] px-4 py-3 text-[10px] text-cyan-50 shadow-2xl"><Check size={15} className="text-cyanpulse"/>{notice}<button onClick={()=>setNotice("")} className="ml-2 text-slate-500"><X size={13}/></button></motion.div>}</AnimatePresence>
+  </div>;
+}
