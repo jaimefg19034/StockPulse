@@ -69,7 +69,7 @@ function projectForm(id){
   {name:"notes",label:"Alcance / notas",required:false,value:p.notes||""}
  ],d=>{
   const title=String(d.title||"").trim(),customerName=String(d.customerName||"").trim(),startDate=String(d.startDate||""),dueDate=String(d.dueDate||""),value=Number(d.value);
-  const validDate=v=>{if(!v)return true;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return false;const [y,m,day]=v.split("-").map(Number),date=new Date(y,m-1,day);return date.getFullYear()===y&&date.getMonth()===m-1&&date.getDate()===day};
+  const validDate=v=>{if(!v)return true;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)))return false;const [y,m,day]=v.split("-").map(Number),date=new Date(y,m-1,day);return date.getFullYear()===y&&date.getMonth()===m-1&&date.getDate()===day};
   if(title.length<2||title.length>140||!customers.includes(customerName)||!statuses.includes(d.status)||!validDate(startDate)||!startDate||!validDate(dueDate)||(dueDate&&dueDate<startDate)||!Number.isFinite(value)||value<0||value>100000000){app.toast("Revisa nombre, cliente, fechas, estado e importe.");return false}
   const customer=allCustomers().find(c=>c.name===customerName),row={id:p.id||"srv_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),title,customerName:customer.name,customerId:customer.id||"",owner:String(d.owner||"").trim(),status:d.status,startDate,dueDate,value,notes:String(d.notes||"").trim(),createdAt:p.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
   state.serviceEngagements=Array.isArray(state.serviceEngagements)?state.serviceEngagements:[];
