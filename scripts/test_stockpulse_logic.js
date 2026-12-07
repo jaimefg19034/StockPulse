@@ -182,3 +182,38 @@ assert.equal(context.openFinancialBalances().some(x=>x.type==="service_invoice")
 state.cashMovements.push({id:"C5",linkedType:"sale",linkedId:"S1",amount:30,status:"Confirmado"});
 assert.equal(context.openFinancialBalances().some(x=>x.type==="sale"),false,"fully collected sales must disappear from outstanding balances");
 console.log("STOCKPULSE receivables/payables tests passed: partial settlement, pending reservations and fully settled records.");
+
+const serviceSource = fs.readFileSync("prototype/stockpulse/services.js", "utf8");
+const economicsStart = serviceSource.indexOf("function projectEconomicsSummary(");
+const economicsEnd = serviceSource.indexOf("\nfunction render()", economicsStart);
+assert.ok(economicsStart >= 0 && economicsEnd > economicsStart, "project economics helper should be present and independently testable");
+const economicsContext = {};
+vm.createContext(economicsContext);
+vm.runInContext(serviceSource.slice(economicsStart, economicsEnd) + "\nthis.projectEconomicsSummary=projectEconomicsSummary;", economicsContext);
+const economics = economicsContext.projectEconomicsSummary(
+  {id:"P1",value:5000},
+  [
+    {id:"SI1",projectId:"P1",amount:1000,status:"Emitida"},
+    {id:"SI2",projectId:"P1",amount:200,status:"Anulada"},
+    {id:"SI3",projectId:"P2",amount:300,status:"Emitida"}
+  ],
+  [
+    {id:"E1",projectId:"P1",amount:350},
+    {id:"E2",projectId:"P2",amount:99}
+  ],
+  [
+    {id:"C1",linkedType:"service_invoice",linkedId:"SI1",amount:400,status:"Confirmado"},
+    {id:"C2",linkedType:"service_invoice",linkedId:"SI1",amount:150,status:"Pendiente"},
+    {id:"C3",linkedType:"service_invoice",linkedId:"SI2",amount:50,status:"Confirmado"},
+    {id:"C4",linkedType:"sale",linkedId:"SI1",amount:25,status:"Confirmado"}
+  ]
+);
+assert.equal(economics.expectedValue,5000,"expected project value must remain a separate pipeline figure");
+assert.equal(economics.issued,1000,"only non-voided invoices belonging to the project count as billed");
+assert.equal(economics.collected,400,"only confirmed service invoice movements count as collected");
+assert.equal(economics.pending,150,"pending collections remain reserved and separate");
+assert.equal(economics.costs,350,"only direct expenses linked to the project count as project costs");
+assert.equal(economics.unpaid,600,"unpaid balance subtracts confirmed collections only");
+assert.equal(economics.remainingReceivable,450,"remaining receivable subtracts pending reservations without treating them as cash");
+assert.equal(economics.billedContribution,650,"billed contribution is invoice total less linked direct costs, not statutory profit");
+console.log("STOCKPULSE project economics tests passed: expected value, issued invoices, confirmed/pending collections, direct costs and remaining receivables.");
