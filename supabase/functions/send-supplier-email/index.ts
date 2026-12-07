@@ -15,8 +15,13 @@ Deno.serve(async req=>{
   const supplierEmail=String(task.evidence?.supplier_email||"").trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supplierEmail))throw new Error("The supplier email is missing or invalid in the approved task evidence");
   const supplierName=String(task.evidence?.supplier_name||"supplier");
   const body=String(text||task.proposed_action?.body||"").trim(),title=String(subject||task.proposed_action?.subject||task.title).trim();if(body.length<10||body.length>8000||title.length<3||title.length>180)throw new Error("Invalid email subject or body");
-  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+resend,"Content-Type":"application/json"},body:JSON.stringify({from,to:[supplierEmail],subject:title,text:body})});
-  const result=await response.json();if(!response.ok)throw new Error(result.message||"Email provider rejected the message");
+  const {data:claimed,error:claimError}=await admin.from("automation_tasks").update({status:"in_progress"}).eq("organization_id",organization_id).eq("id",task_id).eq("status","approved").select("id").maybeSingle();
+  if(claimError)throw claimError;if(!claimed)throw new Error("This follow-up is already being processed or has already been sent");
+  let result:any;
+  try{
+   const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+resend,"Content-Type":"application/json"},body:JSON.stringify({from,to:[supplierEmail],subject:title,text:body})});
+   result=await response.json();if(!response.ok)throw new Error(result.message||"Email provider rejected the message");
+  }catch(sendError){await admin.from("automation_tasks").update({status:"approved"}).eq("organization_id",organization_id).eq("id",task_id).eq("status","in_progress");throw sendError}
   await admin.from("automation_tasks").update({status:"completed",completed_at:new Date().toISOString()}).eq("organization_id",organization_id).eq("id",task_id);
   await admin.from("activity_events").insert({organization_id,actor_id:user.id,event_type:"supplier_email_sent",entity_type:"automation_task",summary:"Approved follow-up email sent to "+supplierName,metadata:{task_id,email_id:result.id,recipient:supplierEmail}});
   return Response.json({ok:true,id:result.id},{headers:cors(appUrl||origin)});
