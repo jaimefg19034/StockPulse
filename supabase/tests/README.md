@@ -121,3 +121,12 @@ These are required acceptance tests; they are not a claim that the live Supabase
 - Effective expense payment status is “Pagado” when confirmed linked treasury movements cover the full expense; pending reservations or partial confirmed payments do not mark it fully paid, while manual payment status remains supported.
 
 - A pre-linked expense payment opens as an outgoing movement (Salida), preselects the correct expense and defaults to its unreserved amount; a service invoice collection remains an incoming movement (Entrada).
+
+
+## Service profile command dashboard acceptance tests
+
+- Services, professional-services, technology/software and healthcare/wellness profiles show the service-first overview and hide product-only overview panels and product quick actions.
+- Product-led and other profiles retain the original inventory/supply-chain overview; switching profiles restores the appropriate dashboard content without deleting records.
+- Dashboard KPIs count active projects, unfinished tasks, overdue invoices with unpaid balances and receivables after confirmed collections only.
+- Pending treasury collections do not reduce receivables or count as settled cash; overdue task and invoice actions appear before later-due items.
+- Dashboard actions link to the service module; no background reminder, authenticated assignment or server-side permission is implied.
