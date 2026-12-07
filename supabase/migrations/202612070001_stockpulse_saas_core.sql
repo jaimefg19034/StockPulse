@@ -122,6 +122,21 @@ create table public.products (
 );
 create index products_org_category_idx on public.products(organization_id, category);
 
+-- Authoritative on-hand balance per SKU and warehouse. Changes are applied only
+-- through the transactional apply_stock_movement() function below.
+create table public.inventory_balances (
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  warehouse_id uuid not null,
+  product_id uuid not null,
+  on_hand numeric(14,3) not null default 0 check (on_hand >= 0),
+  reserved numeric(14,3) not null default 0 check (reserved >= 0 and reserved <= on_hand),
+  updated_at timestamptz not null default now(),
+  primary key (organization_id, warehouse_id, product_id),
+  foreign key (organization_id, warehouse_id) references public.warehouses(organization_id, id),
+  foreign key (organization_id, product_id) references public.products(organization_id, id)
+);
+create index inventory_balances_org_product_idx on public.inventory_balances(organization_id, product_id);
+
 create table public.stock_movements (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete cascade,
@@ -133,7 +148,7 @@ create table public.stock_movements (
   reason text,
   occurred_at timestamptz not null default now(),
   created_by uuid references auth.users(id),
-  idempotency_key text,
+  idempotency_key text not null,
   foreign key (organization_id, warehouse_id) references public.warehouses(organization_id, id),
   foreign key (organization_id, product_id) references public.products(organization_id, id),
   unique (organization_id, idempotency_key)
@@ -301,12 +316,82 @@ create table public.activity_events (
 );
 create index activity_events_org_date_idx on public.activity_events(organization_id, created_at desc);
 
+-- The only client-facing path for changing physical stock. The ledger row and
+-- warehouse balance update commit or roll back together.
+create or replace function public.apply_stock_movement(
+  _organization_id uuid,
+  _warehouse_id uuid,
+  _product_id uuid,
+  _movement_type text,
+  _quantity_delta numeric,
+  _reference text,
+  _reason text,
+  _idempotency_key text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare
+  movement_id uuid;
+  prior public.stock_movements%rowtype;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if not public.has_org_role(_organization_id, array['owner','admin','manager','operator']::public.organization_role[]) then
+    raise exception 'Insufficient organization permissions';
+  end if;
+  if _movement_type not in ('opening_balance','receipt','sale','adjustment','transfer_in','transfer_out','return','damage') then
+    raise exception 'Invalid movement type';
+  end if;
+  if _quantity_delta is null or _quantity_delta = 0 then raise exception 'Quantity delta must be non-zero'; end if;
+  if coalesce(trim(_idempotency_key),'') = '' then raise exception 'Idempotency key is required'; end if;
+  if _movement_type in ('opening_balance','receipt','transfer_in','return') and _quantity_delta < 0 then
+    raise exception 'This movement type requires a positive quantity';
+  end if;
+  if _movement_type in ('sale','transfer_out','damage') and _quantity_delta > 0 then
+    raise exception 'This movement type requires a negative quantity';
+  end if;
+
+  insert into public.stock_movements(
+    organization_id, warehouse_id, product_id, movement_type,
+    quantity_delta, reference, reason, created_by, idempotency_key
+  ) values (
+    _organization_id, _warehouse_id, _product_id, _movement_type,
+    _quantity_delta, _reference, _reason, auth.uid(), _idempotency_key
+  )
+  on conflict (organization_id, idempotency_key) do nothing
+  returning id into movement_id;
+
+  if movement_id is null then
+    select * into prior from public.stock_movements
+    where organization_id = _organization_id and idempotency_key = _idempotency_key;
+    if prior.warehouse_id is distinct from _warehouse_id
+      or prior.product_id is distinct from _product_id
+      or prior.movement_type is distinct from _movement_type
+      or prior.quantity_delta is distinct from _quantity_delta then
+      raise exception 'Idempotency key was already used with a different payload';
+    end if;
+    return prior.id;
+  end if;
+
+  insert into public.inventory_balances(organization_id, warehouse_id, product_id, on_hand)
+  values (_organization_id, _warehouse_id, _product_id, _quantity_delta)
+  on conflict (organization_id, warehouse_id, product_id)
+  do update set on_hand = public.inventory_balances.on_hand + excluded.on_hand,
+                updated_at = now();
+
+  return movement_id;
+end;
+$;
+
 -- Enable RLS on every tenant-owned table.
 alter table public.organizations enable row level security;
 alter table public.organization_members enable row level security;
 alter table public.warehouses enable row level security;
 alter table public.suppliers enable row level security;
 alter table public.products enable row level security;
+alter table public.inventory_balances enable row level security;
 alter table public.stock_movements enable row level security;
 alter table public.sales_history enable row level security;
 alter table public.purchase_orders enable row level security;
@@ -322,18 +407,21 @@ alter table public.activity_events enable row level security;
 revoke all on function public.is_org_member(uuid) from public;
 revoke all on function public.has_org_role(uuid, public.organization_role[]) from public;
 revoke all on function public.create_organization(text, text) from public;
+revoke all on function public.apply_stock_movement(uuid, uuid, uuid, text, numeric, text, text, text) from public;
 grant execute on function public.is_org_member(uuid) to authenticated;
 grant execute on function public.has_org_role(uuid, public.organization_role[]) to authenticated;
 grant execute on function public.create_organization(text, text) to authenticated;
+grant execute on function public.apply_stock_movement(uuid, uuid, uuid, text, numeric, text, text, text) to authenticated;
 
 -- Explicit grants complement RLS; policies remain the row-level security boundary.
-revoke all on public.organizations, public.organization_members, public.warehouses, public.suppliers, public.products, public.stock_movements, public.sales_history, public.purchase_orders, public.purchase_order_lines, public.purchase_order_receipts, public.automation_rules, public.automation_runs, public.automation_tasks, public.integration_connections, public.organization_subscriptions, public.activity_events from anon, authenticated;
+revoke all on public.organizations, public.organization_members, public.warehouses, public.suppliers, public.products, public.inventory_balances, public.stock_movements, public.sales_history, public.purchase_orders, public.purchase_order_lines, public.purchase_order_receipts, public.automation_rules, public.automation_runs, public.automation_tasks, public.integration_connections, public.organization_subscriptions, public.activity_events from anon, authenticated;
 grant select, update on public.organizations to authenticated;
 grant select on public.organization_members to authenticated;
 grant select, insert, update, delete on public.warehouses, public.suppliers, public.products,
-  public.stock_movements, public.sales_history, public.purchase_orders, public.purchase_order_lines,
+  public.sales_history, public.purchase_orders, public.purchase_order_lines,
   public.purchase_order_receipts, public.automation_rules, public.automation_runs,
   public.automation_tasks, public.integration_connections to authenticated;
+grant select on public.inventory_balances, public.stock_movements to authenticated;
 grant select on public.organization_subscriptions to authenticated;
 grant select, insert on public.activity_events to authenticated;
 
@@ -367,13 +455,20 @@ for delete to authenticated using (public.has_org_role(organization_id, array['o
 do $$
 declare t text;
 begin
-  foreach t in array array['suppliers','products','stock_movements','sales_history','purchase_orders','purchase_order_lines','purchase_order_receipts','automation_rules','automation_runs','automation_tasks'] loop
+  foreach t in array array['suppliers','products','sales_history','purchase_orders','purchase_order_lines','purchase_order_receipts','automation_rules','automation_runs','automation_tasks'] loop
     execute format('create policy %I on public.%I for select to authenticated using (public.is_org_member(organization_id))', t || ' members read', t);
     execute format('create policy %I on public.%I for insert to authenticated with check (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[]))', t || ' operators insert', t);
     execute format('create policy %I on public.%I for update to authenticated using (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[])) with check (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[]))', t || ' operators update', t);
     execute format('create policy %I on public.%I for delete to authenticated using (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'']::public.organization_role[]))', t || ' managers delete', t);
   end loop;
 end $$;
+
+create policy "members can read inventory balances" on public.inventory_balances
+for select to authenticated using (public.is_org_member(organization_id));
+create policy "members can read stock movements" on public.stock_movements
+for select to authenticated using (public.is_org_member(organization_id));
+-- No direct client writes/deletes to balances or the movement ledger. Use the
+-- audited, idempotent apply_stock_movement() function for stock changes.
 
 create policy "admins can read integration connections" on public.integration_connections
 for select to authenticated using (public.has_org_role(organization_id, array['owner','admin']::public.organization_role[]));
