@@ -1,5 +1,5 @@
 /* STOCKPULSE SaaS control plane — browser-safe Supabase client.
- * Only the Supabase publishable/anon key belongs here. Never use service_role.
+ * Only the Supabase publishable/anon key belongs in this browser module. Server secrets stay in Edge Functions.
  */
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
