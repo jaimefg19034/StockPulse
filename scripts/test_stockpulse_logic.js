@@ -99,7 +99,7 @@ const finance = context.financeSummary([
  {date:"2026-12-03",amount:5,paymentStatus:"Pagado"},
  {date:"2026-12-04",amount:7,paymentStatus:"Pendiente"},
  {date:"2026-10-05",amount:3,paymentStatus:"Pagado"}
-],"2026-11-01");
+],"2026-11-01","2026-12-07");
 assert.equal(finance.revenue,40,"only completed sales inside the selected period count");
 assert.equal(finance.costOfGoods,16);
 assert.equal(finance.grossProfit,24);
@@ -108,4 +108,7 @@ assert.equal(finance.operatingResult,12);
 assert.equal(finance.paidExpenses,5);
 assert.equal(finance.pendingExpenses,7);
 assert.equal(finance.salesCount,1);
+const futureFinance=context.financeSummary([{status:"completed",date:"2026-12-08",quantity:1,unitPrice:100,unitCost:50}],[{date:"2026-12-09",amount:25,paymentStatus:"Pendiente"}],"2026-11-01","2026-12-07");
+assert.equal(futureFinance.revenue,0,"future-dated sales must not be reported as actual revenue");
+assert.equal(futureFinance.operatingExpenses,0,"future-dated expenses must not be reported in a closed period");
 console.log("STOCKPULSE logic tests passed: demand, customer and business pulse, supplier invoice reconciliation and finance P&L.");
