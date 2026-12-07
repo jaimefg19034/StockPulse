@@ -885,6 +885,21 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
  .view.active{animation:none!important}
 }
 
+/* Unified business operations + derived customer directory */
+.business-pulse-panel{margin:14px 0 16px;border-color:rgba(105,220,220,.2);background:linear-gradient(145deg,rgba(13,29,44,.96),rgba(7,17,30,.98))}
+.business-pulse-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.business-pulse-item{min-width:0;padding:15px;border:1px solid rgba(135,184,211,.13);border-radius:12px;background:rgba(6,17,30,.5)}
+.business-pulse-item span{display:block;color:#8098ae;font-size:9px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+.business-pulse-item b{display:block;margin:7px 0 4px;color:#edf6ff;font-size:clamp(18px,2vw,25px);letter-spacing:-.04em}
+.business-pulse-item small{display:block;min-height:28px;color:#8da4ba;font-size:10px;line-height:1.5}
+.business-pulse-item button{margin-top:11px;padding:0;border:0;background:none;color:#8ce5dc;font:inherit;font-size:10px;font-weight:800;cursor:pointer}
+#view-customers .sales-kpis{margin-bottom:14px}
+#view-customers .toolbar{align-items:center}
+#view-customers .toolbar .sub{margin-top:4px}
+#view-customers .tablewrap{margin-top:10px}
+#view-customers .tablewrap td:last-child{text-align:right}
+@media(max-width:980px){.business-pulse-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.business-pulse-grid{grid-template-columns:minmax(0,1fr)}.business-pulse-item{padding:12px}}
 </style>
 </head>
 <body>
@@ -892,20 +907,25 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
 <div class="shell">
 <aside class="side">
 <div class="brand"><div class="logo">S</div><div><b>STOCKPULSE</b><small>OPERATIONS INTELLIGENCE</small></div></div>
-<div><div class="navlabel">OPERACIONES</div><nav class="nav" id="nav" aria-label="Navegación principal">
+<div><div class="navlabel">WORKSPACE</div><nav class="nav" id="nav" aria-label="Navegación principal">
 <button class="active" data-view="overview" aria-controls="view-overview" aria-current="page"><span class="ico" aria-hidden="true">◈</span>Centro de mando</button>
-<button data-view="automations" aria-controls="view-automations"><span class="ico" aria-hidden="true">⌘</span>Automatizaciones</button>
+<div class="nav-section-label">OPERACIONES</div>
+<button data-view="inventory" aria-controls="view-inventory"><span class="ico" aria-hidden="true">▦</span>Inventario</button>
 <button data-view="buy" aria-controls="view-buy"><span class="ico" aria-hidden="true">↗</span>Plan de compra</button>
 <button data-view="orders" aria-controls="view-orders"><span class="ico" aria-hidden="true">▣</span>Centro de compras</button>
 <button data-view="suppliers" aria-controls="view-suppliers"><span class="ico" aria-hidden="true">⌁</span>Proveedores</button>
+<div class="nav-section-label">COMERCIAL</div>
 <button data-view="sales" aria-controls="view-sales"><span class="ico" aria-hidden="true">↗</span>Ventas</button>
-<button data-view="insights" aria-controls="view-insights"><span class="ico" aria-hidden="true">⌗</span>Insights</button>
+<button data-view="customers" aria-controls="view-customers"><span class="ico" aria-hidden="true">◎</span>Clientes</button>
+<div class="nav-section-label">INTELIGENCIA</div>
 <button data-view="forecast" aria-controls="view-forecast"><span class="ico" aria-hidden="true">◷</span>Demand intelligence</button>
-<div class="nav-section-label">DATOS Y CONFIGURACIÓN</div>
-<button data-view="inventory" aria-controls="view-inventory"><span class="ico" aria-hidden="true">▦</span>Inventario</button>
-<button data-view="data" aria-controls="view-data"><span class="ico" aria-hidden="true">▤</span>Data desk</button>
+<button data-view="insights" aria-controls="view-insights"><span class="ico" aria-hidden="true">⌗</span>Insights</button>
 <button data-view="simulator" aria-controls="view-simulator"><span class="ico" aria-hidden="true">⌁</span>Simulador</button>
-<button data-view="saas" aria-controls="view-saas"><span class="ico" aria-hidden="true">◎</span>SaaS & Conexiones</button>
+<div class="nav-section-label">AUTOMATIZACIÓN</div>
+<button data-view="automations" aria-controls="view-automations"><span class="ico" aria-hidden="true">⌘</span>Automatizaciones</button>
+<div class="nav-section-label">ADMINISTRACIÓN</div>
+<button data-view="data" aria-controls="view-data"><span class="ico" aria-hidden="true">▤</span>Data desk</button>
+<button data-view="saas" aria-controls="view-saas"><span class="ico" aria-hidden="true">◎</span>Organización & Cloud</button>
 </nav></div>
 <div class="sidebottom"><div class="statusbox"><div class="statusline"><i class="dot"></i> MOTOR DE DECISIONES ACTIVO</div><p>Motor de reglas local · las acciones externas requieren conexión y aprobación. SaaS cloud pendiente de configurar.</p></div></div>
 </aside>
@@ -933,6 +953,10 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
 <div id="supplyPulseCanvas" class="supply-pulse-canvas"></div>
 <div class="supply-pulse-foot"><span>Las conexiones representan relaciones de suministro, no rutas geográficas.</span><button class="btn small ghost" data-ai-view="suppliers">Abrir red de proveedores ↗</button></div>
 </article>
+<div class="panel business-pulse-panel">
+ <div class="panelhead"><div><span class="future-kicker">04 / BUSINESS OPERATIONS</span><h2>Pulso del negocio</h2><div class="sub">Una lectura conjunta de compras, suministro, ventas e inventario del mismo espacio de trabajo</div></div><span class="future-live"><i></i>DATOS DEL WORKSPACE</span></div>
+ <div class="business-pulse-grid" id="businessPulseGrid"></div>
+</div>
 <div class="grid4" id="metrics"></div>
 <div class="intel-strip" id="dataQuality" aria-live="polite">
  <div class="intel-head"><div><span class="intel-kicker">DATA INTELLIGENCE</span><h2>Calidad de la señal</h2><p>Comprueba qué parte de tus decisiones está respaldada por historial importado.</p></div><span class="intel-state" id="dataQualityState">ANÁLISIS LOCAL</span></div>
@@ -979,6 +1003,15 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
 </div>
 
 <div class="grid2 purchase-lower-grid"><div class="panel"><div class="panelhead"><div><h2>Rendimiento por proveedor</h2><div class="sub">Fiabilidad calculada únicamente con líneas completamente recibidas.</div></div></div><div class="insightgrid" id="supplierActualMetrics"></div></div><div class="panel"><div class="panelhead"><div><h2>Cómo interpretar el seguimiento</h2><div class="sub">Reglas operativas de este módulo</div></div></div><div class="purchase-rules"><div><b>Pedido abierto</b><span>Quedan unidades aceptadas pendientes de recibir.</span></div><div><b>Pedido atrasado</b><span>La fecha prometida ya ha pasado y aún queda mercancía pendiente.</span></div><div><b>Pedido completado</b><span>Todas las unidades solicitadas han sido aceptadas.</span></div><div><b>Coste recibido</b><span>Se calcula sobre unidades aceptadas, no sobre unidades dañadas o rechazadas.</span></div></div></div></div>
+</section>
+<section class="view" id="view-customers">
+<div class="hero"><div><div class="eyebrow">Commercial intelligence / 06</div><h1>Clientes</h1><p>Directorio comercial derivado de las ventas registradas. Consulta recurrencia, facturación y margen estimado sin duplicar la información de ventas.</p></div><div class="actions"><button class="btn" id="exportCustomers">↓ Exportar clientes</button><button class="btn primary" data-go="sales">＋ Registrar venta</button></div></div>
+<div class="sales-kpis" id="customersKpis"></div>
+<div class="panel">
+ <div class="toolbar"><div><div class="eyebrow">CUSTOMER DIRECTORY</div><div class="sub">Clientes con al menos una venta completada · la venta directa no se considera un cliente identificado.</div></div><input class="field search" id="customerSearch" type="search" placeholder="Buscar cliente…" aria-label="Buscar cliente"></div>
+ <div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Operaciones</th><th>Unidades</th><th>Facturación</th><th>Margen bruto est.</th><th>Última compra</th><th></th></tr></thead><tbody id="customerRows"></tbody></table></div>
+ <div class="sales-note">Este directorio se construye a partir del campo cliente de las ventas existentes. No es todavía un CRM completo: no guarda contactos, direcciones, condiciones de pago ni comunicaciones. Los datos no se duplican en una tabla independiente.</div>
+</div>
 </section>
 <section class="view" id="view-suppliers">
 <div class="hero"><div><div class="eyebrow">Supply network / 04</div><h1>Proveedores</h1><p>Controla plazos y fiabilidad. En esta versión, los datos son ilustrativos y editables.</p></div><div class="actions"><button class="btn primary" id="addSupplier">＋ Añadir proveedor</button></div></div>
@@ -1067,7 +1100,7 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
 <div class="panel" id="automationDraftPanel"><div class="panelhead"><div><h2>Borradores de seguimiento</h2><div class="sub">Mensajes preparados para revisión y envío manual; no se conectan a correo en esta versión.</div></div><span class="pill neutral" id="automationDraftCount">0 BORRADORES</span></div><div id="automationDraftList"></div></div>
 </section>
 <section class="view" id="view-sales">
-<div class="hero"><div><div class="eyebrow">Commercial operations / 05</div><h1>Centro de ventas</h1><p>Registra operaciones comerciales y conecta cada venta con el inventario: ingresos, margen bruto estimado, clientes, productos más vendidos y evolución de facturación.</p></div><div class="actions"><button class="btn" id="exportSalesRegister">↓ Exportar ventas</button><button class="btn primary" id="newSale">＋ Registrar venta</button></div></div>
+<div class="hero"><div><div class="eyebrow">Commercial operations / 05</div><h1>Centro de ventas</h1><p>Registra operaciones comerciales y conecta cada venta con el inventario: ingresos, margen bruto estimado, clientes, productos más vendidos y evolución de facturación.</p></div><div class="actions"><button class="btn ghost" data-go="customers">◎ Directorio de clientes</button><button class="btn" id="exportSalesRegister">↓ Exportar ventas</button><button class="btn primary" id="newSale">＋ Registrar venta</button></div></div>
 <div class="intel-strip" style="margin-bottom:15px"><div class="intel-head"><div><span class="intel-kicker">REVENUE OPERATIONS</span><h2>Rendimiento comercial</h2><p>Ventas registradas, facturación y margen estimado con los costes actuales del catálogo.</p></div><span class="intel-state">COMERCIAL</span></div></div>
 <div class="sales-kpis" id="salesKpis"></div>
 <div class="sales-layout">
@@ -1305,6 +1338,44 @@ function renderFutureLab(rows,demandFactor,delay){
 }
 
 
+function businessPulseData(){
+ const today=isoToday(),orders=Array.isArray(state.purchaseOrders)?state.purchaseOrders:[],open=orders.filter(o=>orderOutstanding(o)>0),late=open.filter(o=>String(o.expectedDate||"")<today),incoming=open.reduce((n,o)=>n+orderOutstanding(o),0);
+ const completed=salesOrdersActive().filter(x=>x.status==="completed"),from=new Date();from.setDate(from.getDate()-29);const start=from.toISOString().slice(0,10),period=completed.filter(x=>String(x.date||"")>=start&&String(x.date||"")<=today);
+ const revenue=period.reduce((n,x)=>n+Number(x.quantity||0)*Number(x.unitPrice||0),0),margin=period.reduce((n,x)=>n+Number(x.quantity||0)*(Number(x.unitPrice||0)-Number(x.unitCost||0)),0);
+ const risk=state.products.filter(p=>["critical","reorder"].includes(calc(p).status)).length;
+ const customers=new Set(completed.map(x=>String(x.customer||"").trim().toLowerCase()).filter(x=>x&&x!=="venta directa")).size;
+ return {openOrders:open.length,lateOrders:late.length,incoming,revenue,margin,risk,customers};
+}
+function renderBusinessPulse(){
+ const host=document.getElementById("businessPulseGrid");if(!host)return;const d=businessPulseData();
+ const cards=[
+  {label:"COMPRAS EN CURSO",value:d.openOrders,detail:d.lateOrders?d.lateOrders+" pedidos con fecha prometida vencida":d.incoming+" unidades pendientes de recepción",view:"orders",cta:"Revisar pedidos"},
+  {label:"VENTAS · 30 DÍAS",value:money(d.revenue),detail:money(d.margin)+" de margen bruto estimado · "+d.customers+" clientes identificados",view:"sales",cta:"Ver rendimiento comercial"},
+  {label:"RIESGO DE INVENTARIO",value:d.risk,detail:"Referencias críticas o que han alcanzado su punto de reposición",view:"inventory",cta:"Revisar existencias"},
+  {label:"RED DE SUMINISTRO",value:state.suppliers.length,detail:state.products.length+" referencias de catálogo · "+(state.warehouse?.name||"Almacén sin configurar"),view:"suppliers",cta:"Abrir operaciones"}
+ ];
+ host.innerHTML=cards.map(x=>'<article class="business-pulse-item"><span>'+x.label+'</span><b>'+x.value+'</b><small>'+escapeHTML(x.detail)+'</small><button type="button" data-go="'+x.view+'">'+x.cta+' →</button></article>').join("");
+}
+function customerDirectoryRows(){
+ const grouped=new Map();
+ salesOrdersActive().filter(x=>x.status==="completed").forEach(x=>{
+  const name=String(x.customer||"").trim();if(!name||name.toLowerCase()==="venta directa")return;
+  const key=name.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+  if(!grouped.has(key))grouped.set(key,{name,orders:0,units:0,revenue:0,margin:0,lastDate:"",products:new Set()});
+  const c=grouped.get(key);c.orders++;c.units+=Number(x.quantity||0);c.revenue+=Number(x.quantity||0)*Number(x.unitPrice||0);c.margin+=Number(x.quantity||0)*(Number(x.unitPrice||0)-Number(x.unitCost||0));c.lastDate=String(x.date||"")>c.lastDate?String(x.date||""):c.lastDate;c.products.add(String(x.sku||""));
+ });
+ return [...grouped.values()].sort((a,b)=>b.revenue-a.revenue);
+}
+function renderCustomers(){
+ const host=document.getElementById("customerRows");if(!host)return;const all=customerDirectoryRows(),q=String(document.getElementById("customerSearch")?.value||"").trim().toLowerCase(),rows=all.filter(x=>(x.name+" "+[...x.products].join(" ")).toLowerCase().includes(q));
+ const revenue=all.reduce((n,x)=>n+x.revenue,0),margin=all.reduce((n,x)=>n+x.margin,0),orders=all.reduce((n,x)=>n+x.orders,0);
+ document.getElementById("customersKpis").innerHTML=[[ "CLIENTES IDENTIFICADOS",all.length,"Con ventas completadas"],["FACTURACIÓN HISTÓRICA",money(revenue),"Ventas registradas no canceladas"],["MARGEN BRUTO EST.",money(margin),"Antes de gastos e impuestos"],["OPERACIONES",orders,"Número de ventas completadas"]].map(x=>'<div class="metric"><div class="label">'+x[0]+'</div><div class="value">'+x[1]+'</div><div class="foot">'+x[2]+'</div></div>').join("");
+ host.innerHTML=rows.length?rows.map(x=>'<tr><td><b>'+escapeHTML(x.name)+'</b><br><small>'+x.products.size+' SKU distintos</small></td><td>'+x.orders+'</td><td>'+num(x.units,0)+'</td><td>'+money(x.revenue)+'</td><td>'+money(x.margin)+'</td><td>'+(x.lastDate?new Date(x.lastDate+"T12:00:00").toLocaleDateString("es-ES"):"—")+'</td><td><button class="btn small ghost" type="button" data-customer-open="'+escapeHTML(x.name)+'">Ver ventas →</button></td></tr>').join(""):'<tr><td colspan="7"><div class="empty">'+(all.length?"No hay clientes que coincidan con la búsqueda.":"Registra ventas con un nombre de cliente para construir el directorio comercial.")+'</div></td></tr>';
+}
+function exportCustomers(){
+ const rows=[["Cliente","Operaciones","Unidades","Facturacion","Margen bruto estimado","Ultima compra","SKU distintos"],...customerDirectoryRows().map(x=>[x.name,x.orders,x.units,x.revenue,x.margin,x.lastDate,x.products.size])];
+ download("stockpulse-directorio-clientes.csv",csv(rows));toast("Directorio de clientes exportado.");
+}
 function salesOrdersActive(){return Array.isArray(state.salesOrders)?state.salesOrders:[]}
 function renderSalesCenter(){
  const rows=salesOrdersActive().slice().sort((a,b)=>String(b.createdAt||b.date).localeCompare(String(a.createdAt||a.date)));
@@ -1387,6 +1458,8 @@ function cancelSale(id){
 }
 document.getElementById("newSale").addEventListener("click",createSale);
 document.getElementById("salesOrderSearch").addEventListener("input",renderSalesCenter);
+document.getElementById("customerSearch").addEventListener("input",renderCustomers);
+document.getElementById("exportCustomers").addEventListener("click",exportCustomers);
 document.getElementById("salesOrderFilter").addEventListener("change",renderSalesCenter);
 document.getElementById("salesOrderRows").addEventListener("click",e=>{const edit=e.target.closest("[data-edit-sale]");if(edit){editSale(edit.dataset.editSale);return}const cancel=e.target.closest("[data-cancel-sale]");if(cancel)cancelSale(cancel.dataset.cancelSale)});
 document.getElementById("exportSalesRegister").addEventListener("click",()=>{const rows=[["Referencia","Fecha","Cliente","SKU","Producto","Unidades","Precio unitario","Facturación","Coste unitario","Margen bruto estimado","Estado"],...salesOrdersActive().map(x=>[x.ref,x.date,x.customer,x.sku,x.productName,x.quantity,x.unitPrice,Number(x.quantity)*Number(x.unitPrice),x.unitCost,Number(x.quantity)*(Number(x.unitPrice)-Number(x.unitCost)),x.status])];download("stockpulse-registro-ventas.csv",csv(rows));toast("Registro comercial exportado.")});
@@ -1431,7 +1504,7 @@ document.getElementById("automationTaskQueue").addEventListener("click",e=>{cons
 document.getElementById("exportAutomationLog").addEventListener("click",()=>{const rows=[["Fecha","Tipo","Título","Estado","Resultado"],...(state.automationTasks||[]).map(t=>[t.createdAt,t.type,t.title,t.status,t.result||""])];download("stockpulse-automation-log.csv",csv(rows));toast("Actividad exportada")});
 document.getElementById("automationTaskQueue").addEventListener("keydown",()=>{});
 
-function render(){renderSourceBadge();renderAutomationCenter();renderMetrics();renderAlerts();renderOverview();renderInventory();renderBuy();renderSuppliers();renderPurchasing();if(window.stockpulseRefreshMap)window.stockpulseRefreshMap();renderInsights();renderAnalytics();renderInventorySnapshots();renderStockMovements();renderActivity();renderSalesCenter();renderInventoryRadar();renderCommandIntelligence();renderSupplyPulse();if(document.getElementById("view-simulator").classList.contains("active"))renderScenario()}
+function render(){renderSourceBadge();renderAutomationCenter();renderMetrics();renderAlerts();renderOverview();renderBusinessPulse();renderCustomers();renderInventory();renderBuy();renderSuppliers();renderPurchasing();if(window.stockpulseRefreshMap)window.stockpulseRefreshMap();renderInsights();renderAnalytics();renderInventorySnapshots();renderStockMovements();renderActivity();renderSalesCenter();renderInventoryRadar();renderCommandIntelligence();renderSupplyPulse();if(document.getElementById("view-simulator").classList.contains("active"))renderScenario()}
 function renderMetrics(){const ps=state.products;const value=ps.reduce((a,p)=>a+p.stock*p.cost,0);const critical=ps.filter(p=>calc(p).status==="critical").length;const excess=ps.filter(p=>calc(p).status==="excess").reduce((a,p)=>a+p.stock*p.cost,0);const recs=ps.filter(p=>calc(p).qty>0&&!state.decisions[p.id]).length;document.getElementById("metrics").innerHTML=[
 ["VALOR DE INVENTARIO",money(value),"Coste estimado de existencias","accent"],["RIESGO DE ROTURA",critical,"Referencias en nivel crítico","redc"],["CAPITAL EN EXCESO",money(excess),"Productos con cobertura > 90 días","warnc"],["DECISIONES PENDIENTES",recs,"Reposiciones por revisar","accent"]
 ].map(x=>'<div class="metric"><div class="label">'+x[0]+'</div><div class="value '+x[3]+'">'+x[1]+'</div><div class="foot">'+x[2]+'</div></div>').join("")}
@@ -1568,7 +1641,7 @@ function renderAnalytics(){
  // El contador geográfico lo calcula updateMarkers() según coordenadas válidas; no contar nodos demo ni almacenes como proveedores.
 }
 
-function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll("#nav button").forEach(x=>{const active=x.dataset.view===v;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});document.getElementById("crumb").textContent=({overview:"Centro de mando",inventory:"Inventario",buy:"Plan de compra",orders:"Centro de compras",automations:"Automatizaciones",sales:"Ventas",suppliers:"Proveedores",insights:"Insights",simulator:"Simulador",data:"Data desk",forecast:"Demand intelligence",saas:"SaaS & Conexiones"})[v];if(v==="inventory")renderInventory();if(v==="orders")renderPurchasing();if(v==="automations")renderAutomationCenter();if(v==="sales")renderSalesCenter();if(v==="simulator")renderScenario();if(v==="data")renderDataDesk();if(v==="forecast"&&window.stockpulseRenderForecast)window.stockpulseRenderForecast();if(v==="saas"&&window.stockpulseSaasRefresh)window.stockpulseSaasRefresh();if(v==="suppliers"&&window.stockpulseRefreshMap)requestAnimationFrame(()=>window.stockpulseRefreshMap())}
+function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll("#nav button").forEach(x=>{const active=x.dataset.view===v;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});document.getElementById("crumb").textContent=({overview:"Centro de mando",inventory:"Inventario",buy:"Plan de compra",orders:"Centro de compras",automations:"Automatizaciones",sales:"Ventas",suppliers:"Proveedores",insights:"Insights",simulator:"Simulador",data:"Data desk",forecast:"Demand intelligence",saas:"Organización & Cloud",customers:"Clientes"})[v];if(v==="inventory")renderInventory();if(v==="orders")renderPurchasing();if(v==="automations")renderAutomationCenter();if(v==="sales")renderSalesCenter();if(v==="customers")renderCustomers();if(v==="simulator")renderScenario();if(v==="data")renderDataDesk();if(v==="forecast"&&window.stockpulseRenderForecast)window.stockpulseRenderForecast();if(v==="saas"&&window.stockpulseSaasRefresh)window.stockpulseSaasRefresh();if(v==="suppliers"&&window.stockpulseRefreshMap)requestAnimationFrame(()=>window.stockpulseRefreshMap())}
 document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view)});
 
 document.addEventListener("click",e=>{
@@ -1584,7 +1657,7 @@ document.addEventListener("click",e=>{
  }
 });
 
-document.addEventListener("click",e=>{const alertTarget=e.target.closest("[data-alert-kind]");if(alertTarget){const target=alertTarget.dataset.alertTarget||"";if(alertTarget.dataset.alertKind==="product"){showView("inventory");document.getElementById("search").value=target;document.getElementById("categoryFilter").value="";document.getElementById("statusFilter").value="";renderInventory()}else{showView("suppliers");const field=document.getElementById("supplierSearch");if(field){field.value=target;renderSuppliers()}}}const go=e.target.closest("[data-go]");if(go)showView(go.dataset.go);const out=e.target.closest("[data-outbound]");if(out)openStockOut(+out.dataset.outbound);const a=e.target.closest("[data-adjust]");if(a)openAdjust(+a.dataset.adjust);const ed=e.target.closest("[data-edit]");if(ed)openProduct(+ed.dataset.edit);const es=e.target.closest("[data-edit-supplier]");if(es)openSupplier(es.dataset.editSupplier);const ap=e.target.closest("[data-approve]");if(ap){state.decisions[ap.dataset.approve]="reviewed";state.history.push({type:"review",id:+ap.dataset.approve,date:new Date().toISOString()});save();toast("Recomendación marcada como revisada.")}const un=e.target.closest("[data-undecide]");if(un){delete state.decisions[un.dataset.undecide];state.history.push({type:"review_undone",id:+un.dataset.undecide,date:new Date().toISOString()});save();toast("Revisión deshecha.")}const eq=e.target.closest("[data-editqty]");if(eq)openQty(+eq.dataset.editqty);const po=e.target.closest("[data-prepare-order]");if(po)createPurchaseOrder(po.dataset.prepareOrder)});
+document.addEventListener("click",e=>{const alertTarget=e.target.closest("[data-alert-kind]");if(alertTarget){const target=alertTarget.dataset.alertTarget||"";if(alertTarget.dataset.alertKind==="product"){showView("inventory");document.getElementById("search").value=target;document.getElementById("categoryFilter").value="";document.getElementById("statusFilter").value="";renderInventory()}else{showView("suppliers");const field=document.getElementById("supplierSearch");if(field){field.value=target;renderSuppliers()}}}const go=e.target.closest("[data-go]");if(go)showView(go.dataset.go);const customer=e.target.closest("[data-customer-open]");if(customer){showView("sales");const field=document.getElementById("salesOrderSearch");if(field){field.value=customer.dataset.customerOpen;renderSalesCenter()}}const out=e.target.closest("[data-outbound]");if(out)openStockOut(+out.dataset.outbound);const a=e.target.closest("[data-adjust]");if(a)openAdjust(+a.dataset.adjust);const ed=e.target.closest("[data-edit]");if(ed)openProduct(+ed.dataset.edit);const es=e.target.closest("[data-edit-supplier]");if(es)openSupplier(es.dataset.editSupplier);const ap=e.target.closest("[data-approve]");if(ap){state.decisions[ap.dataset.approve]="reviewed";state.history.push({type:"review",id:+ap.dataset.approve,date:new Date().toISOString()});save();toast("Recomendación marcada como revisada.")}const un=e.target.closest("[data-undecide]");if(un){delete state.decisions[un.dataset.undecide];state.history.push({type:"review_undone",id:+un.dataset.undecide,date:new Date().toISOString()});save();toast("Revisión deshecha.")}const eq=e.target.closest("[data-editqty]");if(eq)openQty(+eq.dataset.editqty);const po=e.target.closest("[data-prepare-order]");if(po)createPurchaseOrder(po.dataset.prepareOrder)});
 
 
 document.getElementById("search").addEventListener("input",renderInventory);document.getElementById("categoryFilter").addEventListener("change",renderInventory);document.getElementById("statusFilter").addEventListener("change",renderInventory);
