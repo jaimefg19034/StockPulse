@@ -132,3 +132,49 @@ export function readLegacyOverview(): { signals: OperationalSignal[]; source: "w
     return null;
   }
 }
+
+export type InventoryRow = {
+  id: string;
+  sku: string;
+  name: string;
+  stock: number;
+  incoming: number;
+  daily: number;
+  lead: number;
+  cost: number;
+  cover: number | null;
+  status: "Crítico" | "Reponer" | "Estable";
+};
+
+export function readLegacyInventory(): InventoryRow[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const state = JSON.parse(raw) as LegacyState;
+    if (!Array.isArray(state.products)) return [];
+    return state.products.map((product, index) => {
+      const stock = safeNumber(product.stock);
+      const daily = safeNumber(product.daily);
+      const incoming = safeNumber(product.incoming);
+      const lead = safeNumber(product.lead);
+      const buffer = safeNumber((product as LegacyProduct & { buffer?: number }).buffer);
+      const cover = daily > 0 ? stock / daily : null;
+      const status = daily > 0 && cover !== null && cover <= lead
+        ? "Crítico"
+        : daily > 0 && stock + incoming <= daily * (lead + buffer)
+          ? "Reponer"
+          : "Estable";
+      return {
+        id: String(product.id ?? product.sku ?? index),
+        sku: String(product.sku || "—"),
+        name: String(product.name || "Producto sin nombre"),
+        stock, incoming, daily, lead,
+        cost: safeNumber(product.cost),
+        cover,
+        status,
+      };
+    });
+  } catch {
+    return [];
+  }
+}
