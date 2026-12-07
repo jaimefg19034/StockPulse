@@ -48,6 +48,16 @@ browser_scripts = "\n".join(path.read_text(encoding="utf-8") for path in externa
 if "SUPABASE_SERVICE_ROLE_KEY" in browser_scripts or "service_role" in browser_scripts.lower():
     raise SystemExit("A service-role secret must never appear in browser JavaScript")
 
+migration_dir = ROOT / "supabase" / "migrations"
+migrations = sorted(migration_dir.glob("*.sql"))
+if len(migrations) < 3:
+    raise SystemExit("Expected the three STOCKPULSE SaaS migrations")
+for migration in migrations:
+    sql = migration.read_text(encoding="utf-8")
+    if sql.count("$") % 2:
+        raise SystemExit("Unbalanced PL/pgSQL dollar quote in " + migration.name)
+    if re.search(r"^as \\$", sql, re.M) or re.search(r"^\\$;$", sql, re.M):
+        raise SystemExit("Invalid single-dollar function delimiter in " + migration.name)
 required_browser = ["workspace_snapshots", "create_organization", "set_organization_member_role", "save_workspace_snapshot", "run-automations", "create-checkout-session", "send-supplier-email"]
 missing_browser = [item for item in required_browser if item not in browser_scripts]
 if missing_browser:
