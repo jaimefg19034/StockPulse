@@ -33,7 +33,7 @@ const state = {
 };
 const context = {
   state,
-  parseSalesDate: value => value instanceof Date ? key(value) : String(value),
+  parseSalesDate: value => key(new Date(value)),
   isoToday: () => today,
   orderOutstanding: order => Math.max(0,Number(order.quantity||0)-Number(order.acceptedQty||0)),
   salesOrdersActive: () => state.salesOrders
