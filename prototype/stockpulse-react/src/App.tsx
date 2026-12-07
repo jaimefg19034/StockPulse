@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { adjustLegacyStock, saveLegacyProduct, readLegacyAutomation, readLegacyInventory, readLegacyOverview, readLegacyPurchaseOrders, readLegacySales, readLegacyStockMovements, readLegacySuppliers, type AutomationRunRow, type AutomationTaskRow, type InventoryRow, type PurchaseOrderRow, type SaleRow, type StockMovementRow, type SupplierRow } from "./lib/legacy-data";
 import { AnimatePresence, motion } from "framer-motion";
 import {
