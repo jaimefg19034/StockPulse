@@ -246,7 +246,11 @@ export default function App() {
   const [workspaceCounts, setWorkspaceCounts] = useState({ products: 0, suppliers: 0, openOrders: 0 });
   const [inventoryRows, setInventoryRows] = useState<InventoryRow[]>([]);
   const [supplierRows, setSupplierRows] = useState<SupplierRow[]>([]);
-  const [purchaseOrderRows, setPurchaseOrderRows] = useState<PurchaseOrderRow[]>([]);\n  const [salesRows, setSalesRows] = useState<SaleRow[]>([]);\n  const [automationTasks, setAutomationTasks] = useState<AutomationTaskRow[]>([]);\n  const [automationRuns, setAutomationRuns] = useState<AutomationRunRow[]>([]);\n  const [stockMovements, setStockMovements] = useState<StockMovementRow[]>([]);
+  const [purchaseOrderRows, setPurchaseOrderRows] = useState<PurchaseOrderRow[]>([]);
+  const [salesRows, setSalesRows] = useState<SaleRow[]>([]);
+  const [automationTasks, setAutomationTasks] = useState<AutomationTaskRow[]>([]);
+  const [automationRuns, setAutomationRuns] = useState<AutomationRunRow[]>([]);
+  const [stockMovements, setStockMovements] = useState<StockMovementRow[]>([]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"Todas" | "Críticas" | "Atención">("Todas");
   const [selected, setSelected] = useState("SIG-1042");
@@ -257,7 +261,12 @@ export default function App() {
     const refreshFromClassicWorkspace = () => {
       setInventoryRows(readLegacyInventory());
       setSupplierRows(readLegacySuppliers());
-      setPurchaseOrderRows(readLegacyPurchaseOrders());\n      setSalesRows(readLegacySales());\n      setStockMovements(readLegacyStockMovements());\n      const automation = readLegacyAutomation();\n      setAutomationTasks(automation?.tasks ?? []);\n      setAutomationRuns(automation?.runs ?? []);
+      setPurchaseOrderRows(readLegacyPurchaseOrders());
+      setSalesRows(readLegacySales());
+      setStockMovements(readLegacyStockMovements());
+      const automation = readLegacyAutomation();
+      setAutomationTasks(automation?.tasks ?? []);
+      setAutomationRuns(automation?.runs ?? []);
       const overview = readLegacyOverview();
       if (!overview) {
         setWorkspaceSource("demo");
