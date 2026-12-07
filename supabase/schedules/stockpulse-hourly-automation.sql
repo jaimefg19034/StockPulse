@@ -4,8 +4,8 @@
 --   stockpulse_automation_cron_secret = same random value as AUTOMATION_CRON_SECRET
 -- Never commit actual secrets to this repository.
 select cron.schedule(
-  'stockpulse-hourly-automation',
-  '15 * * * *',
+  'stockpulse-daily-automation',
+  '15 6 * * *',
   $$
   select net.http_post(
     url := (select decrypted_secret from vault.decrypted_secrets where name = 'stockpulse_functions_url') || '/run-automations',
