@@ -1322,6 +1322,15 @@ function renderSalesCenter(){
  document.getElementById("salesOrderCount").textContent=rows.length+" OPERACIONES";
  document.getElementById("salesOrderRows").innerHTML=filtered.length?filtered.map(x=>{const total=Number(x.quantity||0)*Number(x.unitPrice||0),m=Number(x.quantity||0)*(Number(x.unitPrice||0)-Number(x.unitCost||0));return '<tr><td><b>'+escapeHTML(x.ref)+'</b><br><small>'+escapeHTML(x.date)+'</small></td><td>'+escapeHTML(x.customer||"Venta directa")+'</td><td><b>'+escapeHTML(x.productName)+'</b><br><small>'+escapeHTML(x.sku)+'</small></td><td>'+num(x.quantity,0)+'</td><td>'+money(x.unitPrice)+'</td><td><b>'+money(total)+'</b></td><td style="color:'+(m>=0?'#aaf0cf':'#ff9caf')+'">'+money(m)+'</td><td><span class="pill '+(x.status==="completed"?"good":"bad")+'">'+(x.status==="completed"?"Completada":"Cancelada")+'</span></td><td>'+(x.status==="completed"?'<div style="display:flex;gap:5px"><button class="btn small" data-edit-sale="'+escapeHTML(x.id)+'" type="button">Editar</button><button class="btn small warn" data-cancel-sale="'+escapeHTML(x.id)+'" type="button">Cancelar</button></div>':'<span class="sub">Stock restaurado</span>')+'</td></tr>'}).join(""):'<tr><td colspan="9"><div class="empty">No hay ventas que coincidan. Registra una venta para empezar.</div></td></tr>';
 }
+function syncSaleDemandHistory(sale){
+ state.salesHistory=Array.isArray(state.salesHistory)?state.salesHistory:[];
+ const ref=String(sale?.ref||"");
+ if(!ref)return;
+ state.salesHistory=state.salesHistory.filter(x=>String(x.sourceRef||"")!==ref);
+ if(sale.status==="completed"&&Number(sale.quantity)>0&&sale.sku&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(sale.date||""))){
+  state.salesHistory.push({sku:String(sale.sku),date:String(sale.date),quantity:Number(sale.quantity),sourceRef:ref,source:"registered_sale"});
+ }
+}
 function createSale(){
  const products=state.products||[];if(!products.length){toast("Añade productos al inventario antes de registrar ventas.");return}
  const options=products.map(p=>p.sku),first=products[0];
@@ -1341,6 +1350,7 @@ function createSale(){
   const before=Number(product.stock)||0;product.stock=before-qty;
   const id="sale_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),ref="V-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+String(salesOrdersActive().length+1).padStart(3,"0");
   state.salesOrders.push({id,ref,date,createdAt:new Date().toISOString(),customer:String(data.customer||"").trim()||"Venta directa",sku:product.sku,productId:product.id,productName:product.name,quantity:qty,unitPrice:price,unitCost:Number(product.cost)||0,status:"completed",stockApplied:true,cancelledAt:null});
+  syncSaleDemandHistory(state.salesOrders[state.salesOrders.length-1]);
   recordStockMovement(product,before,product.stock,"stock_out","Venta registrada",ref,date);
   state.history.push({type:"sale",detail:ref+" · "+qty+" × "+product.sku+" · "+(String(data.customer||"").trim()||"Venta directa"),date:new Date().toISOString()});
  });
@@ -1365,7 +1375,7 @@ function editSale(id){
   if(qty>available){toast("Stock insuficiente: hay "+num(available,0)+" unidades disponibles para esta edición.");return false}
   if(sale.stockApplied&&current){const before=Number(current.stock)||0;current.stock=before+Number(sale.quantity||0);recordStockMovement(current,before,current.stock,"stock_return","Reversión para editar venta",sale.ref,sale.date)}
   const beforeNext=Number(next.stock)||0;next.stock=beforeNext-qty;recordStockMovement(next,beforeNext,next.stock,"stock_out","Venta editada",sale.ref,date);
-  sale.date=date;sale.customer=String(data.customer||"").trim()||"Venta directa";sale.sku=next.sku;sale.productId=next.id;sale.productName=next.name;sale.quantity=qty;sale.unitPrice=price;sale.unitCost=Number(next.cost)||0;sale.stockApplied=true;sale.updatedAt=new Date().toISOString();
+  sale.date=date;sale.customer=String(data.customer||"").trim()||"Venta directa";sale.sku=next.sku;sale.productId=next.id;sale.productName=next.name;sale.quantity=qty;sale.unitPrice=price;sale.unitCost=Number(next.cost)||0;sale.stockApplied=true;sale.updatedAt=new Date().toISOString();syncSaleDemandHistory(sale);
   state.history.push({type:"sale_updated",detail:sale.ref+" · operación editada",date:new Date().toISOString()});
  });
 }
@@ -1373,7 +1383,7 @@ function cancelSale(id){
  const sale=salesOrdersActive().find(x=>x.id===id);if(!sale||sale.status!=="completed")return;
  if(!confirm("¿Cancelar "+sale.ref+"? Se restaurarán "+sale.quantity+" unidades al inventario una sola vez."))return;
  if(sale.stockApplied){const product=state.products.find(p=>String(p.id)===String(sale.productId)||String(p.sku)===String(sale.sku));if(product){const before=Number(product.stock)||0;product.stock=before+Number(sale.quantity||0);recordStockMovement(product,before,product.stock,"stock_return","Reversión de venta cancelada",sale.ref,sale.date)}sale.stockApplied=false}
- sale.status="cancelled";sale.cancelledAt=new Date().toISOString();state.history.push({type:"sale_cancelled",detail:sale.ref+" · stock restaurado una vez",date:new Date().toISOString()});save();toast("Venta cancelada y existencias restauradas.");
+ sale.status="cancelled";sale.cancelledAt=new Date().toISOString();syncSaleDemandHistory(sale);state.history.push({type:"sale_cancelled",detail:sale.ref+" · stock restaurado una vez",date:new Date().toISOString()});save();toast("Venta cancelada y existencias restauradas.");
 }
 document.getElementById("newSale").addEventListener("click",createSale);
 document.getElementById("salesOrderSearch").addEventListener("input",renderSalesCenter);
@@ -1782,7 +1792,7 @@ function renderSalesHistory(){
  const coverage=state.salesCoverage;
  const nowKey=parseSalesDate(new Date());
  const startKey=coverage?.start||(()=>{const d=new Date();d.setDate(d.getDate()-29);return parseSalesDate(d)})();
- const endKey=coverage?.end||nowKey;
+ const endKey=coverage?.end&&coverage.end>nowKey?coverage.end:nowKey;
  const periodDays=Math.max(1,Math.round((Date.parse(endKey+"T00:00:00Z")-Date.parse(startKey+"T00:00:00Z"))/86400000)+1);
  const periodRows=hist.filter(x=>x.date>=startKey&&x.date<=endKey);
  const units=periodRows.reduce((a,x)=>a+Number(x.quantity||0),0),skus=new Set(periodRows.map(x=>x.sku));
