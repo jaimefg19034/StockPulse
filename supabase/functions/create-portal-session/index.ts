@@ -12,7 +12,7 @@ Deno.serve(async req=>{
   const admin=createClient(url,service);const {organization_id}=await req.json();
   const {data:m,error:me}=await admin.from("organization_members").select("role").eq("organization_id",organization_id).eq("user_id",user.id).maybeSingle();if(me)throw me;if(!m||!["owner","admin"].includes(m.role))throw new Error("Billing permission required");
   const {data:sub,error:se}=await admin.from("organization_subscriptions").select("provider_customer_id").eq("organization_id",organization_id).single();if(se)throw se;if(!sub.provider_customer_id)throw new Error("No Stripe customer is associated with this organization");
-  const stripe=new Stripe(secret,{apiVersion:"2025-04-30.basil"});const session=await stripe.billingPortal.sessions.create({customer:sub.provider_customer_id,return_url:appUrl});
+  const stripe=new Stripe(secret,{apiVersion:"2025-02-24.acacia"});const session=await stripe.billingPortal.sessions.create({customer:sub.provider_customer_id,return_url:appUrl});
   return Response.json({url:session.url},{headers:cors(appUrl||origin)});
  }catch(e){return Response.json({error:e instanceof Error?e.message:"Unexpected error"},{status:400,headers:cors(appUrl||origin)})}
 });
