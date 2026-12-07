@@ -28,7 +28,7 @@ Deno.serve(async req=>{
    if(!snapshot?.payload){await db.from("automation_runs").update({status:"failed",finished_at:new Date().toISOString(),error_summary:"No cloud workspace snapshot"}).eq("organization_id",orgId).eq("id",activeRun.id);currentRun=null;summary.push({organization_id:orgId,skipped:"no cloud workspace snapshot"});continue}
    const payload=snapshot.payload,products=Array.isArray(payload.products)?payload.products:[],suppliers=Array.isArray(payload.suppliers)?payload.suppliers:[],orders=Array.isArray(payload.purchaseOrders)?payload.purchaseOrders:[],settings=payload.automationSettings||{};
    const enabled={replenishment:settings.replenishment!==false,lateOrders:settings.lateOrders!==false,supplierRisk:settings.supplierRisk!==false,excessStock:settings.excessStock!==false};
-   const supplierByName=new Map(suppliers.map((s:any)=>[String(s.name||"").trim().toLowerCase(),s]));
+   const supplierByName=new Map<string,any>(suppliers.map((s:any):[string,any]=>[String(s.name||"").trim().toLowerCase(),s]));
    const {data:openTasks,error:taskErr}=await db.from("automation_tasks").select("task_type,evidence,status").eq("organization_id",orgId).in("status",["pending","approved","in_progress"]);if(taskErr)throw taskErr;
    const exists=(type:string,key:string)=>!!(openTasks||[]).find((t:any)=>t.task_type===type&&String(t.evidence?.local_key||"")===key);
    const tasks:any[]=[];let scanned=0;
