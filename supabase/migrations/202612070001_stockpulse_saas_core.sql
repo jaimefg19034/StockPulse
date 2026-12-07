@@ -256,6 +256,38 @@ create table public.automation_tasks (
 );
 create index automation_tasks_org_status_idx on public.automation_tasks(organization_id, status, priority, created_at desc);
 
+create table public.integration_connections (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  provider text not null,
+  display_name text not null,
+  status text not null default 'disconnected' check (status in ('disconnected','pending','connected','error','paused')),
+  granted_scopes jsonb not null default '[]'::jsonb,
+  secret_reference text,
+  last_synced_at timestamptz,
+  last_error text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (organization_id, id),
+  unique (organization_id, provider, display_name)
+);
+-- secret_reference is a pointer to a server-side secret manager entry, never a raw token.
+
+create table public.organization_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null unique references public.organizations(id) on delete cascade,
+  billing_provider text not null default 'stripe',
+  provider_customer_id text,
+  provider_subscription_id text unique,
+  plan_key text not null default 'trial',
+  status text not null default 'incomplete',
+  current_period_start timestamptz,
+  current_period_end timestamptz,
+  cancel_at_period_end boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+-- Subscription writes must come from a verified server-side billing webhook.
+
 create table public.activity_events (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete cascade,
@@ -283,6 +315,8 @@ alter table public.purchase_order_receipts enable row level security;
 alter table public.automation_rules enable row level security;
 alter table public.automation_runs enable row level security;
 alter table public.automation_tasks enable row level security;
+alter table public.integration_connections enable row level security;
+alter table public.organization_subscriptions enable row level security;
 alter table public.activity_events enable row level security;
 
 grant execute on function public.is_org_member(uuid) to authenticated;
@@ -326,6 +360,20 @@ begin
     execute format('create policy %I on public.%I for delete to authenticated using (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'']::public.organization_role[]))', t || ' managers delete', t);
   end loop;
 end $$;
+
+create policy "admins can read integration connections" on public.integration_connections
+for select to authenticated using (public.has_org_role(organization_id, array['owner','admin']::public.organization_role[]));
+create policy "admins can create integration connections" on public.integration_connections
+for insert to authenticated with check (public.has_org_role(organization_id, array['owner','admin']::public.organization_role[]));
+create policy "admins can update integration connections" on public.integration_connections
+for update to authenticated using (public.has_org_role(organization_id, array['owner','admin']::public.organization_role[]))
+with check (public.has_org_role(organization_id, array['owner','admin']::public.organization_role[]));
+create policy "admins can delete integration connections" on public.integration_connections
+for delete to authenticated using (public.has_org_role(organization_id, array['owner','admin']::public.organization_role[]));
+
+create policy "owners and admins can read subscription status" on public.organization_subscriptions
+for select to authenticated using (public.has_org_role(organization_id, array['owner','admin']::public.organization_role[]));
+-- No client write policies on subscriptions. A verified billing webhook updates this table.
 
 create policy "members can read activity events" on public.activity_events
 for select to authenticated using (public.is_org_member(organization_id));
