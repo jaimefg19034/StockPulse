@@ -332,7 +332,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare
   movement_id uuid;
   prior public.stock_movements%rowtype;
@@ -383,7 +383,7 @@ begin
 
   return movement_id;
 end;
-$;
+$$;
 
 -- Purchasing approval and receipt posting are server-side transactions.
 create or replace function public.approve_purchase_order(_organization_id uuid, _purchase_order_id uuid)
@@ -391,7 +391,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare v_id uuid;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
@@ -406,7 +406,7 @@ begin
   if v_id is null then raise exception 'Purchase order not found or not approvable'; end if;
   return v_id;
 end;
-$;
+$$;
 
 create or replace function public.receive_purchase_order_line(
   _organization_id uuid,
@@ -420,7 +420,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare
   v_warehouse_id uuid;
   v_product_id uuid;
@@ -511,7 +511,7 @@ begin
 
   return v_receipt_id;
 end;
-$;
+$$;
 
 -- Enable RLS on every tenant-owned table.
 alter table public.organizations enable row level security;
