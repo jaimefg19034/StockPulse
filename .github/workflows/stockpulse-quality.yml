@@ -14,6 +14,7 @@ on:
     paths:
       - "prototype/stockpulse/**"
       - "scripts/check_stockpulse.py"
+      - "scripts/test_stockpulse_logic.js"
       - "supabase/**"
       - ".github/workflows/stockpulse-quality.yml"
 
