@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const html = fs.readFileSync("prototype/stockpulse/index.html", "utf8");
+
+function block(name, nextName) {
+  const start = html.indexOf("function " + name);
+  if (start < 0) throw new Error("Missing function: " + name);
+  const end = html.indexOf("\nfunction " + nextName, start);
+  if (end < 0) throw new Error("Missing boundary after: " + name);
+  return html.slice(start, end);
+}
+const source = [
+  block("effectiveDailyDemand(p)", "calc(p)"),
+  block("calc(p)", "renderScenario()"),
+  block("businessPulseData()", "renderBusinessPulse()"),
+  block("customerDirectoryRows()", "renderCustomers()")
+].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;";
+
+const key = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today = key(new Date());
+const yesterdayDate = new Date(); yesterdayDate.setDate(yesterdayDate.getDate()-1);
+const yesterday = key(yesterdayDate);
+const state = {
+  products: [{id:1,sku:"SKU-1",name:"Producto 1",daily:2,stock:2,incoming:0,lead:5,buffer:1,cost:4}],
+  suppliers: [{name:"Proveedor 1"}],
+  warehouse:{name:"Almacén central"},
+  purchaseOrders:[],
+  salesOrders:[],
+  salesHistory:[]
+};
+const context = {
+  state,
+  parseSalesDate: value => value instanceof Date ? key(value) : String(value),
+  isoToday: () => today,
+  orderOutstanding: order => Math.max(0,Number(order.quantity||0)-Number(order.acceptedQty||0)),
+  salesOrdersActive: () => state.salesOrders
+};
+vm.createContext(context);
+vm.runInContext(source, context);
+
+assert.equal(context.effectiveDailyDemand(state.products[0]), 2, "base demand should be preserved without registered sales");
+state.salesHistory = [{sku:"SKU-1",date:today,quantity:84,source:"registered_sale"}];
+assert.equal(context.effectiveDailyDemand(state.products[0]), 3, "registered sales should raise demand conservatively");
+assert.equal(context.calc(state.products[0]).daily, 3, "inventory calculations should use the shared demand signal");
+state.salesHistory = [{sku:"SKU-1",date:today,quantity:200,source:"partial_import"}];
+assert.equal(context.effectiveDailyDemand(state.products[0]), 2, "partial imported history must not silently replace base demand");
+state.salesHistory = [];
+
+state.salesOrders = [
+  {status:"completed",customer:"ACME",sku:"SKU-1",quantity:2,unitPrice:10,unitCost:4,date:today},
+  {status:"completed",customer:"acme",sku:"SKU-2",quantity:1,unitPrice:20,unitCost:4,date:today},
+  {status:"completed",customer:"Venta directa",sku:"SKU-1",quantity:3,unitPrice:5,unitCost:4,date:today},
+  {status:"cancelled",customer:"Otro",sku:"SKU-1",quantity:9,unitPrice:100,unitCost:4,date:today}
+];
+const customers = context.customerDirectoryRows();
+assert.equal(customers.length, 1, "customer names should be grouped case-insensitively and direct sales excluded");
+assert.equal(customers[0].orders, 2);
+assert.equal(customers[0].units, 3);
+assert.equal(customers[0].revenue, 40);
+assert.equal(customers[0].margin, 28);
+
+state.purchaseOrders = [
+  {orderRef:"PO-1",quantity:10,acceptedQty:5,expectedDate:yesterday},
+  {orderRef:"PO-1",quantity:2,acceptedQty:1,expectedDate:yesterday}
+];
+const pulse = context.businessPulseData();
+assert.equal(pulse.openOrders, 1, "multi-line purchase orders should count as one order");
+assert.equal(pulse.lateOrders, 1, "late multi-line purchase orders should count once");
+assert.equal(pulse.incoming, 6);
+assert.equal(pulse.revenue, 40);
+assert.equal(pulse.margin, 28);
+assert.equal(pulse.risk, 1, "business pulse should include inventory risk");
+assert.equal(pulse.customers, 1);
+
+console.log("STOCKPULSE logic tests passed: shared demand, partial-data safeguards, customer aggregation and cross-module business pulse.");
