@@ -338,3 +338,11 @@
 - [x] Preserve existing information architecture, controls, responsive breakpoints and product functionality; CSS-only visual pass.
 - [ ] Browser visual QA still required: compare overview, inventory, purchasing, suppliers/map, insights, simulator and Data Desk at desktop, tablet and mobile widths; check text contrast, scroll behavior, modal stacking, map overlays and reduced-motion mode.
 - [ ] Confirm backdrop-filter and WebGL map coexistence on target browsers; provide graceful appearance where blur is unsupported.
+
+
+## Cola de trabajo accionable para empresas de servicios — 7 de diciembre de 2026
+- [x] Convertir las siguientes acciones del pulso de servicios en accesos directos al registro original de tarea o factura.
+- [x] Al abrir una tarea desde el centro de mando, navegar a Clientes y proyectos, aplicar su búsqueda y llevar el foco a la fila exacta.
+- [x] Al abrir una factura desde el centro de mando, navegar a su fila exacta en el registro de facturas.
+- [x] Mantener separadas las acciones vencidas y próximas; no convertir cobros pendientes en cobros recibidos ni enviar recordatorios automáticamente.
+- [ ] Browser QA: probar tareas vencidas, próximas y sin responsable; facturas vencidas, parcialmente cobradas, totalmente cobradas y anuladas; navegación desde móvil; teclado y foco accesible; cambio de perfil empresa-servicios/producto.
