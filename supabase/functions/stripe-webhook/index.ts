@@ -4,7 +4,7 @@ Deno.serve(async req=>{
  if(req.method!=="POST")return new Response("Method not allowed",{status:405});
  const signature=req.headers.get("stripe-signature");if(!signature)return new Response("Missing signature",{status:400});
  try{
-  const stripe=new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!,{apiVersion:"2025-04-30.basil"});
+  const stripe=new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!,{apiVersion:"2025-02-24.acacia"});
   const cryptoProvider=Stripe.createSubtleCryptoProvider();
   const event=await stripe.webhooks.constructEventAsync(await req.text(),signature,Deno.env.get("STRIPE_WEBHOOK_SECRET")!,undefined,cryptoProvider);
   const admin=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
