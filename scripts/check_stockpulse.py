@@ -63,6 +63,10 @@ for script_path in external_scripts:
 
 browser_scripts = "\n".join(path.read_text(encoding="utf-8") for path in external_scripts)
 service_task_required = ["serviceTasks", "taskStatuses", "taskPriorities", "function taskForm(projectId,taskId)", "function toggleTask(id)", "function deleteTask(id)", "svcTaskRows", "data-add-task", "data-edit-task", "data-task-toggle", "data-delete-task", "service_task_completed", "service_task_deleted", "completedAt"]
+service_economics_required = ["function createProjectCost(projectId)", "svcProjectEconomicsRows", "data-add-cost", "service_project_cost_added", "projectTitle", "projectId"]
+missing_service_economics = [item for item in service_economics_required if item not in browser_scripts]
+if missing_service_economics:
+    raise SystemExit("Missing project economics integration markers: " + ", ".join(missing_service_economics))
 missing_service_tasks = [item for item in service_task_required if item not in browser_scripts]
 if missing_service_tasks:
     raise SystemExit("Missing service task workflow markers: " + ", ".join(missing_service_tasks))
