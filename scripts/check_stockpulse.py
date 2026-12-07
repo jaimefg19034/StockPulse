@@ -15,10 +15,26 @@ class IdCollector(HTMLParser):
     def __init__(self):
         super().__init__()
         self.ids = []
+        self.inline_scripts = []
+        self._script_attrs = None
+        self._script_parts = []
     def handle_starttag(self, tag, attrs):
-        value = dict(attrs).get("id")
+        values = dict(attrs)
+        value = values.get("id")
         if value:
             self.ids.append(value)
+        if tag.lower() == "script":
+            self._script_attrs = values
+            self._script_parts = []
+    def handle_data(self, data):
+        if self._script_attrs is not None:
+            self._script_parts.append(data)
+    def handle_endtag(self, tag):
+        if tag.lower() == "script" and self._script_attrs is not None:
+            if "src" not in self._script_attrs:
+                self.inline_scripts.append("".join(self._script_parts))
+            self._script_attrs = None
+            self._script_parts = []
 
 collector = IdCollector()
 collector.feed(source)
@@ -26,8 +42,8 @@ duplicates = sorted({item for item in collector.ids if collector.ids.count(item)
 if duplicates:
     raise SystemExit("Duplicate static HTML IDs: " + ", ".join(duplicates))
 
-scripts = re.findall(r"<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script\s*>", source, re.I)
-if len(scripts) != 1 or not scripts[0].strip():
+scripts = [script for script in collector.inline_scripts if script.strip()]
+if len(scripts) != 1:
     raise SystemExit(f"Expected exactly one non-empty inline application script; found {len(scripts)}")
 
 with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
