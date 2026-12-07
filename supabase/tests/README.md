@@ -104,3 +104,14 @@ These are required acceptance tests; they are not a claim that the live Supabase
 - Responsible-person text is not treated as an authenticated user assignment; no notification or background scheduler is claimed.
 
 - Task deletion requires confirmation and appends a dated `service_task_deleted` history event before removing the task record.
+
+
+## Service project cost and economics acceptance tests
+
+- A project cost must be attached to an existing project and validate a real date, description, allowed expense category, positive bounded amount and payment status.
+- A project cost is stored in the shared operating-expense ledger with `projectId`, `projectTitle`, `customerName` and source marker; it appears once in Finance totals, expense listing, CSV export and treasury link options.
+- Project economics aggregates non-annulled service invoice totals, confirmed collections, pending collection reservations and project-linked operating expenses independently.
+- Remaining receivable equals issued service invoices less confirmed collections and pending reservations, floored at zero; pending reservations remain separately visible and do not count as settled cash.
+- The invoiced-minus-direct-cost indicator is labelled as an operational reference, never statutory profit or recognized accounting result.
+- Projects with linked costs cannot be deleted; editing the cost through Finance retains its project identifiers, and linked treasury movements continue to protect the expense from unsafe deletion.
+- Activity history records project-cost creation; Finance table and CSV export identify the associated project.
