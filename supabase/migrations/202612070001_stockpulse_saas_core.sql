@@ -140,7 +140,7 @@ create index inventory_balances_org_product_idx on public.inventory_balances(org
 create table public.stock_movements (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete cascade,
-  warehouse_id uuid,
+  warehouse_id uuid not null,
   product_id uuid not null,
   movement_type text not null check (movement_type in ('opening_balance','receipt','sale','adjustment','transfer_in','transfer_out','return','damage')),
   quantity_delta numeric(14,3) not null check (quantity_delta <> 0),
@@ -214,7 +214,7 @@ create table public.purchase_order_receipts (
   received_at timestamptz not null default now(),
   reference text,
   created_by uuid references auth.users(id),
-  idempotency_key text,
+  idempotency_key text not null,
   foreign key (organization_id, purchase_order_line_id) references public.purchase_order_lines(organization_id, id),
   unique (organization_id, idempotency_key)
 );
@@ -428,7 +428,6 @@ declare
   v_order_status text;
   v_ordered numeric;
   v_received_before numeric;
-  v_accepted_before numeric;
   v_receipt_id uuid;
   v_existing public.purchase_order_receipts%rowtype;
 begin
@@ -477,8 +476,8 @@ begin
     return v_existing.id;
   end if;
 
-  select coalesce(sum(quantity_received),0), coalesce(sum(quantity_accepted),0)
-  into v_received_before, v_accepted_before
+  select coalesce(sum(quantity_received),0)
+  into v_received_before
   from public.purchase_order_receipts
   where organization_id = _organization_id and purchase_order_line_id = _purchase_order_line_id;
 
