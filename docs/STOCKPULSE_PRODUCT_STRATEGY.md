@@ -124,3 +124,8 @@ Service projects can now register direct costs with date, concept, category, ben
 The Finance expense register also offers a direct “Registrar pago” action for each expense. It opens a pre-linked outgoing treasury movement with the unreserved balance and disables further allocation when confirmed and pending movements already reserve the full amount.
 
 When a linked expense is fully settled by confirmed treasury movements, Finance derives its effective payment status as “Pagado”. Pending reservations and partial confirmed payments do not mark the expense fully paid; manually marked expenses remain supported when no treasury settlement is linked.
+
+
+## Service-first command dashboard — 7 December 2026
+
+For services, professional services, technology/software and healthcare/wellness organization profiles, the command dashboard now switches from the product/inventory overview to a service-delivery pulse. It surfaces active projects, open and overdue tasks, overdue service invoices and outstanding receivables, plus the next dated tasks and invoice follow-ups. Product-centric overview panels and quick-add inventory actions are hidden for those profiles; the original product dashboard remains unchanged for product-led profiles. This is a profile-aware dashboard presentation, not an access-control boundary. The overview computes from local workspace records and does not send background reminders or imply live team assignment.
