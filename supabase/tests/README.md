@@ -44,3 +44,18 @@ Create one warehouse, supplier, product, purchase order and automation task in e
 - Every approval, import, export and destructive action emits an activity event.
 
 Use pgTAP with `supabase test db` and add executable tests for every policy. The table above is a required acceptance matrix, not a claim that tests have already run.
+
+
+## SaaS control-plane acceptance tests
+
+- A viewer cannot call save_workspace_snapshot; an operator can.
+- First snapshot save with expected version 0 creates version 1.
+- A stale expected version is rejected rather than overwriting another member's changes.
+- Non-members cannot call set_organization_member_role; admins cannot promote another user to admin; only owner can grant admin.
+- Invite function rejects non-admin callers and cross-tenant organization IDs.
+- Manual automation rejects invalid JWTs and unauthorized roles; scheduled automation rejects invalid cron secrets.
+- Disabled automation switches produce no tasks; daily retries do not duplicate idempotency keys.
+- Supplier email rejects unapproved tasks and invalid recipient addresses; concurrent attempts cannot send the same approved task twice.
+- Stripe checkout accepts only configured plan keys; webhook signature verification rejects tampered events.
+
+These are required tests, not a claim that the live Supabase project has already passed them.
