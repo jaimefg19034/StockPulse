@@ -1628,9 +1628,9 @@ const businessProfileModules={
 };
 function applyBusinessProfileVisibility(){
  const profile=String(state.businessProfile||"other"),hidden=new Set(businessProfileModules[profile]||[]);
- document.querySelectorAll("#nav button[data-view]").forEach(button=>{const off=hidden.has(button.dataset.view);button.hidden=off;button.setAttribute("aria-hidden",off?"true":"false")});
- document.querySelectorAll("#mainContent > section[id^='view-']").forEach(view=>{const key=view.id.replace("view-","");view.hidden=hidden.has(key)});
- document.querySelectorAll("#nav .nav-section-label").forEach(label=>{let node=label.nextElementSibling,visible=false;while(node&&!node.classList.contains("nav-section-label")){if(node.matches("button[data-view]")&&!node.hidden)visible=true;node=node.nextElementSibling}label.hidden=!visible});
+ document.querySelectorAll("#nav button[data-view]").forEach(button=>{const off=hidden.has(button.dataset.view);button.hidden=off;button.style.display=off?"none":"";button.setAttribute("aria-hidden",off?"true":"false")});
+ document.querySelectorAll("#mainContent > section[id^='view-']").forEach(view=>{const off=hidden.has(view.id.replace("view-",""));view.hidden=off;view.style.display=off?"none":""});
+ document.querySelectorAll("#nav .nav-section-label").forEach(label=>{let node=label.nextElementSibling,visible=false;while(node&&!node.classList.contains("nav-section-label")){if(node.matches("button[data-view]")&&!node.hidden)visible=true;node=node.nextElementSibling}label.hidden=!visible;label.style.display=visible?"":"none"});
  const active=document.querySelector("#nav button.active[data-view]");if(active?.hidden){const overview=document.querySelector('#nav button[data-view="overview"]');if(overview)overview.click()}
 }
 function isUntouchedDemoWorkspace(){
@@ -1639,11 +1639,12 @@ function isUntouchedDemoWorkspace(){
 function configureBusinessProfile(profile){
  const allowed=["services","professional_services","retail","ecommerce","wholesale_distribution","manufacturing","other"];
  if(!allowed.includes(profile))throw new Error("Tipo de empresa no válido.");
- if(isUntouchedDemoWorkspace()){
+ const resetDemoData=isUntouchedDemoWorkspace();
+ if(resetDemoData){
   state={businessProfile:profile,warehouse:null,warehouses:[],products:[],suppliers:[],decisions:{},history:[],salesHistory:[],salesOrders:[],purchaseOrders:[],purchaseInvoices:[],operatingExpenses:[],cashMovements:[],salesCoverage:null,inventorySnapshots:[],stockMovements:[],automationTasks:[],automationRuns:[],automationDrafts:[],automationSettings:{replenishment:true,lateOrders:true,supplierRisk:true,excessStock:true,dataQuality:true}};
  }else state.businessProfile=profile;
  save();
- return {businessProfile:profile,resetDemoData:isUntouchedDemoWorkspace()};
+ return {businessProfile:profile,resetDemoData};
 }
 function render(){applyBusinessProfileVisibility();renderSourceBadge();renderAutomationCenter();renderFinance();renderCashMovements();renderMetrics();renderAlerts();renderOverview();renderBusinessPulse();renderCustomers();renderInventory();renderBuy();renderSuppliers();renderPurchasing();if(window.stockpulseRefreshMap)window.stockpulseRefreshMap();renderInsights();renderAnalytics();renderInventorySnapshots();renderStockMovements();renderActivity();renderSalesCenter();renderInventoryRadar();renderCommandIntelligence();renderSupplyPulse();if(document.getElementById("view-simulator").classList.contains("active"))renderScenario()}
 function renderMetrics(){const ps=state.products;const value=ps.reduce((a,p)=>a+p.stock*p.cost,0);const critical=ps.filter(p=>calc(p).status==="critical").length;const excess=ps.filter(p=>calc(p).status==="excess").reduce((a,p)=>a+p.stock*p.cost,0);const recs=ps.filter(p=>calc(p).qty>0&&!state.decisions[p.id]).length;document.getElementById("metrics").innerHTML=[
