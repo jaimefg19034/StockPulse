@@ -178,3 +178,42 @@ export function readLegacyInventory(): InventoryRow[] {
     return [];
   }
 }
+
+export type SupplierRow = {
+  id: string;
+  name: string;
+  category: string;
+  lead: number;
+  reliability: number;
+  orders: number;
+  late: number;
+  contact: string;
+  status: "Revisar" | "Estable";
+};
+
+export function readLegacySuppliers(): SupplierRow[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const state = JSON.parse(raw) as LegacyState;
+    if (!Array.isArray(state.suppliers)) return [];
+    return state.suppliers.map((supplier, index) => {
+      const orders = safeNumber(supplier.orders);
+      const late = safeNumber(supplier.late);
+      const reliability = safeNumber(supplier.reliability, 100);
+      return {
+        id: String(supplier.id ?? index),
+        name: String(supplier.name || "Proveedor sin nombre"),
+        category: String((supplier as LegacySupplier & { category?: string }).category || "Sin categoría"),
+        lead: safeNumber(supplier.lead),
+        reliability,
+        orders,
+        late,
+        contact: String((supplier as LegacySupplier & { contact?: string }).contact || "—"),
+        status: reliability < 85 || (orders > 0 && late / orders >= 0.2) ? "Revisar" : "Estable",
+      };
+    }).sort((a, b) => Number(b.status === "Revisar") - Number(a.status === "Revisar"));
+  } catch {
+    return [];
+  }
+}
