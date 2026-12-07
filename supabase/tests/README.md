@@ -117,3 +117,5 @@ These are required acceptance tests; they are not a claim that the live Supabase
 - Activity history records project-cost creation; Finance table and CSV export identify the associated project.
 
 - The Finance expense register exposes a direct pre-linked outgoing treasury action for each expense; its default amount is the remaining unreserved amount, and it is disabled when confirmed plus pending movements already reserve the full expense.
+
+- Effective expense payment status is “Pagado” when confirmed linked treasury movements cover the full expense; pending reservations or partial confirmed payments do not mark it fully paid, while manual payment status remains supported.
