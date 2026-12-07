@@ -16,8 +16,9 @@ const source = [
   block("effectiveDailyDemand(p)", "calc(p)"),
   block("calc(p)", "renderScenario()"),
   block("businessPulseData()", "renderBusinessPulse()"),
-  block("customerDirectoryRows()", "renderCustomers()")
-].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;";
+  block("customerDirectoryRows()", "renderCustomers()"),
+  block("purchaseInvoiceSummary(order,invoices)", "registerPurchaseInvoice(id)")
+].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;";
 
 const key = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today = key(new Date());
@@ -75,4 +76,18 @@ assert.equal(pulse.margin, 31);
 assert.equal(pulse.risk, 1, "business pulse should include inventory risk");
 assert.equal(pulse.customers, 1);
 
-console.log("STOCKPULSE logic tests passed: shared demand, partial-data safeguards, customer aggregation and cross-module business pulse.");
+const invoiceOrder = {id:"PO-INV-1",quantity:10,acceptedQty:7,unitCost:12};
+let invoiceState = context.purchaseInvoiceSummary(invoiceOrder,[]);
+assert.equal(invoiceState.status,"Sin factura");
+assert.equal(invoiceState.pending,7);
+const invoiceRows = [
+ {id:"INV-1",orderId:"PO-INV-1",invoiceNumber:"F-001",quantity:4,unitCost:12,varianceTotal:0},
+ {id:"INV-2",orderId:"PO-INV-1",invoiceNumber:"F-002",quantity:3,unitCost:13,varianceTotal:3}
+];
+invoiceState = context.purchaseInvoiceSummary(invoiceOrder,invoiceRows);
+assert.equal(invoiceState.invoicedQty,7);
+assert.equal(invoiceState.pending,0);
+assert.equal(invoiceState.varianceTotal,3);
+assert.equal(invoiceState.status,"Revisar diferencia","invoice price deviations must be surfaced even when fully invoiced");
+assert.equal(context.purchaseInvoiceSummary({...invoiceOrder,acceptedQty:0},invoiceRows).status,"Pendiente de recepción");
+console.log("STOCKPULSE logic tests passed: shared demand, partial-data safeguards, customer aggregation, business pulse and supplier invoice reconciliation.");
