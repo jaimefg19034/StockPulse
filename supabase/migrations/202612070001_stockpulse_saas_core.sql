@@ -385,6 +385,135 @@ begin
 end;
 $;
 
+-- Purchasing approval and receipt posting are server-side transactions.
+create or replace function public.approve_purchase_order(_organization_id uuid, _purchase_order_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare v_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if not public.has_org_role(_organization_id, array['owner','admin','manager']::public.organization_role[]) then
+    raise exception 'Manager approval required';
+  end if;
+  update public.purchase_orders
+  set status = 'approved', approved_by = auth.uid(), approved_at = now(), updated_at = now()
+  where organization_id = _organization_id and id = _purchase_order_id
+    and status in ('draft','pending_approval')
+  returning id into v_id;
+  if v_id is null then raise exception 'Purchase order not found or not approvable'; end if;
+  return v_id;
+end;
+$;
+
+create or replace function public.receive_purchase_order_line(
+  _organization_id uuid,
+  _purchase_order_line_id uuid,
+  _quantity_received numeric,
+  _quantity_accepted numeric,
+  _reference text,
+  _idempotency_key text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare
+  v_warehouse_id uuid;
+  v_product_id uuid;
+  v_order_ref text;
+  v_order_status text;
+  v_ordered numeric;
+  v_received_before numeric;
+  v_accepted_before numeric;
+  v_receipt_id uuid;
+  v_existing public.purchase_order_receipts%rowtype;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if not public.has_org_role(_organization_id, array['owner','admin','manager','operator']::public.organization_role[]) then
+    raise exception 'Insufficient organization permissions';
+  end if;
+  if _quantity_received is null or _quantity_received <= 0
+    or _quantity_accepted is null or _quantity_accepted < 0
+    or _quantity_accepted > _quantity_received then
+    raise exception 'Invalid received or accepted quantity';
+  end if;
+  if coalesce(trim(_idempotency_key),'') = '' then raise exception 'Idempotency key is required'; end if;
+
+  select po.warehouse_id, pol.product_id, po.order_reference, po.status, pol.quantity_ordered
+  into v_warehouse_id, v_product_id, v_order_ref, v_order_status, v_ordered
+  from public.purchase_order_lines pol
+  join public.purchase_orders po
+    on po.organization_id = pol.organization_id and po.id = pol.purchase_order_id
+  where pol.organization_id = _organization_id and pol.id = _purchase_order_line_id
+  for update of pol;
+
+  if not found then raise exception 'Purchase order line not found'; end if;
+  if v_order_status not in ('approved','sent','partially_received') then
+    raise exception 'Purchase order must be approved before receiving goods';
+  end if;
+
+  insert into public.purchase_order_receipts(
+    organization_id, purchase_order_line_id, quantity_received,
+    quantity_accepted, reference, created_by, idempotency_key
+  ) values (
+    _organization_id, _purchase_order_line_id, _quantity_received,
+    _quantity_accepted, _reference, auth.uid(), _idempotency_key
+  )
+  on conflict (organization_id, idempotency_key) do nothing
+  returning id into v_receipt_id;
+
+  if v_receipt_id is null then
+    select * into v_existing from public.purchase_order_receipts
+    where organization_id = _organization_id and idempotency_key = _idempotency_key;
+    if v_existing.purchase_order_line_id is distinct from _purchase_order_line_id
+      or v_existing.quantity_received is distinct from _quantity_received
+      or v_existing.quantity_accepted is distinct from _quantity_accepted then
+      raise exception 'Idempotency key was already used with a different receipt';
+    end if;
+    return v_existing.id;
+  end if;
+
+  select coalesce(sum(quantity_received),0), coalesce(sum(quantity_accepted),0)
+  into v_received_before, v_accepted_before
+  from public.purchase_order_receipts
+  where organization_id = _organization_id and purchase_order_line_id = _purchase_order_line_id;
+
+  if v_received_before > v_ordered then raise exception 'Received quantity exceeds ordered quantity'; end if;
+
+  if _quantity_accepted > 0 then
+    perform public.apply_stock_movement(
+      _organization_id, v_warehouse_id, v_product_id, 'receipt',
+      _quantity_accepted, coalesce(_reference,v_order_ref),
+      'Accepted purchase-order receipt', 'receipt:' || _idempotency_key
+    );
+  end if;
+
+  update public.purchase_orders
+  set status = case when exists (
+    select 1
+    from public.purchase_order_lines pol
+    where pol.organization_id = _organization_id
+      and pol.purchase_order_id = public.purchase_orders.id
+      and not exists (
+        select 1 from public.purchase_order_receipts r
+        where r.organization_id = _organization_id
+          and r.purchase_order_line_id = pol.id
+        group by r.purchase_order_line_id
+        having sum(r.quantity_accepted) >= pol.quantity_ordered
+      )
+  ) then 'partially_received' else 'completed' end,
+  updated_at = now()
+  where organization_id = _organization_id
+    and id = (select purchase_order_id from public.purchase_order_lines where organization_id = _organization_id and id = _purchase_order_line_id);
+
+  return v_receipt_id;
+end;
+$;
+
 -- Enable RLS on every tenant-owned table.
 alter table public.organizations enable row level security;
 alter table public.organization_members enable row level security;
@@ -408,10 +537,14 @@ revoke all on function public.is_org_member(uuid) from public;
 revoke all on function public.has_org_role(uuid, public.organization_role[]) from public;
 revoke all on function public.create_organization(text, text) from public;
 revoke all on function public.apply_stock_movement(uuid, uuid, uuid, text, numeric, text, text, text) from public;
+revoke all on function public.approve_purchase_order(uuid, uuid) from public;
+revoke all on function public.receive_purchase_order_line(uuid, uuid, numeric, numeric, text, text) from public;
 grant execute on function public.is_org_member(uuid) to authenticated;
 grant execute on function public.has_org_role(uuid, public.organization_role[]) to authenticated;
 grant execute on function public.create_organization(text, text) to authenticated;
 grant execute on function public.apply_stock_movement(uuid, uuid, uuid, text, numeric, text, text, text) to authenticated;
+grant execute on function public.approve_purchase_order(uuid, uuid) to authenticated;
+grant execute on function public.receive_purchase_order_line(uuid, uuid, numeric, numeric, text, text) to authenticated;
 
 -- Explicit grants complement RLS; policies remain the row-level security boundary.
 revoke all on public.organizations, public.organization_members, public.warehouses, public.suppliers, public.products, public.inventory_balances, public.stock_movements, public.sales_history, public.purchase_orders, public.purchase_order_lines, public.purchase_order_receipts, public.automation_rules, public.automation_runs, public.automation_tasks, public.integration_connections, public.organization_subscriptions, public.activity_events from anon, authenticated;
@@ -419,9 +552,9 @@ grant select, update on public.organizations to authenticated;
 grant select on public.organization_members to authenticated;
 grant select, insert, update, delete on public.warehouses, public.suppliers, public.products,
   public.sales_history, public.purchase_orders, public.purchase_order_lines,
-  public.purchase_order_receipts, public.automation_rules, public.automation_runs,
+  public.automation_rules, public.automation_runs,
   public.automation_tasks, public.integration_connections to authenticated;
-grant select on public.inventory_balances, public.stock_movements to authenticated;
+grant select on public.inventory_balances, public.stock_movements, public.purchase_order_receipts to authenticated;
 grant select on public.organization_subscriptions to authenticated;
 grant select, insert on public.activity_events to authenticated;
 
@@ -455,7 +588,7 @@ for delete to authenticated using (public.has_org_role(organization_id, array['o
 do $$
 declare t text;
 begin
-  foreach t in array array['suppliers','products','sales_history','purchase_orders','purchase_order_lines','purchase_order_receipts','automation_rules','automation_runs','automation_tasks'] loop
+  foreach t in array array['suppliers','products','sales_history','purchase_order_lines','automation_rules','automation_runs','automation_tasks'] loop
     execute format('create policy %I on public.%I for select to authenticated using (public.is_org_member(organization_id))', t || ' members read', t);
     execute format('create policy %I on public.%I for insert to authenticated with check (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[]))', t || ' operators insert', t);
     execute format('create policy %I on public.%I for update to authenticated using (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[])) with check (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[]))', t || ' operators update', t);
@@ -483,6 +616,20 @@ for delete to authenticated using (public.has_org_role(organization_id, array['o
 create policy "owners and admins can read subscription status" on public.organization_subscriptions
 for select to authenticated using (public.has_org_role(organization_id, array['owner','admin']::public.organization_role[]));
 -- No client write policies on subscriptions. A verified billing webhook updates this table.
+
+create policy "members can read purchase orders" on public.purchase_orders
+for select to authenticated using (public.is_org_member(organization_id));
+create policy "operators can create purchase orders" on public.purchase_orders
+for insert to authenticated with check (public.has_org_role(organization_id, array['owner','admin','manager','operator']::public.organization_role[]));
+create policy "managers can update purchase orders" on public.purchase_orders
+for update to authenticated using (public.has_org_role(organization_id, array['owner','admin','manager']::public.organization_role[]))
+with check (public.has_org_role(organization_id, array['owner','admin','manager']::public.organization_role[]));
+create policy "managers can delete purchase orders" on public.purchase_orders
+for delete to authenticated using (public.has_org_role(organization_id, array['owner','admin','manager']::public.organization_role[]));
+create policy "members can read purchase receipts" on public.purchase_order_receipts
+for select to authenticated using (public.is_org_member(organization_id));
+-- Receipt writes are only possible through receive_purchase_order_line(), which
+-- posts accepted units to the movement ledger and warehouse balance atomically.
 
 create policy "members can read activity events" on public.activity_events
 for select to authenticated using (public.is_org_member(organization_id));
