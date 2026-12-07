@@ -73,4 +73,18 @@ These are required tests, not a claim that the live Supabase project has already
 - Existing organizations receive the safe default `other` and remain accessible.
 - Invalid business types and unauthorized profile updates are rejected.
 
+## Service operations and receivables acceptance tests
+
+- A service customer can be created without any product sale or SKU record.
+- A project must reference an existing customer, have a valid status, and use valid start/due dates with due date not before start date.
+- A service invoice must reference an existing project and customer, have a unique non-empty invoice number, positive amount, and valid issue/due dates.
+- Issuing a service invoice creates an open receivable; it does not create a cash movement or silently add project pipeline value to recognized revenue.
+- Multiple confirmed partial cash movements can settle one service invoice; pending movements reserve the amount but do not count as settled cash.
+- Cash movements linked to service invoices must be incoming movements and cannot exceed the remaining unreserved amount.
+- Due dates flow into financial control and overdue service invoices are surfaced until fully settled or voided.
+- A service invoice with linked cash movements cannot be voided; a customer or project with active invoices cannot be deleted.
+- Service invoices, projects, customers and their linked treasury movements survive workspace snapshot upload/download as one coherent workspace state.
+
+These are required acceptance tests; they are not a claim that the live Supabase project has already been migrated or that the browser's local workspace has full real-time multi-user synchronization.
+
 - The accepted organization profile catalogue includes services, professional services, technology/software, retail, ecommerce, wholesale/distribution, manufacturing, hospitality, construction, healthcare/wellness and other.
