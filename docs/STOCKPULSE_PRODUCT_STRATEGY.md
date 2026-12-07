@@ -101,3 +101,10 @@ STOCKPULSE is being structured around a shared business-operations core rather t
 This is an architectural direction, not a finished module-permission or subscription implementation. Do not define or expose commercial tiers until the core and specialist workflows are reliable and validated with different business types. Avoid duplicating the same capability across plans: later entitlements should activate coherent capabilities, preserve shared records and avoid breaking workflows when a company changes its operating model.
 
 The finance workspace now derives outstanding sale and supplier-invoice balances from linked treasury movements. Confirmed movements reduce unpaid balances; pending movements are displayed separately and reserve the amount against accidental over-allocation. This is an operational reconciliation aid, not statutory accounts receivable/payable or tax invoicing.
+
+
+## Company-first onboarding and modular workspace
+
+Every new organization must capture its name and operating profile during account creation. The supported profiles are services, professional services/consulting, physical retail, ecommerce, wholesale/distribution, manufacturing and other. The profile belongs to the organization record, is validated by Supabase RPCs, survives email-confirmation flows through Auth metadata, and is included in cloud workspace snapshots.
+
+The current profile mapping hides physical inventory, buying, purchase-order, supplier and stock-demand navigation for service/professional-service businesses. Product-led businesses keep those capabilities. This is intentionally a first module-visibility layer: it does not yet represent subscription entitlements or a complete permissions model. Never treat hidden navigation as an authorization boundary; server-side data access must continue to be enforced by RLS and role checks. A future module catalogue should distinguish business relevance from plan access.
