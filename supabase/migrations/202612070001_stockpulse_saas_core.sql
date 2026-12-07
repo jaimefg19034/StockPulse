@@ -327,7 +327,7 @@ grant execute on function public.has_org_role(uuid, public.organization_role[]) 
 grant execute on function public.create_organization(text, text) to authenticated;
 
 -- Explicit grants complement RLS; policies remain the row-level security boundary.
-revoke all on all tables in schema public from anon, authenticated;
+revoke all on public.organizations, public.organization_members, public.warehouses, public.suppliers, public.products, public.stock_movements, public.sales_history, public.purchase_orders, public.purchase_order_lines, public.purchase_order_receipts, public.automation_rules, public.automation_runs, public.automation_tasks, public.integration_connections, public.organization_subscriptions, public.activity_events from anon, authenticated;
 grant select, update on public.organizations to authenticated;
 grant select on public.organization_members to authenticated;
 grant select, insert, update, delete on public.warehouses, public.suppliers, public.products,
