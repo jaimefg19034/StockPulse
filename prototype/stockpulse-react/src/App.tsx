@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { adjustLegacyStock, saveLegacyProduct, readLegacyAutomation, readLegacyInventory, readLegacyOverview, readLegacyPurchaseOrders, readLegacySales, readLegacyStockMovements, readLegacySuppliers, type AutomationRunRow, type AutomationTaskRow, type InventoryRow, type PurchaseOrderRow, type SaleRow, type StockMovementRow, type SupplierRow } from "./lib/legacy-data";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -58,7 +58,6 @@ function StockChart() {
 
 function InventoryView({ rows, query }: { rows: InventoryRow[]; query: string }) {
   const [editing, setEditing] = useState<InventoryRow | null>(null);
-  const [creating, setCreating] = useState(false);
   const [productDialogOpen, setProductDialogOpen] = useState(false);
   const [nextStock, setNextStock] = useState("");
   const [reason, setReason] = useState("");
@@ -69,15 +68,14 @@ function InventoryView({ rows, query }: { rows: InventoryRow[]; query: string })
   const reorder = rows.filter((row) => row.status === "Reponer").length;
   const stockValue = rows.reduce((sum, row) => sum + row.stock * row.cost, 0);
   const money = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-  const closeProduct = () => { setCreating(false); setProductDialogOpen(false); setEditing(null); setError(""); };
+  const closeProduct = () => { setProductDialogOpen(false); setEditing(null); setError(""); };
   const openProduct = (row?: InventoryRow) => {
     setEditing(row || null);
-    setCreating(!row);
     setProductDialogOpen(true);
     setError("");
     setForm(row ? { sku: row.sku === "—" ? "" : row.sku, name: row.name, stock: String(row.stock), daily: String(row.daily), lead: String(row.lead), buffer: "0", cost: String(row.cost), supplier: "" } : { sku: "", name: "", stock: "0", daily: "0", lead: "0", buffer: "0", cost: "0", supplier: "" });
   };
-  const saveProduct = (event: React.FormEvent) => {
+  const saveProduct = (event: FormEvent) => {
     event.preventDefault();
     const values = [form.stock, form.daily, form.lead, form.buffer, form.cost];
     if (values.some((value) => value.trim() === "")) { setError("Completa todos los campos numéricos."); return; }
