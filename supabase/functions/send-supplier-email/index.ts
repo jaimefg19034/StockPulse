@@ -12,7 +12,7 @@ Deno.serve(async req=>{
   const {data:m,error:me}=await admin.from("organization_members").select("role").eq("organization_id",organization_id).eq("user_id",user.id).maybeSingle();if(me)throw me;if(!m||!["owner","admin","manager","operator"].includes(m.role))throw new Error("Insufficient permissions");
   const {data:task,error:te}=await admin.from("automation_tasks").select("id,task_type,status,evidence,proposed_action,title").eq("organization_id",organization_id).eq("id",task_id).single();if(te)throw te;
   if(task.status!=="approved"||task.task_type!=="late_order_followup")throw new Error("Only an approved late-delivery follow-up task can send an email");
-  const supplierEmail=String(task.evidence?.supplier_email||"").trim();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(supplierEmail))throw new Error("The supplier email is missing or invalid in the approved task evidence");
+  const supplierEmail=String(task.evidence?.supplier_email||"").trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supplierEmail))throw new Error("The supplier email is missing or invalid in the approved task evidence");
   const supplierName=String(task.evidence?.supplier_name||"supplier");
   const body=String(text||task.proposed_action?.body||"").trim(),title=String(subject||task.proposed_action?.subject||task.title).trim();if(body.length<10||body.length>8000||title.length<3||title.length>180)throw new Error("Invalid email subject or body");
   const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+resend,"Content-Type":"application/json"},body:JSON.stringify({from,to:[supplierEmail],subject:title,text:body})});
