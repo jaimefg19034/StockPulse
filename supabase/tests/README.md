@@ -1,0 +1,61 @@
+# STOCKPULSE database security test plan
+
+Do not connect real customer data until these tests pass in a non-production Supabase project.
+
+## Test fixtures
+
+Create two authenticated users:
+- User A, owner of Organization A.
+- User B, owner of Organization B.
+- Add an operator and a viewer to Organization A.
+
+Create one warehouse, supplier, product, purchase order and automation task in each organization.
+
+## Required allow/deny assertions
+
+| Actor | Operation | Expected |
+|---|---|---|
+| A owner | Read/update Organization A | Allow |
+| A owner | Read Organization B | Deny / zero rows |
+| A operator | Read and update Organization A product | Allow |
+| A operator | Delete Organization A product | Deny |
+| A viewer | Read Organization A product | Allow |
+| A viewer | Insert/update/delete product | Deny |
+| A operator | Insert stock movement directly in Organization A | Deny (ledger is append-only) |
+| A operator | Call apply_stock_movement() in Organization A | Allow; balance and ledger update atomically |
+| A operator | Insert movement referencing Organization B product | Deny |
+| A operator | Insert receipt row directly | Deny (must use RPC) |
+| A operator | Call receive_purchase_order_line() for an approved Organization A line | Allow; only accepted units enter stock |
+| A operator | Insert receipt referencing Organization B purchase line | Deny |
+| A member | Read Organization A activity events | Allow |
+| A member | Update/delete activity event | Deny |
+| Anonymous | Read or mutate tenant tables | Deny |
+
+## Integrity assertions
+
+- A purchase order must not increase on-hand stock.
+- A purchase order cannot be received before manager approval.
+- Only accepted receipt quantity increases on-hand stock, atomically with the receipt and movement ledger.
+- Direct client writes to inventory_balances, stock_movements and purchase_order_receipts are denied.
+- Replaying an import/run/webhook idempotency key must not create duplicates.
+- A SKU cannot be duplicated within an organization, but the same SKU may exist in another organization.
+- A user cannot change a record's organization_id to move it to another tenant.
+- A viewer cannot approve a purchase or change roles.
+- Every approval, import, export and destructive action emits an activity event.
+
+Use pgTAP with `supabase test db` and add executable tests for every policy. The table above is a required acceptance matrix, not a claim that tests have already run.
+
+
+## SaaS control-plane acceptance tests
+
+- A viewer cannot call save_workspace_snapshot; an operator can.
+- First snapshot save with expected version 0 creates version 1.
+- A stale expected version is rejected rather than overwriting another member's changes.
+- Non-members cannot call set_organization_member_role; admins cannot promote another user to admin; only owner can grant admin.
+- Invite function rejects non-admin callers and cross-tenant organization IDs.
+- Manual automation rejects invalid JWTs and unauthorized roles; scheduled automation rejects invalid cron secrets.
+- Disabled automation switches produce no tasks; daily retries do not duplicate idempotency keys.
+- Supplier email rejects unapproved tasks and invalid recipient addresses; concurrent attempts cannot send the same approved task twice.
+- Stripe checkout accepts only configured plan keys; webhook signature verification rejects tampered events.
+
+These are required tests, not a claim that the live Supabase project has already passed them.
