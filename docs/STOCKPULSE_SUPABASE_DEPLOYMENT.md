@@ -16,10 +16,11 @@ Run the SQL files in the Supabase SQL Editor or with Supabase CLI:
 
 - `supabase/migrations/202612070001_stockpulse_saas_core.sql`
 - `supabase/migrations/202612070002_cloud_workspace_and_members.sql`
+- `supabase/migrations/202612070003_snapshot_concurrency_control.sql`
 
 Apply each exactly once to a new project. Review the SQL and run the test matrix in `supabase/tests/README.md` before using real customer data.
 
-The first migration creates organizations, memberships, warehouses, suppliers, products, per-warehouse balances, movement ledger, sales history, purchase orders, receipts, automation rules/runs/tasks, integrations, subscriptions and activity events. The second adds tenant-scoped cloud snapshots and role management.
+The first migration creates organizations, memberships, warehouses, suppliers, products, per-warehouse balances, movement ledger, sales history, purchase orders, receipts, automation rules/runs/tasks, integrations, subscriptions and activity events. The second adds tenant-scoped cloud snapshots and role management. The third adds optimistic concurrency control for cloud snapshots. The third adds version-checked writes to prevent silent overwrites when multiple team members sync concurrently.
 
 ## 3. Configure local client connection
 
@@ -85,7 +86,7 @@ The proposed 29/79/199 EUR prices in the UI are hypotheses for customer validati
 4. Run `supabase/schedules/stockpulse-hourly-automation.sql`.
 5. Inspect Edge Function logs and the `automation_runs` / `automation_tasks` tables.
 
-The current scheduled worker reads the latest organization workspace snapshot. It creates explainable tasks for replenishment, overdue orders, supplier reliability and excess stock. It does not create purchase orders or send supplier messages automatically. Email sending requires a task to be approved by a user.
+The current scheduled worker reads the latest organization workspace snapshot once per day. It creates explainable tasks for replenishment, overdue orders, supplier reliability and excess stock. It does not create purchase orders or send supplier messages automatically. Email sending requires a task to be approved by a user.
 
 ## 8. Email follow-up
 
