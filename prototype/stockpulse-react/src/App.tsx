@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { readLegacyInventory, readLegacyOverview, readLegacyPurchaseOrders, readLegacySuppliers, type InventoryRow, type PurchaseOrderRow, type SupplierRow } from "./lib/legacy-data";
+import { readLegacyAutomation, readLegacyInventory, readLegacyOverview, readLegacyPurchaseOrders, readLegacySales, readLegacySuppliers, type AutomationRunRow, type AutomationTaskRow, type InventoryRow, type PurchaseOrderRow, type SaleRow, type SupplierRow } from "./lib/legacy-data";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity, AlertTriangle, ArrowUpRight, Boxes, BrainCircuit,
@@ -128,6 +128,39 @@ function BuyPlanView({ rows, query }: { rows: InventoryRow[]; query: string }) {
   </motion.div>;
 }
 
+
+function SalesView({ rows, query }: { rows: SaleRow[]; query: string }) {
+  const visible = rows.filter((row) => [row.ref,row.customer,row.sku,row.productName].join(" ").toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  const completed = rows.filter((row) => row.status === "completed");
+  const revenue = completed.reduce((sum,row)=>sum+row.revenue,0);
+  const margin = completed.reduce((sum,row)=>sum+row.margin,0);
+  const units = completed.reduce((sum,row)=>sum+row.quantity,0);
+  const money = new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+  return <motion.div key="sales" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}>
+    <div className="mb-7"><div className="mb-3 font-mono text-[9px] tracking-[.2em] text-cyanpulse/80">OPERATIONS INTELLIGENCE / 06</div><h1 className="text-3xl font-semibold tracking-[-.055em] text-white md:text-[42px]">Centro de ventas.</h1><p className="mt-3 max-w-2xl text-[12px] leading-6 text-slate-400">Registro comercial guardado en el navegador, vinculado a las referencias de inventario. No emite facturas ni procesa pagos.</p></div>
+    <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[{label:"FACTURACIÓN REGISTRADA",value:money.format(revenue),sub:"Solo ventas completadas"},{label:"MARGEN BRUTO EST.",value:money.format(margin),sub:"Antes de gastos e impuestos"},{label:"UNIDADES VENDIDAS",value:units.toLocaleString("es-ES"),sub:"Operaciones completadas"},{label:"OPERACIONES",value:String(rows.length),sub:rows.filter(x=>x.status==="cancelled").length+" canceladas"}].map(item=><div key={item.label} className="rounded-xl border border-white/[.07] bg-panel/80 p-4 shadow-panel"><div className="font-mono text-[8px] tracking-[.16em] text-slate-500">{item.label}</div><div className="mt-4 font-mono text-[23px] tracking-tight text-slate-100">{item.value}</div><div className="mt-1 text-[9px] text-slate-500">{item.sub}</div></div>)}</div>
+    <section className="overflow-hidden rounded-xl border border-white/[.08] bg-panel/70 shadow-panel"><div className="border-b border-white/[.06] px-5 py-4"><div className="font-mono text-[9px] tracking-[.16em] text-slate-500">REVENUE OPERATIONS</div><h2 className="mt-1 text-[14px] font-semibold">Registro comercial</h2></div>
+    <div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left"><thead className="bg-black/20 font-mono text-[8px] tracking-wider text-slate-500"><tr>{["REFERENCIA / FECHA","CLIENTE","PRODUCTO / SKU","UNIDADES","PRECIO UNIT.","FACTURACIÓN","MARGEN BRUTO","ESTADO"].map(x=><th key={x} className="px-4 py-3 font-medium">{x}</th>)}</tr></thead><tbody className="divide-y divide-white/[.05]">{visible.map(row=><tr key={row.id} className="hover:bg-white/[.025]"><td className="px-4 py-3 font-mono text-[10px] text-cyan-100">{row.ref}<small className="block text-slate-500">{row.date}</small></td><td className="px-4 py-3 text-[10px] text-slate-300">{row.customer}</td><td className="px-4 py-3 text-[10px] text-slate-300">{row.productName}<small className="block text-slate-500">{row.sku}</small></td><td className="px-4 py-3 font-mono text-[10px]">{row.quantity}</td><td className="px-4 py-3 font-mono text-[10px]">{money.format(row.unitPrice)}</td><td className="px-4 py-3 font-mono text-[10px]">{money.format(row.revenue)}</td><td className={row.margin>=0?"px-4 py-3 font-mono text-[10px] text-emerald-200":"px-4 py-3 font-mono text-[10px] text-rose-200"}>{money.format(row.margin)}</td><td className="px-4 py-3"><span className={row.status==="completed"?"rounded px-2 py-1 text-[8px] bg-cyanpulse/10 text-cyan-100":"rounded px-2 py-1 text-[8px] bg-rose-400/10 text-rose-200"}>{row.status==="completed"?"Completada":"Cancelada"}</span></td></tr>)}</tbody></table></div>
+    {visible.length===0&&<div className="p-10 text-center text-[11px] text-slate-500">No hay ventas registradas que coincidan con la búsqueda.</div>}
+    <div className="border-t border-white/[.06] px-5 py-3 text-[9px] text-slate-500">Lectura local · la creación, edición y cancelación de ventas continúa en la aplicación clásica</div></section>
+  </motion.div>;
+}
+
+function AutomationsView({ tasks, runs, query }: { tasks: AutomationTaskRow[]; runs: AutomationRunRow[]; query: string }) {
+  const open = tasks.filter(task=>!["completed","dismissed"].includes(task.status));
+  const visible = open.filter(task=>(task.title+" "+task.description+" "+task.type).toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  const critical = open.filter(task=>task.priority==="critical").length;
+  const moneyDate = (date:string) => date ? new Date(date).toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short"}) : "—";
+  return <motion.div key="automations" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}>
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><div className="mb-3 font-mono text-[9px] tracking-[.2em] text-cyanpulse/80">OPERATIONS INTELLIGENCE / 07</div><h1 className="text-3xl font-semibold tracking-[-.055em] text-white md:text-[42px]">Automatizaciones.</h1><p className="mt-3 max-w-2xl text-[12px] leading-6 text-slate-400">Cola de tareas y ejecuciones del motor local de reglas. Las acciones externas requieren revisión y aprobación humana.</p></div><span className="rounded-md border border-amber-300/15 bg-amber-300/[.05] px-3 py-2 font-mono text-[8px] tracking-wider text-amber-100">MOTOR LOCAL · NO PROGRAMADO</span></div>
+    <div className="mb-5 grid gap-3 sm:grid-cols-3">{[{label:"TAREAS ABIERTAS",value:String(open.length),sub:"Pendientes, en curso o borrador"},{label:"PRIORIDAD CRÍTICA",value:String(critical),sub:"Revisión prioritaria"},{label:"EJECUCIONES REGISTRADAS",value:String(runs.length),sub:"Historial local"}].map(item=><div key={item.label} className="rounded-xl border border-white/[.07] bg-panel/80 p-4 shadow-panel"><div className="font-mono text-[8px] tracking-[.16em] text-slate-500">{item.label}</div><div className="mt-4 font-mono text-[25px] text-slate-100">{item.value}</div><div className="mt-1 text-[9px] text-slate-500">{item.sub}</div></div>)}</div>
+    <section className="overflow-hidden rounded-xl border border-white/[.08] bg-panel/70 shadow-panel"><div className="border-b border-white/[.06] px-5 py-4"><div className="font-mono text-[9px] tracking-[.16em] text-slate-500">WORK QUEUE</div><h2 className="mt-1 text-[14px] font-semibold">Tareas que requieren atención</h2></div>
+    <div className="divide-y divide-white/[.05]">{visible.map(task=><article key={task.id} className="grid gap-3 p-5 md:grid-cols-[1fr_auto]"><div><div className="mb-2 flex flex-wrap items-center gap-2"><span className={task.priority==="critical"?"rounded px-2 py-1 text-[8px] bg-rose-400/10 text-rose-200":task.priority==="high"?"rounded px-2 py-1 text-[8px] bg-amber-300/10 text-amber-100":"rounded px-2 py-1 text-[8px] bg-white/[.06] text-slate-300"}>{task.priority.toUpperCase()}</span><span className="font-mono text-[8px] text-slate-500">{task.type.replaceAll("_"," ").toUpperCase()}</span><span className="font-mono text-[8px] text-slate-500">{task.status.toUpperCase()}</span></div><h3 className="text-[12px] font-semibold text-slate-100">{task.title}</h3><p className="mt-1 text-[10px] leading-5 text-slate-400">{task.description}</p><p className="mt-2 text-[10px] leading-5 text-cyan-100/80"><b>Siguiente paso:</b> {task.recommendation}</p>{task.result&&<p className="mt-1 text-[9px] text-slate-500">Resultado: {task.result}</p>}</div><div className="self-center text-right font-mono text-[8px] text-slate-500">{moneyDate(task.createdAt)}</div></article>)}
+    {visible.length===0&&<div className="p-10 text-center text-[11px] text-slate-500">No hay tareas abiertas para esta búsqueda. El análisis y la gestión de reglas siguen disponibles en la aplicación clásica.</div>}</div></section>
+    <section className="mt-5 overflow-hidden rounded-xl border border-white/[.08] bg-panel/70 shadow-panel"><div className="border-b border-white/[.06] px-5 py-4"><div className="font-mono text-[9px] tracking-[.16em] text-slate-500">EXECUTION LOG</div><h2 className="mt-1 text-[14px] font-semibold">Historial de análisis</h2></div><div className="divide-y divide-white/[.05]">{runs.slice(0,8).map(run=><div key={run.id} className="flex flex-wrap justify-between gap-2 px-5 py-4"><div><div className="text-[10px] font-semibold text-slate-200">{moneyDate(run.date)} · {run.created} tareas nuevas</div><div className="mt-1 text-[9px] text-slate-500">{run.matched} señales detectadas · {run.scanned} registros revisados · {run.source}</div></div><span className="font-mono text-[8px] text-cyan-100">LOCAL</span></div>)}{runs.length===0&&<div className="p-8 text-center text-[10px] text-slate-500">Todavía no hay ejecuciones registradas.</div>}</div></section>
+  </motion.div>;
+}
+
 export default function App() {
   const [view, setView] = useState<View>("overview");
   const [signals, setSignals] = useState(initialSignals);
@@ -135,7 +168,7 @@ export default function App() {
   const [workspaceCounts, setWorkspaceCounts] = useState({ products: 0, suppliers: 0, openOrders: 0 });
   const [inventoryRows, setInventoryRows] = useState<InventoryRow[]>([]);
   const [supplierRows, setSupplierRows] = useState<SupplierRow[]>([]);
-  const [purchaseOrderRows, setPurchaseOrderRows] = useState<PurchaseOrderRow[]>([]);
+  const [purchaseOrderRows, setPurchaseOrderRows] = useState<PurchaseOrderRow[]>([]);\n  const [salesRows, setSalesRows] = useState<SaleRow[]>([]);\n  const [automationTasks, setAutomationTasks] = useState<AutomationTaskRow[]>([]);\n  const [automationRuns, setAutomationRuns] = useState<AutomationRunRow[]>([]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"Todas" | "Críticas" | "Atención">("Todas");
   const [selected, setSelected] = useState("SIG-1042");
@@ -146,7 +179,7 @@ export default function App() {
     const refreshFromClassicWorkspace = () => {
       setInventoryRows(readLegacyInventory());
       setSupplierRows(readLegacySuppliers());
-      setPurchaseOrderRows(readLegacyPurchaseOrders());
+      setPurchaseOrderRows(readLegacyPurchaseOrders());\n      setSalesRows(readLegacySales());\n      const automation = readLegacyAutomation();\n      setAutomationTasks(automation?.tasks ?? []);\n      setAutomationRuns(automation?.runs ?? []);
       const overview = readLegacyOverview();
       if (!overview) {
         setWorkspaceSource("demo");
@@ -253,7 +286,7 @@ export default function App() {
               </div>
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[.06] bg-white/[.02] px-4 py-3 text-[9px] text-slate-500"><span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-cyanpulse"/> Motor de reglas transparente · decisiones bajo control humano</span><span className="font-mono">ÚLTIMA ACTUALIZACIÓN · SESIÓN LOCAL</span></div>
-          </motion.div> : view === "inventory" ? <InventoryView rows={inventoryRows} query={query}/> : view === "suppliers" ? <SuppliersView rows={supplierRows} query={query}/> : view === "orders" ? <PurchaseOrdersView rows={purchaseOrderRows} query={query}/> : view === "buy" ? <BuyPlanView rows={inventoryRows} query={query}/> : <motion.section key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-white/[.08] bg-panel/70 p-8 shadow-panel"><div className="mb-3 font-mono text-[9px] tracking-[.18em] text-cyanpulse/80">STOCKPULSE / MÓDULO</div><h1 className="text-3xl font-semibold tracking-tight">{viewTitles[view]}</h1><p className="mt-3 max-w-xl text-[12px] leading-6 text-slate-400">Este módulo se migrará a React conservando los flujos y datos de la versión operativa actual. La pantalla de Centro de mando ya está construida en React; el resto de módulos se incorporará por etapas.</p><div className="mt-7 flex items-center gap-2 rounded-lg border border-amber-300/15 bg-amber-300/[.05] p-4 text-[10px] text-amber-100/80"><CircleHelp size={15}/> Migración en curso · el módulo antiguo sigue disponible en la versión clásica.</div></motion.section>}
+          </motion.div> : view === "inventory" ? <InventoryView rows={inventoryRows} query={query}/> : view === "suppliers" ? <SuppliersView rows={supplierRows} query={query}/> : view === "orders" ? <PurchaseOrdersView rows={purchaseOrderRows} query={query}/> : view === "buy" ? <BuyPlanView rows={inventoryRows} query={query}/> : view === "sales" ? <SalesView rows={salesRows} query={query}/> : view === "automations" ? <AutomationsView tasks={automationTasks} runs={automationRuns} query={query}/> : <motion.section key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-white/[.08] bg-panel/70 p-8 shadow-panel"><div className="mb-3 font-mono text-[9px] tracking-[.18em] text-cyanpulse/80">STOCKPULSE / MÓDULO</div><h1 className="text-3xl font-semibold tracking-tight">{viewTitles[view]}</h1><p className="mt-3 max-w-xl text-[12px] leading-6 text-slate-400">Este módulo se migrará a React conservando los flujos y datos de la versión operativa actual. La pantalla de Centro de mando ya está construida en React; el resto de módulos se incorporará por etapas.</p><div className="mt-7 flex items-center gap-2 rounded-lg border border-amber-300/15 bg-amber-300/[.05] p-4 text-[10px] text-amber-100/80"><CircleHelp size={15}/> Migración en curso · el módulo antiguo sigue disponible en la versión clásica.</div></motion.section>}
         </div>
       </main>
     </div>
