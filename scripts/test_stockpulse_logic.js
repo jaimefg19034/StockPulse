@@ -140,7 +140,7 @@ console.log("STOCKPULSE treasury regression tests passed: confirmed cash movemen
 state.salesOrders=[{id:"S1",ref:"V-001",status:"completed",quantity:2,unitPrice:25,customer:"Cliente A"}];
 state.purchaseInvoices=[{id:"I1",invoiceNumber:"F-001",quantity:3,unitCost:10}];
 state.serviceInvoices=[{id:"SI1",invoiceNumber:"FS-001",customerName:"Cliente servicios",projectTitle:"Consultoría",amount:900,dueDate:"2026-12-01",status:"Emitida"}];
-state.operatingExpenses=[{id:"E1",description:"Alquiler",amount:100}];
+state.operatingExpenses=[{id:"E1",description:"Alquiler",amount:100,projectId:"P1",projectTitle:"Proyecto Uno"}];
 state.cashMovements=[
  {id:"C1",linkedType:"sale",linkedId:"S1",amount:20,status:"Confirmado"},
  {id:"C2",linkedType:"sale",linkedId:"S1",amount:5,status:"Pendiente"},
@@ -151,6 +151,7 @@ assert.equal(links.length,4,"completed sales, service invoices, supplier invoice
 assert.equal(links.find(x=>x.type==="service_invoice").amount,900,"service invoices should create receivables for their full invoice value");
 assert.equal(links.find(x=>x.type==="service_invoice").direction,"Entrada");
 assert.equal(links.find(x=>x.type==="service_invoice").dueDate,"2026-12-01","service invoice due dates must flow into receivables");
+assert.ok(links.find(x=>x.type==="expense").label.includes("Proyecto Uno"),"treasury expense links should preserve project context");
 assert.equal(links.find(x=>x.type==="sale").amount,50);
 assert.equal(context.cashLinkSettledAmount("sale","S1"),25,"pending and confirmed movements reserve the linked amount to prevent duplicate collection");
 assert.equal(context.cashLinkSettledAmount("invoice","I1"),10);
