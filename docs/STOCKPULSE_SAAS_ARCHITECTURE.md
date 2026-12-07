@@ -1,0 +1,112 @@
+# STOCKPULSE — SaaS architecture and security
+
+## Current application baseline
+
+The current prototype is a single-page HTML application at `prototype/stockpulse/index.html`. It includes inventory, stock movements, sales-history imports, purchase recommendations, purchase orders, partial receipts, supplier records, insights, scenario simulation, Data Desk and a MapLibre map. Its current persistence key is browser localStorage (`stockpulse_demo_v1`).
+
+That is useful for a local prototype, but it is **not multi-user SaaS persistence**. Local browser storage is device-specific, is not a source of truth, and does not provide organization isolation, roles, server-side authorization, durable audit or subscription management. The demo must remain clearly labelled until a real backend is configured and verified.
+
+## Recommended stack
+
+- Frontend: retain the current HTML prototype during the first transition; move to a typed React/Next.js application when the product architecture is stable.
+- Database and Auth: Supabase Postgres + Supabase Auth.
+- Tenant authorization: Postgres Row Level Security (RLS) on every tenant-owned table.
+- Server-side operations: Supabase Edge Functions or Vercel server routes for privileged workflows and integrations.
+- Automation: begin with durable database-backed rule evaluation and scheduled jobs; add n8n only where external orchestration materially reduces maintenance.
+- Billing: Stripe subscriptions and customer portal, implemented server-side with signed webhook verification.
+- Observability: structured event logs, error tracking and uptime checks.
+- File storage: private object storage buckets with organization-scoped paths and policies.
+
+Do not expose a Supabase secret/service-role key, Stripe secret key or email provider credentials in browser code.
+
+## Multi-tenant data model
+
+Every business table has a non-null `organization_id` foreign key. Users access an organization through `organization_members`; membership is the authority for tenant access. Do not trust a client-supplied organization ID without verifying membership in the database.
+
+Core tables:
+- organizations
+- organization_members
+- warehouses
+- suppliers
+- products
+- inventory_balances (or a derived balance from movements)
+- stock_movements
+- sales_history
+- purchase_orders
+- purchase_order_receipts
+- automation_rules
+- automation_tasks
+- automation_runs
+- activity_events
+- integrations
+- subscriptions / entitlement snapshots
+
+Use UUID primary keys, timestamptz for event times, numeric for money and quantities, explicit currency codes, constraints for non-negative quantities and indexes for organization_id + common filters.
+
+## Authorization model
+
+Roles:
+- owner: organization ownership, billing and all configuration.
+- admin: users, settings, integrations and all operational records.
+- manager: approve purchasing and manage operational data.
+- operator: record inventory, orders and receipts; cannot manage billing or organization membership.
+- viewer: read-only access.
+
+RLS must enforce organization membership on SELECT, INSERT, UPDATE and DELETE. For role-restricted actions, use explicit role checks in policies or server-side RPCs. Audit records should be append-only for normal users. Test both allowed and denied cross-tenant access.
+
+Never rely only on a React route guard, hidden button or a client-side organization filter. Never put service-role credentials in frontend JavaScript.
+
+## Data integrity and domain rules
+
+- Inventory balance changes are recorded as immutable stock movement events.
+- Receipts update on-hand stock only for accepted quantities; damaged/rejected quantities remain excluded.
+- Incoming quantity is reduced by accepted receipts, not by gross units received.
+- Purchase orders and receipts are distinct entities; a purchase order does not increase on-hand stock.
+- Supplier metrics use completed observed orders and expose sample size.
+- Forecast outputs store source window, method, timestamp and data-quality metadata.
+- Every import has a batch record and row-level validation result.
+- Use idempotency keys for imports, scheduled rules and external webhooks.
+- Use optimistic concurrency/version columns for stock and order updates where needed.
+
+## Automation execution model
+
+1. A scheduler or domain event identifies eligible rules.
+2. The rule evaluator reads one organization's records under a trusted server context.
+3. It creates an idempotent automation_run and one or more automation_tasks.
+4. Each task contains trigger evidence, proposed action, severity, entity reference, owner, status and timestamps.
+5. Actions with financial or external impact enter an approval state.
+6. Approved work executes through a server-side integration with idempotency and retry limits.
+7. Success/failure and provider response are written to an append-only log.
+8. A failed run can be retried safely; a repeated trigger must not duplicate tasks or orders.
+
+The browser prototype's automation rules are local demonstration logic only. Production scheduling and actions must run server-side.
+
+## Security checklist
+
+- Supabase Auth session validation.
+- RLS enabled on all exposed tenant tables.
+- Policies tested with at least two organizations and multiple roles.
+- Private storage buckets and organization-scoped object policies.
+- Rate limits for login, imports and AI endpoints.
+- File type/size checks, CSV formula-injection protection and malware scanning strategy.
+- Input validation on server, not just browser.
+- Audit trail for role changes, exports, imports, approvals and destructive actions.
+- Secrets in deployment environment variables.
+- No personal or customer data in demo seeds, logs or model prompts without a defined lawful basis and retention policy.
+- Data export and organization deletion workflow.
+- Incident response and backup restore tests.
+
+## Deployment transition
+
+Current Vercel project context: `rightsdesk-stockpulse`; repository `jaimefg19034/rightsdesk`; app path `prototype/stockpulse`. Verify Vercel Root Directory points to `prototype/stockpulse` before assuming a deployment serves the intended app.
+
+Before connecting Supabase:
+1. Create/identify the Supabase project.
+2. Apply the SQL migration in `supabase/migrations/`.
+3. Configure Auth redirect URLs and email settings.
+4. Set the project URL and publishable key as Vercel environment variables (never a secret key).
+5. Implement sign-in, organization creation and membership onboarding.
+6. Replace localStorage as production persistence only after migration/import and tenant tests.
+7. Run RLS and end-to-end tests before inviting real companies.
+
+No real cloud sync, user authentication or billing is claimed by this document or by the current prototype.
