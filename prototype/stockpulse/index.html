@@ -1468,7 +1468,7 @@ function openCashMovement(id,prelinkedType,prelinkedId){
  const row=(state.cashMovements||[]).find(x=>String(x.id)===String(id)),editing=!!row,linkRows=cashLinkRecords(),linkOptions=["Sin vincular",...linkRows.map(x=>x.label)],prelinked=linkRows.find(x=>x.type===prelinkedType&&String(x.id)===String(prelinkedId)),selectedLink=row?.linkedType&&row?.linkedId?(linkRows.find(x=>x.type===row.linkedType&&String(x.id)===String(row.linkedId))?.label||"Sin vincular"):prelinked?.label||"Sin vincular";
  openModal(editing?"Editar movimiento de tesorería":"Registrar movimiento de tesorería",[
   {name:"date",label:"Fecha",type:"date",value:row?.date||isoToday()},
-  {name:"direction",label:"Tipo",options:["Entrada","Salida"],value:row?.direction||"Entrada"},
+  {name:"direction",label:"Tipo",options:["Entrada","Salida"],value:row?.direction||prelinked?.direction||"Entrada"},
   {name:"description",label:"Concepto",value:row?.description||prelinked?.label||""},
   {name:"counterparty",label:"Contraparte",value:row?.counterparty||"",required:false},
   {name:"amount",label:"Importe (€)",type:"number",value:row?.amount??(prelinked?Math.max(0,prelinked.amount-cashLinkSettledAmount(prelinked.type,prelinked.id)):"")},
