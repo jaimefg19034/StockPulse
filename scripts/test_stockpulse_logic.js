@@ -18,7 +18,7 @@ const source = [
   block("businessPulseData()", "renderBusinessPulse()"),
   block("customerDirectoryRows()", "renderCustomers()"),
   block("purchaseInvoiceSummary(order,invoices)", "registerPurchaseInvoice(id)"),
-  block("financeSummary(sales,expenses,fromDate)", "openExpense(id)")
+  block("financeSummary(sales,expenses,fromDate,toDate)", "openExpense(id)")
 ].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.financeSummary=financeSummary;";
 
 const key = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
