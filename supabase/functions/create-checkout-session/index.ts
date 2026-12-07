@@ -17,7 +17,7 @@ Deno.serve(async req=>{
   if(me)throw me;if(!m||!["owner","admin"].includes(m.role))throw new Error("Only an organization owner or admin can manage billing");
   const {data:org,error:oe}=await admin.from("organizations").select("name").eq("id",organization_id).single();if(oe)throw oe;
   const {data:sub}=await admin.from("organization_subscriptions").select("provider_customer_id").eq("organization_id",organization_id).maybeSingle();
-  const stripe=new Stripe(secret,{apiVersion:"2025-04-30.basil"});
+  const stripe=new Stripe(secret,{apiVersion:"2025-02-24.acacia"});
   const session=await stripe.checkout.sessions.create({mode:"subscription",line_items:[{price:prices[plan]!,quantity:1}],customer:sub?.provider_customer_id||undefined,customer_email:sub?.provider_customer_id?undefined:user.email||undefined,client_reference_id:organization_id,metadata:{organization_id,plan_key:plan},subscription_data:{metadata:{organization_id,plan_key:plan}},success_url:appUrl+"?billing=success",cancel_url:appUrl+"?billing=cancelled"});
   return Response.json({url:session.url},{headers:cors(appUrl||origin)});
  }catch(e){return Response.json({error:e instanceof Error?e.message:"Unexpected error"},{status:400,headers:cors(appUrl||origin)})}
