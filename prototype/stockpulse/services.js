@@ -5,7 +5,7 @@ let state=app.getState();state.customers=Array.isArray(state.customers)?state.cu
 const statuses=["Propuesta","Planificado","En curso","En revisión","Completado","Cancelado"];
 const esc=v=>app.escapeHTML(v==null?"":v);
 const money=v=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(Number(v)||0);
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const nav=document.getElementById("nav"),commercial=Array.from(nav.querySelectorAll(".nav-section-label")).find(x=>x.textContent.trim()==="COMERCIAL");
 const navButton=document.createElement("button");navButton.type="button";navButton.dataset.view="serviceops";navButton.setAttribute("aria-controls","view-serviceops");navButton.innerHTML='<span class="ico" aria-hidden="true">◇</span>Clientes y proyectos';commercial.after(navButton);
 const view=document.createElement("section");view.className="view";view.id="view-serviceops";
@@ -73,7 +73,7 @@ function projectForm(id){
  });
 }
 function createServiceInvoice(projectId){
- const project=state.serviceEngagements.find(x=>String(x.id)===String(projectId));if(!project)return;
+ const project=state.serviceEngagements.find(x=>String(x.id)===String(projectId));if(!project)return;if(project.status==="Cancelado"){app.toast("No se pueden emitir facturas desde un proyecto cancelado.");return}
  state.serviceInvoices=Array.isArray(state.serviceInvoices)?state.serviceInvoices:[];
  const date=today(),due=new Date(date+"T12:00:00");due.setDate(due.getDate()+30);
  const dueDefault=due.getFullYear()+"-"+String(due.getMonth()+1).padStart(2,"0")+"-"+String(due.getDate()).padStart(2,"0");
@@ -86,7 +86,7 @@ function createServiceInvoice(projectId){
   {name:"description",label:"Concepto / descripción",value:project.title,required:false}
  ],d=>{
   const invoiceNumber=String(d.invoiceNumber||"").trim(),issueDate=String(d.issueDate||""),dueDate=String(d.dueDate||""),amount=Number(d.amount),description=String(d.description||"").trim(),validDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+"T00:00:00"));
-  if(invoiceNumber.length<2||invoiceNumber.length>60||state.serviceInvoices.some(x=>x.status!=="Anulada"&&String(x.invoiceNumber).toLowerCase()===invoiceNumber.toLowerCase())||!validDate(issueDate)||!validDate(dueDate)||dueDate<issueDate||!Number.isFinite(amount)||amount<=0||amount>100000000||description.length>300){app.toast("Revisa número, fechas, concepto e importe. Comprueba que el número no esté duplicado.");return false}
+  if(invoiceNumber.length<2||invoiceNumber.length>60||state.serviceInvoices.some(x=>String(x.invoiceNumber).toLowerCase()===invoiceNumber.toLowerCase())||!validDate(issueDate)||!validDate(dueDate)||dueDate<issueDate||!Number.isFinite(amount)||amount<=0||amount>100000000||description.length>300){app.toast("Revisa número, fechas, concepto e importe. Comprueba que el número no esté duplicado.");return false}
   const invoice={id:"svi_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),invoiceNumber,projectId:project.id,projectTitle:project.title,customerId:project.customerId||"",customerName:project.customerName,issueDate,dueDate,amount,description,status:"Emitida",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
   state.serviceInvoices.push(invoice);state.history=Array.isArray(state.history)?state.history:[];state.history.push({type:"service_invoice_issued",name:invoiceNumber,detail:project.customerName+" · "+money(amount)+" · vence "+dueDate,date:new Date().toISOString()});app.toast("Factura registrada. Ahora puedes registrar sus cobros desde esta tabla.");
  });
