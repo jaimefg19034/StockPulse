@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { adjustLegacyStock, readLegacyAutomation, readLegacyInventory, readLegacyOverview, readLegacyPurchaseOrders, readLegacySales, readLegacyStockMovements, readLegacySuppliers, type AutomationRunRow, type AutomationTaskRow, type InventoryRow, type PurchaseOrderRow, type SaleRow, type StockMovementRow, type SupplierRow } from "./lib/legacy-data";
 import { AnimatePresence, motion } from "framer-motion";
 import {
