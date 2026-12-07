@@ -73,7 +73,7 @@ function InventoryView({ rows, query }: { rows: InventoryRow[]; query: string })
     setEditing(row || null);
     setProductDialogOpen(true);
     setError("");
-    setForm(row ? { sku: row.sku === "—" ? "" : row.sku, name: row.name, stock: String(row.stock), daily: String(row.daily), lead: String(row.lead), buffer: "0", cost: String(row.cost), supplier: "" } : { sku: "", name: "", stock: "0", daily: "0", lead: "0", buffer: "0", cost: "0", supplier: "" });
+    setForm(row ? { sku: row.sku === "—" ? "" : row.sku, name: row.name, stock: String(row.stock), daily: String(row.daily), lead: String(row.lead), buffer: String(row.buffer), cost: String(row.cost), supplier: row.supplier } : { sku: "", name: "", stock: "0", daily: "0", lead: "0", buffer: "0", cost: "0", supplier: "" });
   };
   const saveProduct = (event: FormEvent) => {
     event.preventDefault();
