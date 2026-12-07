@@ -1,3 +1,4 @@
+// STOCKPULSE service operations: customer, project, task and receivables workflows.
 (()=>{
 "use strict";
 const app=window.STOCKPULSE_APP;if(!app)return;
