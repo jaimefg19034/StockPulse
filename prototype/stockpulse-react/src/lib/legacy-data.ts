@@ -212,7 +212,7 @@ export function readLegacySuppliers(): SupplierRow[] {
         orders,
         late,
         contact: String((supplier as LegacySupplier & { contact?: string }).contact || "—"),
-        status: (reliability < 85 || (orders > 0 && late / orders >= 0.2) ? "Revisar" : "Estable") as const,
+        status: (reliability < 85 || (orders > 0 && late / orders >= 0.2) ? "Revisar" : "Estable") as SupplierRow["status"],
       };
     }).sort((a, b) => Number(b.status === "Revisar") - Number(a.status === "Revisar"));
   } catch {
@@ -245,7 +245,7 @@ export function readLegacyPurchaseOrders(): PurchaseOrderRow[] {
       const received = safeNumber(order.acceptedQty ?? order.receivedQty);
       const pending = Math.max(0, quantity - received);
       const expectedDate = String(order.expectedDate || "");
-      const status = (pending <= 0 ? "Recibido" : expectedDate && expectedDate < today ? "Retrasado" : "En plazo") as const;
+      const status: PurchaseOrderRow["status"] = pending <= 0 ? "Recibido" : expectedDate && expectedDate < today ? "Retrasado" : "En plazo";
       const product = (state.products || []).find((item) => String(item.sku || "") === String(order.sku || ""));
       return {
         id: String(order.id ?? index),
@@ -307,7 +307,7 @@ export function readLegacySales(): SaleRow[] {
         sku: String(sale.sku || "—"), productName: String(sale.productName || "Producto"),
         quantity, unitPrice, unitCost, revenue: quantity * unitPrice,
         margin: quantity * (unitPrice - unitCost),
-        status: (sale.status === "cancelled" ? "cancelled" : "completed") as const,
+        status: (sale.status === "cancelled" ? "cancelled" : "completed") as SaleRow["status"],
       };
     }).sort((a,b)=>b.date.localeCompare(a.date));
   } catch { return []; }
