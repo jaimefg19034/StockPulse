@@ -1,10 +1,14 @@
 # STOCKPULSE — Build and validation board
 
 ## Product direction
-- [x] Select STOCKPULSE: explainable stock and purchasing decision support
+- [x] Select STOCKPULSE: operations intelligence and exception automation
 - [x] Research operator pain, competition, feature gaps and risks
-- [x] Define CSV-first MVP and transparent reorder calculation
+- [x] Define spreadsheet-first purchasing and supplier-exception workflow with transparent calculations
 - [x] Build standalone browser demo with fictional data
+- [x] Reframe command centre and navigation around operational exceptions and automation
+- [x] Add fifth local/cloud automation rule for incomplete product master data
+- [x] Add bounded duplicate suppression for dismissed local automation tasks
+- [x] Extend CI checks for the operations-first experience and cloud automation safeguards
 - [ ] Run manual QA on desktop and mobile browsers
 - [ ] Test CSV import against malformed files and edge cases
 - [ ] Conduct 10 discovery interviews with product-business operators

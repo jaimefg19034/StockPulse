@@ -15,7 +15,7 @@ A November 2026 software comparison reports Zoho Inventory Standard from about $
 
 ## The gap STOCKPULSE should own
 
-Do not promise to replace the customer's accounting package, ERP or ecommerce stack in the first release. Position STOCKPULSE as the **operational intelligence and exception-automation layer** that makes existing data actionable.
+Do not promise to replace the customer's accounting package, ERP or ecommerce stack in the first release. Position STOCKPULSE as the **operations intelligence and exception-automation layer** that turns existing data into prioritized, explainable work. Its primary loop is detect → explain → recommend → approve → execute → verify. Inventory is the data foundation, not the product's commercial headline.
 
 Differentiation to build and prove:
 1. **Spreadsheet-first onboarding:** map real messy CSV/XLSX files, validate them, show exactly what was imported and preserve an import audit trail.

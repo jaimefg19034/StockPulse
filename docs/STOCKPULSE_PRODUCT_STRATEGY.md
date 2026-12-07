@@ -1,0 +1,95 @@
+# STOCKPULSE — Product strategy: Operations Intelligence
+
+**Positioning:** STOCKPULSE is an operations intelligence and exception-automation workspace for product businesses. It turns disconnected operational data into prioritized, explainable work.
+
+## The product promise
+
+Help an operations or purchasing manager answer four questions every morning:
+1. What is likely to go wrong or cost us money?
+2. Why is it happening, and which source records support the signal?
+3. What is the next sensible action, and what is its expected impact?
+4. Who approved it, what happened, and was the issue resolved?
+
+The product loop is **detect → explain → recommend → approve → execute → verify**. A dashboard without an action path is not enough.
+
+## Primary workflow
+
+Start with the purchasing and supplier-exception loop:
+1. Import products, sales history, suppliers, purchase orders and receipts from CSV/XLSX.
+2. Validate identifiers, units, supplier links, lead times and dates; expose missing or contradictory data.
+3. Detect stockout risk, overdue deliveries, unreliable suppliers and excess stock.
+4. Rank exceptions by urgency, estimated business impact and confidence in the underlying data.
+5. Present a recommended next step with evidence, assumptions and source records.
+6. Require human approval for purchase commitments and external supplier communication.
+7. Track purchase order, partial receipt and discrepancy through to closure.
+8. Measure whether the intervention prevented a stockout, reduced excess or saved manual follow-up time.
+
+Inventory is a required operational data foundation, not the commercial headline. Keep detailed stock records available, but make exceptions and actions the first thing users see.
+
+## Product hierarchy
+
+### Primary navigation
+- Centro de mando: exception queue, critical decisions, operational health and next actions.
+- Automatizaciones: rule status, scan history, approval queue, task outcomes and drafts.
+- Plan de compra / Centro de compras: recommendations through approved purchase orders and receipts.
+- Proveedores: observed delivery performance, declared metrics, contact details and open issues.
+- Ventas / Demand Intelligence: demand inputs and transparent forecast assumptions.
+- Insights: measurable operational outcomes and trends.
+
+### Supporting workspace
+- Inventario: SKU-level stock, coverage, movements and adjustments.
+- Data desk: imports, validation, mapping, export and audit trail.
+- Simulador: scenario analysis, not a primary daily destination.
+- SaaS & Conexiones: organization, access, cloud configuration and billing administration.
+
+## Automation policy
+
+Automations must be useful, explainable and safe.
+- Detect replenishment risk, overdue supplier deliveries, supplier performance risk, excess stock and incomplete product master data.
+- Explain the exact SKU/order/supplier, source values, threshold, time window and why the rule fired.
+- Recommend one concrete next step and identify assumptions.
+- Require explicit human approval for purchase orders and external messages.
+- Execute only supported, permission-checked actions; never label a draft or approval as a completed external action.
+- Record result, timestamp, actor, errors and whether the signal disappeared.
+- Prevent duplicates with stable task fingerprints/idempotency keys and a bounded re-notification policy.
+- Support retries, visible failures and a manual fallback.
+
+A rule scan is not an autonomous agent. The browser demo uses local rules and local storage. Cloud tasks require a configured Supabase project and deployed functions. Supplier emails and billing remain unavailable until their providers and secrets are configured.
+
+## What to de-emphasize or reject
+
+- Do not market STOCKPULSE as a stock-counting app or a cheaper ERP.
+- Do not put inventory KPIs ahead of exceptions and actions on the home screen.
+- Keep the map as a supporting network view; it is not the core workflow.
+- Keep the scenario simulator secondary.
+- Do not build a generic CRM, accounting package, invoicing suite or generic chat assistant.
+- Do not build dozens of integrations before one spreadsheet-first workflow is reliable.
+- Do not claim machine-learning accuracy for the current moving-average baseline.
+- Do not automate supplier emails or purchase dispatch without a clear approval and audit trail.
+
+## How to measure product value
+
+- Time from data import to first actionable exception.
+- Share of exceptions accepted, dismissed and later re-opened.
+- False-positive rate by rule and customer.
+- Time from late-delivery detection to supplier response.
+- Purchase recommendation acceptance rate and override reasons.
+- Stockout frequency and excess-stock value before/after pilot.
+- Time spent on weekly purchasing review.
+- Task completion time, failure rate and retry count.
+
+Every metric must state its source, sample size and date window. Do not infer savings or prevented stockouts without a baseline.
+
+## Initial customer hypothesis
+
+Validate with wholesalers, distributors and multi-SKU product businesses that rely on spreadsheets or a lightweight ERP, manage supplier lead times and partial deliveries, and have a named purchasing/operations owner. This is a hypothesis, not proof of market size or product-market fit.
+
+The first commercial proof should be 2–3 design partners and at least one paid pilot using real anonymized workbooks. Do not expand the product surface until the end-to-end purchasing and supplier-exception workflow is reliable.
+
+## Current implementation boundaries — 7 December 2026
+
+Implemented in the repository: static operations workspace; local rule engine; local task queue and approval/review states; demand baseline; purchasing, sales, supplier and inventory workflows; Supabase multi-tenant foundation; versioned JSONB workspace snapshots; cloud automation Edge Function; CI quality checks.
+
+Still required before public SaaS: provision Supabase; apply migrations; deploy functions and secrets; test tenant isolation and role permissions against a live project; implement reliable synchronization from workspace snapshots into normalized relational tables; configure email and billing providers; test import and end-to-end purchase/receipt reconciliation with real customer files; add monitoring, backups and recovery drills.
+
+Do not describe the product as production-ready until those launch criteria pass.
