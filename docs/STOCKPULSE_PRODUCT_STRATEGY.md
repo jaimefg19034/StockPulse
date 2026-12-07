@@ -93,3 +93,11 @@ Implemented in the repository: static operations workspace; local rule engine; l
 Still required before public SaaS: provision Supabase; apply migrations; deploy functions and secrets; test tenant isolation and role permissions against a live project; implement reliable synchronization from workspace snapshots into normalized relational tables; configure email and billing providers; test import and end-to-end purchase/receipt reconciliation with real customer files; add monitoring, backups and recovery drills.
 
 Do not describe the product as production-ready until those launch criteria pass.
+
+## Modular product architecture — 7 December 2026
+
+STOCKPULSE is being structured around a shared business-operations core rather than a single mandatory inventory workflow. The core capabilities are workspace data quality, automation and exception handling, task review/approval, commercial records, financial visibility, activity history and controlled exports. Inventory, purchasing, supplier management, warehouse locations and demand planning are specialist operational capabilities for businesses that handle physical products; they must not be prerequisites for a service company to use the core.
+
+This is an architectural direction, not a finished module-permission or subscription implementation. Do not define or expose commercial tiers until the core and specialist workflows are reliable and validated with different business types. Avoid duplicating the same capability across plans: later entitlements should activate coherent capabilities, preserve shared records and avoid breaking workflows when a company changes its operating model.
+
+The finance workspace now derives outstanding sale and supplier-invoice balances from linked treasury movements. Confirmed movements reduce unpaid balances; pending movements are displayed separately and reserve the amount against accidental over-allocation. This is an operational reconciliation aid, not statutory accounts receivable/payable or tax invoicing.
