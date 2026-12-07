@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { readLegacyInventory, readLegacyOverview, type InventoryRow } from "./lib/legacy-data";
+import { readLegacyInventory, readLegacyOverview, readLegacySuppliers, type InventoryRow, type SupplierRow } from "./lib/legacy-data";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity, AlertTriangle, ArrowUpRight, Boxes, BrainCircuit,
@@ -80,12 +80,28 @@ function InventoryView({ rows, query }: { rows: InventoryRow[]; query: string })
   </motion.div>;
 }
 
+
+function SuppliersView({ rows, query }: { rows: SupplierRow[]; query: string }) {
+  const visible = rows.filter((row) => (row.name + " " + row.category + " " + row.contact).toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  const review = rows.filter((row) => row.status === "Revisar").length;
+  const avgReliability = rows.length ? rows.reduce((sum, row) => sum + row.reliability, 0) / rows.length : 0;
+  return <motion.div key="suppliers" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+    <div className="mb-7"><div className="mb-3 font-mono text-[9px] tracking-[.2em] text-cyanpulse/80">OPERATIONS INTELLIGENCE / 03</div><h1 className="text-3xl font-semibold tracking-[-.055em] text-white md:text-[42px]">Red de proveedores.</h1><p className="mt-3 max-w-2xl text-[12px] leading-6 text-slate-400">Visibilidad sobre plazos, fiabilidad y retrasos registrados. Los indicadores se calculan localmente y no verifican por sí mismos el rendimiento real del proveedor.</p></div>
+    <div className="mb-5 grid gap-3 sm:grid-cols-3">{[{label:"PROVEEDORES",value:String(rows.length),sub:"Registros locales"},{label:"SEÑALES A REVISAR",value:String(review),sub:"Fiabilidad menor al 85% o retrasos ≥ 20%"},{label:"FIABILIDAD MEDIA",value:rows.length ? avgReliability.toLocaleString("es-ES",{maximumFractionDigits:1})+"%" : "—",sub:"Media simple de valores registrados"}].map((item)=><div key={item.label} className="rounded-xl border border-white/[.07] bg-panel/80 p-4 shadow-panel"><div className="font-mono text-[8px] tracking-[.16em] text-slate-500">{item.label}</div><div className="mt-4 font-mono text-[25px] tracking-tight text-slate-100">{item.value}</div><div className="mt-1 text-[9px] text-slate-500">{item.sub}</div></div>)}</div>
+    <section className="overflow-hidden rounded-xl border border-white/[.08] bg-panel/70 shadow-panel"><div className="flex items-center justify-between border-b border-white/[.06] px-5 py-4"><div><div className="font-mono text-[9px] tracking-[.16em] text-slate-500">SUPPLIER NETWORK</div><h2 className="mt-1 text-[14px] font-semibold">Rendimiento registrado</h2></div><span className="rounded-md border border-cyanpulse/15 bg-cyanpulse/[.06] px-2 py-1 font-mono text-[8px] text-cyanpulse">LECTURA LOCAL</span></div>
+    <div className="overflow-x-auto"><table className="w-full min-w-[780px] text-left"><thead className="bg-black/20 font-mono text-[8px] tracking-wider text-slate-500"><tr>{["PROVEEDOR","CATEGORÍA","PLAZO","FIABILIDAD","PEDIDOS","RETRASOS","CONTACTO","ESTADO"].map((head)=><th key={head} className="px-4 py-3 font-medium">{head}</th>)}</tr></thead><tbody className="divide-y divide-white/[.05]">{visible.map((row)=><tr key={row.id} className="hover:bg-white/[.025]"><td className="px-4 py-3 text-[10px] font-semibold text-slate-200">{row.name}</td><td className="px-4 py-3 text-[10px] text-slate-400">{row.category}</td><td className="px-4 py-3 font-mono text-[10px] text-slate-300">{row.lead} d</td><td className="px-4 py-3 font-mono text-[10px] text-slate-300">{row.reliability}%</td><td className="px-4 py-3 font-mono text-[10px] text-slate-300">{row.orders}</td><td className="px-4 py-3 font-mono text-[10px] text-slate-300">{row.late}</td><td className="px-4 py-3 text-[10px] text-slate-400">{row.contact}</td><td className="px-4 py-3"><span className={row.status === "Revisar" ? "rounded px-2 py-1 text-[8px] bg-amber-300/10 text-amber-200" : "rounded px-2 py-1 text-[8px] bg-cyanpulse/10 text-cyan-100"}>{row.status}</span></td></tr>)}</tbody></table></div>
+    {visible.length===0&&<div className="p-10 text-center text-[11px] text-slate-500">{rows.length===0?"No hay proveedores guardados en el espacio local.":"No hay proveedores que coincidan con la búsqueda."}</div>}
+    <div className="border-t border-white/[.06] px-5 py-3 text-[9px] text-slate-500">Solo lectura · no se envían correos ni se modifican fichas de proveedor</div></section>
+  </motion.div>;
+}
+
 export default function App() {
   const [view, setView] = useState<View>("overview");
   const [signals, setSignals] = useState(initialSignals);
   const [workspaceSource, setWorkspaceSource] = useState<"demo" | "workspace">("demo");
   const [workspaceCounts, setWorkspaceCounts] = useState({ products: 0, suppliers: 0, openOrders: 0 });
   const [inventoryRows, setInventoryRows] = useState<InventoryRow[]>([]);
+  const [supplierRows, setSupplierRows] = useState<SupplierRow[]>([]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"Todas" | "Críticas" | "Atención">("Todas");
   const [selected, setSelected] = useState("SIG-1042");
@@ -95,6 +111,7 @@ export default function App() {
   useEffect(() => {
     const refreshFromClassicWorkspace = () => {
       setInventoryRows(readLegacyInventory());
+      setSupplierRows(readLegacySuppliers());
       const overview = readLegacyOverview();
       if (!overview) {
         setWorkspaceSource("demo");
@@ -201,7 +218,7 @@ export default function App() {
               </div>
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[.06] bg-white/[.02] px-4 py-3 text-[9px] text-slate-500"><span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-cyanpulse"/> Motor de reglas transparente · decisiones bajo control humano</span><span className="font-mono">ÚLTIMA ACTUALIZACIÓN · SESIÓN LOCAL</span></div>
-          </motion.div> : view === "inventory" ? <InventoryView rows={inventoryRows} query={query}/> : <motion.section key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-white/[.08] bg-panel/70 p-8 shadow-panel"><div className="mb-3 font-mono text-[9px] tracking-[.18em] text-cyanpulse/80">STOCKPULSE / MÓDULO</div><h1 className="text-3xl font-semibold tracking-tight">{viewTitles[view]}</h1><p className="mt-3 max-w-xl text-[12px] leading-6 text-slate-400">Este módulo se migrará a React conservando los flujos y datos de la versión operativa actual. La pantalla de Centro de mando ya está construida en React; el resto de módulos se incorporará por etapas.</p><div className="mt-7 flex items-center gap-2 rounded-lg border border-amber-300/15 bg-amber-300/[.05] p-4 text-[10px] text-amber-100/80"><CircleHelp size={15}/> Migración en curso · el módulo antiguo sigue disponible en la versión clásica.</div></motion.section>}
+          </motion.div> : view === "inventory" ? <InventoryView rows={inventoryRows} query={query}/> : view === "suppliers" ? <SuppliersView rows={supplierRows} query={query}/> : <motion.section key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-white/[.08] bg-panel/70 p-8 shadow-panel"><div className="mb-3 font-mono text-[9px] tracking-[.18em] text-cyanpulse/80">STOCKPULSE / MÓDULO</div><h1 className="text-3xl font-semibold tracking-tight">{viewTitles[view]}</h1><p className="mt-3 max-w-xl text-[12px] leading-6 text-slate-400">Este módulo se migrará a React conservando los flujos y datos de la versión operativa actual. La pantalla de Centro de mando ya está construida en React; el resto de módulos se incorporará por etapas.</p><div className="mt-7 flex items-center gap-2 rounded-lg border border-amber-300/15 bg-amber-300/[.05] p-4 text-[10px] text-amber-100/80"><CircleHelp size={15}/> Migración en curso · el módulo antiguo sigue disponible en la versión clásica.</div></motion.section>}
         </div>
       </main>
     </div>
