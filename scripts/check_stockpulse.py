@@ -54,7 +54,7 @@ if len(migrations) < 3:
     raise SystemExit("Expected the three STOCKPULSE SaaS migrations")
 for migration in migrations:
     sql = migration.read_text(encoding="utf-8")
-    if sql.count("$") % 2:
+    if sql.count("$" + "$") % 2:
         raise SystemExit("Unbalanced PL/pgSQL dollar quote in " + migration.name)
     if any(line in ("as $", "$;") for line in sql.splitlines()):
         raise SystemExit("Invalid single-dollar function delimiter in " + migration.name)
