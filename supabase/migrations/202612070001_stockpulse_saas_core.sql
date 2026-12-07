@@ -1,0 +1,337 @@
+-- STOCKPULSE SaaS core schema
+-- Apply once to a new Supabase project. Review policies before production launch.
+create extension if not exists pgcrypto;
+
+create type public.organization_role as enum ('owner','admin','manager','operator','viewer');
+
+create table public.organizations (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (length(trim(name)) between 2 and 120),
+  slug text not null unique,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table public.organization_members (
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role public.organization_role not null default 'operator',
+  created_at timestamptz not null default now(),
+  primary key (organization_id, user_id)
+);
+create index organization_members_user_idx on public.organization_members(user_id);
+
+create or replace function public.is_org_member(_organization_id uuid)
+returns boolean
+language sql stable security definer
+set search_path = public, pg_temp
+as $$
+  select exists (
+    select 1 from public.organization_members m
+    where m.organization_id = _organization_id and m.user_id = (select auth.uid())
+  );
+$$;
+
+create or replace function public.has_org_role(_organization_id uuid, _roles public.organization_role[])
+returns boolean
+language sql stable security definer
+set search_path = public, pg_temp
+as $$
+  select exists (
+    select 1 from public.organization_members m
+    where m.organization_id = _organization_id
+      and m.user_id = (select auth.uid())
+      and m.role = any(_roles)
+  );
+$$;
+
+create or replace function public.create_organization(_name text, _slug text)
+returns uuid
+language plpgsql security definer
+set search_path = public, pg_temp
+as $$
+declare new_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if length(trim(coalesce(_name,''))) < 2 or length(trim(coalesce(_name,''))) > 120 then
+    raise exception 'Invalid organization name';
+  end if;
+  if _slug !~ '^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$' then
+    raise exception 'Invalid organization slug';
+  end if;
+  insert into public.organizations(name, slug)
+  values (trim(_name), lower(_slug)) returning id into new_id;
+  insert into public.organization_members(organization_id, user_id, role)
+  values (new_id, auth.uid(), 'owner');
+  return new_id;
+end;
+$$;
+
+create table public.warehouses (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  name text not null,
+  address text,
+  latitude double precision,
+  longitude double precision,
+  is_primary boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (organization_id, id),
+  check ((latitude is null and longitude is null) or (latitude between -90 and 90 and longitude between -180 and 180))
+);
+create unique index warehouses_one_primary_per_org on public.warehouses(organization_id) where is_primary;
+
+create table public.suppliers (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  name text not null,
+  category text,
+  email text,
+  phone text,
+  lead_time_days numeric(10,2) check (lead_time_days is null or lead_time_days >= 0),
+  declared_reliability numeric(5,2) check (declared_reliability is null or declared_reliability between 0 and 100),
+  latitude double precision,
+  longitude double precision,
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (organization_id, id),
+  check ((latitude is null and longitude is null) or (latitude between -90 and 90 and longitude between -180 and 180))
+);
+create index suppliers_org_name_idx on public.suppliers(organization_id, name);
+
+create table public.products (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  sku text not null,
+  name text not null,
+  category text,
+  supplier_id uuid,
+  unit_cost numeric(14,4) not null default 0 check (unit_cost >= 0),
+  unit_price numeric(14,4) check (unit_price is null or unit_price >= 0),
+  safety_stock numeric(14,3) not null default 0 check (safety_stock >= 0),
+  reorder_point numeric(14,3) check (reorder_point is null or reorder_point >= 0),
+  active boolean not null default true,
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (organization_id, sku),
+  unique (organization_id, id),
+  foreign key (organization_id, supplier_id) references public.suppliers(organization_id, id)
+);
+create index products_org_category_idx on public.products(organization_id, category);
+
+create table public.stock_movements (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  warehouse_id uuid,
+  product_id uuid not null,
+  movement_type text not null check (movement_type in ('opening_balance','receipt','sale','adjustment','transfer_in','transfer_out','return','damage')),
+  quantity_delta numeric(14,3) not null check (quantity_delta <> 0),
+  reference text,
+  reason text,
+  occurred_at timestamptz not null default now(),
+  created_by uuid references auth.users(id),
+  idempotency_key text,
+  foreign key (organization_id, warehouse_id) references public.warehouses(organization_id, id),
+  foreign key (organization_id, product_id) references public.products(organization_id, id),
+  unique (organization_id, idempotency_key)
+);
+create index stock_movements_org_product_date_idx on public.stock_movements(organization_id, product_id, occurred_at desc);
+
+create table public.sales_history (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  product_id uuid not null,
+  warehouse_id uuid,
+  sold_on date not null,
+  quantity numeric(14,3) not null check (quantity >= 0),
+  source_batch_id uuid,
+  created_at timestamptz not null default now(),
+  foreign key (organization_id, product_id) references public.products(organization_id, id),
+  foreign key (organization_id, warehouse_id) references public.warehouses(organization_id, id)
+);
+create index sales_history_org_product_date_idx on public.sales_history(organization_id, product_id, sold_on);
+
+create table public.purchase_orders (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  order_reference text not null,
+  supplier_id uuid not null,
+  warehouse_id uuid not null,
+  status text not null default 'draft' check (status in ('draft','pending_approval','approved','sent','partially_received','completed','cancelled')),
+  currency char(3) not null default 'EUR',
+  order_date date not null default current_date,
+  expected_date date,
+  approved_by uuid references auth.users(id),
+  approved_at timestamptz,
+  created_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (organization_id, order_reference),
+  unique (organization_id, id),
+  foreign key (organization_id, supplier_id) references public.suppliers(organization_id, id),
+  foreign key (organization_id, warehouse_id) references public.warehouses(organization_id, id),
+  check (expected_date is null or expected_date >= order_date)
+);
+
+create table public.purchase_order_lines (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  purchase_order_id uuid not null,
+  product_id uuid not null,
+  quantity_ordered numeric(14,3) not null check (quantity_ordered > 0),
+  unit_cost numeric(14,4) not null check (unit_cost >= 0),
+  created_at timestamptz not null default now(),
+  foreign key (organization_id, purchase_order_id) references public.purchase_orders(organization_id, id) on delete cascade,
+  foreign key (organization_id, product_id) references public.products(organization_id, id)
+);
+create index purchase_orders_org_status_date_idx on public.purchase_orders(organization_id, status, expected_date);
+
+create table public.purchase_order_receipts (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  purchase_order_line_id uuid not null,
+  quantity_received numeric(14,3) not null check (quantity_received >= 0),
+  quantity_accepted numeric(14,3) not null check (quantity_accepted >= 0 and quantity_accepted <= quantity_received),
+  received_at timestamptz not null default now(),
+  reference text,
+  created_by uuid references auth.users(id),
+  idempotency_key text,
+  foreign key (organization_id, purchase_order_line_id) references public.purchase_order_lines(organization_id, id),
+  unique (organization_id, idempotency_key)
+);
+
+create table public.automation_rules (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  name text not null,
+  trigger_type text not null,
+  conditions jsonb not null default '{}'::jsonb,
+  action_type text not null,
+  approval_required boolean not null default true,
+  enabled boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (organization_id, id)
+);
+
+create table public.automation_runs (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  rule_id uuid,
+  status text not null check (status in ('queued','running','succeeded','partial','failed','cancelled')),
+  started_at timestamptz not null default now(),
+  finished_at timestamptz,
+  scanned_count integer not null default 0,
+  created_task_count integer not null default 0,
+  error_summary text,
+  idempotency_key text,
+  foreign key (organization_id, rule_id) references public.automation_rules(organization_id, id),
+  unique (organization_id, idempotency_key)
+);
+
+create table public.automation_tasks (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  run_id uuid,
+  task_type text not null,
+  entity_type text not null,
+  entity_id uuid,
+  title text not null,
+  evidence jsonb not null default '{}'::jsonb,
+  proposed_action jsonb not null default '{}'::jsonb,
+  priority text not null default 'normal' check (priority in ('low','normal','high','critical')),
+  status text not null default 'pending' check (status in ('pending','approved','in_progress','completed','dismissed','failed')),
+  assigned_to uuid references auth.users(id),
+  due_at timestamptz,
+  created_at timestamptz not null default now(),
+  completed_at timestamptz,
+  idempotency_key text,
+  foreign key (organization_id, run_id) references public.automation_runs(organization_id, id),
+  unique (organization_id, idempotency_key)
+);
+create index automation_tasks_org_status_idx on public.automation_tasks(organization_id, status, priority, created_at desc);
+
+create table public.activity_events (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  actor_id uuid references auth.users(id),
+  event_type text not null,
+  entity_type text,
+  entity_id uuid,
+  summary text not null,
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+create index activity_events_org_date_idx on public.activity_events(organization_id, created_at desc);
+
+-- Enable RLS on every tenant-owned table.
+alter table public.organizations enable row level security;
+alter table public.organization_members enable row level security;
+alter table public.warehouses enable row level security;
+alter table public.suppliers enable row level security;
+alter table public.products enable row level security;
+alter table public.stock_movements enable row level security;
+alter table public.sales_history enable row level security;
+alter table public.purchase_orders enable row level security;
+alter table public.purchase_order_lines enable row level security;
+alter table public.purchase_order_receipts enable row level security;
+alter table public.automation_rules enable row level security;
+alter table public.automation_runs enable row level security;
+alter table public.automation_tasks enable row level security;
+alter table public.activity_events enable row level security;
+
+grant execute on function public.is_org_member(uuid) to authenticated;
+grant execute on function public.has_org_role(uuid, public.organization_role[]) to authenticated;
+grant execute on function public.create_organization(text, text) to authenticated;
+
+create policy "organization members can read their organizations"
+on public.organizations for select to authenticated
+using (public.is_org_member(id));
+create policy "owners and admins can update their organizations"
+on public.organizations for update to authenticated
+using (public.has_org_role(id, array['owner','admin']::public.organization_role[]))
+with check (public.has_org_role(id, array['owner','admin']::public.organization_role[]));
+
+create policy "members can read memberships in their organization"
+on public.organization_members for select to authenticated
+using (public.is_org_member(organization_id));
+
+-- Membership creation/invitations and role changes are intentionally not exposed
+-- as direct table writes. Add a verified server-side invitation flow before launch.
+
+create policy "members can read warehouses" on public.warehouses
+for select to authenticated using (public.is_org_member(organization_id));
+create policy "managers can insert warehouses" on public.warehouses
+for insert to authenticated with check (public.has_org_role(organization_id, array['owner','admin','manager']::public.organization_role[]));
+create policy "managers can update warehouses" on public.warehouses
+for update to authenticated using (public.has_org_role(organization_id, array['owner','admin','manager']::public.organization_role[]))
+with check (public.has_org_role(organization_id, array['owner','admin','manager']::public.organization_role[]));
+create policy "admins can delete warehouses" on public.warehouses
+for delete to authenticated using (public.has_org_role(organization_id, array['owner','admin']::public.organization_role[]));
+
+-- Operational tables: members can read; operator and above can create/update;
+-- deletion is restricted to managers/admins.
+do $$
+declare t text;
+begin
+  foreach t in array array['suppliers','products','stock_movements','sales_history','purchase_orders','purchase_order_lines','purchase_order_receipts','automation_rules','automation_runs','automation_tasks'] loop
+    execute format('create policy "%I members read" on public.%I for select to authenticated using (public.is_org_member(organization_id))', t, t);
+    execute format('create policy "%I operators insert" on public.%I for insert to authenticated with check (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[]))', t, t);
+    execute format('create policy "%I operators update" on public.%I for update to authenticated using (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[])) with check (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[]))', t, t);
+    execute format('create policy "%I managers delete" on public.%I for delete to authenticated using (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'']::public.organization_role[]))', t, t);
+  end loop;
+end $$;
+
+create policy "members can read activity events" on public.activity_events
+for select to authenticated using (public.is_org_member(organization_id));
+create policy "members can append activity events" on public.activity_events
+for insert to authenticated with check (public.is_org_member(organization_id) and actor_id = (select auth.uid()));
+
+-- No UPDATE or DELETE policy on activity_events: audit history is append-only for clients.
+
+-- Note: run Supabase RLS tests with at least two organizations and all five roles
+-- before onboarding any customer. These policies are a starting migration, not
+-- a substitute for application-specific authorization review.
