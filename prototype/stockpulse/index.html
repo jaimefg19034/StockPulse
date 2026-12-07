@@ -808,6 +808,20 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
 @media(max-width:900px){.saas-card,.saas-card.third{grid-column:span 12}.forecast-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.saas-row>*{flex-basis:100%}.saas-list-item{align-items:flex-start;flex-direction:column}.forecast-table{font-size:10px}.forecast-table th,.forecast-table td{padding:8px 5px}}
 
+
+/* FIX: desktop sidebar must scroll independently when navigation exceeds viewport */
+@media(min-width:761px){
+ .side{
+  height:100vh;height:100dvh;min-height:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;scrollbar-gutter:stable;
+  scrollbar-width:thin;scrollbar-color:rgba(105,240,229,.38) transparent;
+ }
+ .side::-webkit-scrollbar{width:6px}
+ .side::-webkit-scrollbar-track{background:transparent}
+ .side::-webkit-scrollbar-thumb{border-radius:8px;background:rgba(105,240,229,.3)}
+ .side>.brand,.side>div{flex-shrink:0}
+ .side>.sidebottom{margin-top:auto;padding-bottom:2px}
+}
 </style>
 </head>
 <body>
