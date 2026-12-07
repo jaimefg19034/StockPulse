@@ -146,6 +146,39 @@ function SalesView({ rows, query }: { rows: SaleRow[]; query: string }) {
   </motion.div>;
 }
 
+function InsightsView({ inventory, sales, suppliers, orders }: { inventory: InventoryRow[]; sales: SaleRow[]; suppliers: SupplierRow[]; orders: PurchaseOrderRow[] }) {
+  const money = new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+  const capital = inventory.reduce((sum,row)=>sum+row.stock*row.cost,0);
+  const inbound = inventory.reduce((sum,row)=>sum+row.incoming*row.cost,0);
+  const excess = inventory.filter(row=>row.cover!==null&&row.cover>90);
+  const excessCapital = excess.reduce((sum,row)=>sum+row.stock*row.cost,0);
+  const critical = inventory.filter(row=>row.status==="Crítico");
+  const pendingOrders = orders.filter(row=>row.pending>0);
+  const completedSales = sales.filter(row=>row.status==="completed");
+  const revenue = completedSales.reduce((sum,row)=>sum+row.revenue,0);
+  const grossMargin = completedSales.reduce((sum,row)=>sum+row.margin,0);
+  const dataGaps = inventory.filter(row=>row.daily<=0||row.lead<=0||row.cost<=0);
+  const metrics = [
+    {label:"CAPITAL EN STOCK",value:money.format(capital),sub:"Coste estimado de existencias actuales"},
+    {label:"CAPITAL ENTRANTE",value:money.format(inbound),sub:"Coste de las unidades entrantes registradas"},
+    {label:"CAPITAL CON +90 DÍAS",value:money.format(excessCapital),sub:excess.length+" referencias con cobertura superior a 90 días"},
+    {label:"RIESGO DE ROTURA",value:String(critical.length),sub:"Referencias con cobertura ≤ plazo"},
+    {label:"VENTAS REGISTRADAS",value:money.format(revenue),sub:"Ventas completadas en el histórico local"},
+    {label:"MARGEN BRUTO EST.",value:money.format(grossMargin),sub:"Sin gastos operativos ni impuestos"},
+    {label:"PEDIDOS PENDIENTES",value:String(pendingOrders.length),sub:pendingOrders.reduce((sum,row)=>sum+row.pending,0).toLocaleString("es-ES")+" unidades por recibir"},
+    {label:"DATOS POR COMPLETAR",value:String(dataGaps.length),sub:"Referencias sin consumo, plazo o coste"}
+  ];
+  return <motion.div key="insights" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}>
+    <div className="mb-7"><div className="mb-3 font-mono text-[9px] tracking-[.2em] text-cyanpulse/80">OPERATIONS INTELLIGENCE / 08</div><h1 className="text-3xl font-semibold tracking-[-.055em] text-white md:text-[42px]">Insights operativos.</h1><p className="mt-3 max-w-2xl text-[12px] leading-6 text-slate-400">Lectura económica y operativa derivada de los datos locales. Los importes son estimaciones al coste registrado, no valoración contable.</p></div>
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{metrics.map(item=><div key={item.label} className="rounded-xl border border-white/[.07] bg-panel/80 p-4 shadow-panel"><div className="font-mono text-[8px] tracking-[.16em] text-slate-500">{item.label}</div><div className="mt-4 font-mono text-[23px] tracking-tight text-slate-100">{item.value}</div><div className="mt-1 text-[9px] text-slate-500">{item.sub}</div></div>)}</div>
+    <div className="mt-5 grid gap-4 xl:grid-cols-2">
+      <section className="rounded-xl border border-white/[.08] bg-panel/70 p-5"><div className="font-mono text-[9px] tracking-[.16em] text-slate-500">CAPITAL EXPOSURE</div><h2 className="mt-1 text-[14px] font-semibold">Concentración de capital por categoría</h2>{Object.entries(inventory.reduce<Record<string,number>>((acc,row)=>{acc[row.status]=(acc[row.status]||0)+row.stock*row.cost;return acc},{})).map(([key,value])=><div key={key} className="mt-4"><div className="mb-1 flex justify-between text-[10px]"><span className="text-slate-300">{key}</span><b className="font-mono text-slate-100">{money.format(value)}</b></div><div className="h-1.5 overflow-hidden rounded-full bg-white/[.06]"><div className="h-full rounded-full bg-cyanpulse" style={{width:(capital>0?value/capital*100:0)+"%"}}/></div></div>)}</section>
+      <section className="rounded-xl border border-white/[.08] bg-panel/70 p-5"><div className="font-mono text-[9px] tracking-[.16em] text-slate-500">SUPPLIER EXPOSURE</div><h2 className="mt-1 text-[14px] font-semibold">Proveedores que requieren revisión</h2>{suppliers.filter(row=>row.status==="Revisar").slice(0,6).map(row=><div key={row.id} className="flex items-center justify-between gap-3 border-b border-white/[.05] py-3"><div><div className="text-[10px] font-semibold text-slate-200">{row.name}</div><div className="mt-1 text-[9px] text-slate-500">{row.late} retrasos · {row.orders} pedidos</div></div><span className="font-mono text-[10px] text-amber-100">{row.reliability}%</span></div>)}{suppliers.every(row=>row.status!=="Revisar")&&<p className="mt-4 text-[10px] text-slate-500">No hay señales de proveedor con los umbrales actuales.</p>}</section>
+    </div>
+    <p className="mt-4 text-[9px] leading-5 text-slate-500">Los cálculos se basan en stock × coste, unidades entrantes × coste y ventas completadas registradas. No sustituyen contabilidad, previsión validada ni análisis financiero completo.</p>
+  </motion.div>;
+}
+
 function AutomationsView({ tasks, runs, query }: { tasks: AutomationTaskRow[]; runs: AutomationRunRow[]; query: string }) {
   const open = tasks.filter(task=>!["completed","dismissed"].includes(task.status));
   const visible = open.filter(task=>(task.title+" "+task.description+" "+task.type).toLocaleLowerCase().includes(query.toLocaleLowerCase()));
@@ -286,7 +319,7 @@ export default function App() {
               </div>
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[.06] bg-white/[.02] px-4 py-3 text-[9px] text-slate-500"><span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-cyanpulse"/> Motor de reglas transparente · decisiones bajo control humano</span><span className="font-mono">ÚLTIMA ACTUALIZACIÓN · SESIÓN LOCAL</span></div>
-          </motion.div> : view === "inventory" ? <InventoryView rows={inventoryRows} query={query}/> : view === "suppliers" ? <SuppliersView rows={supplierRows} query={query}/> : view === "orders" ? <PurchaseOrdersView rows={purchaseOrderRows} query={query}/> : view === "buy" ? <BuyPlanView rows={inventoryRows} query={query}/> : view === "sales" ? <SalesView rows={salesRows} query={query}/> : view === "automations" ? <AutomationsView tasks={automationTasks} runs={automationRuns} query={query}/> : <motion.section key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-white/[.08] bg-panel/70 p-8 shadow-panel"><div className="mb-3 font-mono text-[9px] tracking-[.18em] text-cyanpulse/80">STOCKPULSE / MÓDULO</div><h1 className="text-3xl font-semibold tracking-tight">{viewTitles[view]}</h1><p className="mt-3 max-w-xl text-[12px] leading-6 text-slate-400">Este módulo se migrará a React conservando los flujos y datos de la versión operativa actual. La pantalla de Centro de mando ya está construida en React; el resto de módulos se incorporará por etapas.</p><div className="mt-7 flex items-center gap-2 rounded-lg border border-amber-300/15 bg-amber-300/[.05] p-4 text-[10px] text-amber-100/80"><CircleHelp size={15}/> Migración en curso · el módulo antiguo sigue disponible en la versión clásica.</div></motion.section>}
+          </motion.div> : view === "inventory" ? <InventoryView rows={inventoryRows} query={query}/> : view === "suppliers" ? <SuppliersView rows={supplierRows} query={query}/> : view === "orders" ? <PurchaseOrdersView rows={purchaseOrderRows} query={query}/> : view === "buy" ? <BuyPlanView rows={inventoryRows} query={query}/> : view === "sales" ? <SalesView rows={salesRows} query={query}/> : view === "automations" ? <AutomationsView tasks={automationTasks} runs={automationRuns} query={query}/> : view === "insights" ? <InsightsView inventory={inventoryRows} sales={salesRows} suppliers={supplierRows} orders={purchaseOrderRows}/> : <motion.section key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-white/[.08] bg-panel/70 p-8 shadow-panel"><div className="mb-3 font-mono text-[9px] tracking-[.18em] text-cyanpulse/80">STOCKPULSE / MÓDULO</div><h1 className="text-3xl font-semibold tracking-tight">{viewTitles[view]}</h1><p className="mt-3 max-w-xl text-[12px] leading-6 text-slate-400">Este módulo se migrará a React conservando los flujos y datos de la versión operativa actual. La pantalla de Centro de mando ya está construida en React; el resto de módulos se incorporará por etapas.</p><div className="mt-7 flex items-center gap-2 rounded-lg border border-amber-300/15 bg-amber-300/[.05] p-4 text-[10px] text-amber-100/80"><CircleHelp size={15}/> Migración en curso · el módulo antiguo sigue disponible en la versión clásica.</div></motion.section>}
         </div>
       </main>
     </div>
