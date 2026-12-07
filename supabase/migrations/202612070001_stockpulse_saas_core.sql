@@ -185,7 +185,8 @@ create table public.purchase_order_lines (
   unit_cost numeric(14,4) not null check (unit_cost >= 0),
   created_at timestamptz not null default now(),
   foreign key (organization_id, purchase_order_id) references public.purchase_orders(organization_id, id) on delete cascade,
-  foreign key (organization_id, product_id) references public.products(organization_id, id)
+  foreign key (organization_id, product_id) references public.products(organization_id, id),
+  unique (organization_id, id)
 );
 create index purchase_orders_org_status_date_idx on public.purchase_orders(organization_id, status, expected_date);
 
@@ -229,6 +230,7 @@ create table public.automation_runs (
   error_summary text,
   idempotency_key text,
   foreign key (organization_id, rule_id) references public.automation_rules(organization_id, id),
+  unique (organization_id, id),
   unique (organization_id, idempotency_key)
 );
 
