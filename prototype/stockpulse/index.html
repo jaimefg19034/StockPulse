@@ -1368,7 +1368,7 @@ function customerDirectoryRows(){
  const grouped=new Map();
  salesOrdersActive().filter(x=>x.status==="completed").forEach(x=>{
   const name=String(x.customer||"").trim();if(!name||name.toLowerCase()==="venta directa")return;
-  const key=name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const key=name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toLowerCase();
   if(!grouped.has(key))grouped.set(key,{name,orders:0,units:0,revenue:0,margin:0,lastDate:"",products:new Set()});
   const c=grouped.get(key);c.orders++;c.units+=Number(x.quantity||0);c.revenue+=Number(x.quantity||0)*Number(x.unitPrice||0);c.margin+=Number(x.quantity||0)*(Number(x.unitPrice||0)-Number(x.unitCost||0));c.lastDate=String(x.date||"")>c.lastDate?String(x.date||""):c.lastDate;c.products.add(String(x.sku||""));
  });
