@@ -112,3 +112,14 @@ Before connecting Supabase:
 7. Run RLS and end-to-end tests before inviting real companies.
 
 No real cloud sync, user authentication or billing is claimed by this document or by the current prototype.
+
+
+## Implemented foundation and current boundary · 7 December 2026
+
+The feature branch adds saas.js and forecast.js to the browser workspace. The SaaS control plane supports Supabase Auth, organization creation/switching, invitations, role changes, explicit cloud snapshot upload/download, optimistic concurrency, a cloud task review queue and subscription status. The forecast workspace uses an explainable 28-day moving average with bounded trend adjustment and data-quality labels; it is a baseline, not a validated ML forecast.
+
+Three migrations now define the relational schema, tenant-scoped JSONB snapshots and version-checked snapshot writes. Edge Functions cover invitations, manual/daily automation, approved supplier follow-up, Stripe checkout/portal and signed webhook processing. The daily scheduler is idempotent and honors automation toggles in the snapshot.
+
+**Important:** cloud snapshots currently preserve the full browser workspace as JSONB. The normalized relational tables and transactional stock/purchasing RPCs are a separate database foundation; a full bidirectional sync/import pipeline between snapshots and every normalized table remains required before public launch. The app still has localStorage as its operational state until cloud is configured and selected. No backend is live until a Supabase project is provisioned, migrations applied, functions deployed and secrets configured.
+
+The automation worker reads cloud snapshots, creates explainable tasks and waits for human approval. It does not create purchase orders or send supplier messages autonomously. Email requires an approved late-delivery task and a configured Resend sender. Stripe requires server-side Price IDs and a verified webhook.
