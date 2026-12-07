@@ -38,7 +38,8 @@ function customerForm(id){
   if(name.length<2||name.length>120||email.length>180||phone.length>60){app.toast("Revisa el nombre y los datos de contacto.");return false}
   if(state.customers.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase())){app.toast("Ya existe una ficha con ese nombre.");return false}
   const row={id:c.id||"cus_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name,email,phone,segment:String(d.segment||"").trim(),notes:String(d.notes||"").trim(),createdAt:c.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
-  if(editing)Object.assign(c,row);else state.customers.push(row);
+  if(editing){const previousName=c.name;Object.assign(c,row);if(previousName!==name)state.serviceEngagements.forEach(project=>{if(project.customerId===row.id)project.customerName=name})}else state.customers.push(row);
+  state.history=Array.isArray(state.history)?state.history:[];state.history.push({type:editing?"customer_updated":"customer_added",name,detail:email||phone||"Ficha comercial",date:new Date().toISOString()});
   app.toast(editing?"Cliente actualizado":"Cliente añadido");
  });
 }
@@ -61,6 +62,7 @@ function projectForm(id){
   const customer=allCustomers().find(c=>c.name===customerName),row={id:p.id||"srv_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),title,customerName:customer.name,customerId:customer.id||"",owner:String(d.owner||"").trim(),status:d.status,startDate,dueDate,value,notes:String(d.notes||"").trim(),createdAt:p.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
   state.serviceEngagements=Array.isArray(state.serviceEngagements)?state.serviceEngagements:[];
   if(editing)Object.assign(p,row);else state.serviceEngagements.push(row);
+  state.history=Array.isArray(state.history)?state.history:[];state.history.push({type:editing?"service_project_updated":"service_project_added",name:title,detail:customerName+" · "+d.status,date:new Date().toISOString()});
   app.toast(editing?"Proyecto actualizado":"Proyecto registrado");
  });
 }
