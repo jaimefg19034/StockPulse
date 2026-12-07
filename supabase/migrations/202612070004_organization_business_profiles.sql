@@ -68,8 +68,8 @@ begin
     raise exception 'Owner or admin permission required';
   end if;
   if _business_type not in (
-    'services','professional_services','retail','ecommerce',
-    'wholesale_distribution','manufacturing','other'
+    'services','professional_services','technology_software','retail','ecommerce',
+    'wholesale_distribution','manufacturing','hospitality','construction','healthcare_wellness','other'
   ) then
     raise exception 'Invalid business type';
   end if;
