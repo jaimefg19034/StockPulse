@@ -141,7 +141,9 @@ export type InventoryRow = {
   incoming: number;
   daily: number;
   lead: number;
+  buffer: number;
   cost: number;
+  supplier: string;
   cover: number | null;
   status: "Crítico" | "Reponer" | "Estable";
 };
@@ -169,7 +171,7 @@ export function readLegacyInventory(): InventoryRow[] {
         sku: String(product.sku || "—"),
         name: String(product.name || "Producto sin nombre"),
         stock, incoming, daily, lead,
-        cost: safeNumber(product.cost),
+        buffer, cost: safeNumber(product.cost), supplier: String(product.supplier || ""),
         cover,
         status,
       };
