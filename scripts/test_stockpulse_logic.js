@@ -133,6 +133,7 @@ console.log("STOCKPULSE treasury regression tests passed: confirmed cash movemen
 
 state.salesOrders=[{id:"S1",ref:"V-001",status:"completed",quantity:2,unitPrice:25,customer:"Cliente A"}];
 state.purchaseInvoices=[{id:"I1",invoiceNumber:"F-001",quantity:3,unitCost:10}];
+state.serviceInvoices=[{id:"SI1",invoiceNumber:"FS-001",customerName:"Cliente servicios",projectTitle:"Consultoría",amount:900,dueDate:"2026-12-01",status:"Emitida"}];
 state.operatingExpenses=[{id:"E1",description:"Alquiler",amount:100}];
 state.cashMovements=[
  {id:"C1",linkedType:"sale",linkedId:"S1",amount:20,status:"Confirmado"},
@@ -140,20 +141,27 @@ state.cashMovements=[
  {id:"C3",linkedType:"invoice",linkedId:"I1",amount:10,status:"Confirmado"}
 ];
 const links=context.cashLinkRecords();
-assert.equal(links.length,3,"only completed sales, supplier invoices and registered expenses should be linkable");
+assert.equal(links.length,4,"completed sales, service invoices, supplier invoices and registered expenses should be linkable");
+assert.equal(links.find(x=>x.type==="service_invoice").amount,900,"service invoices should create receivables for their full invoice value");
+assert.equal(links.find(x=>x.type==="service_invoice").direction,"Entrada");
+assert.equal(links.find(x=>x.type==="service_invoice").dueDate,"2026-12-01","service invoice due dates must flow into receivables");
 assert.equal(links.find(x=>x.type==="sale").amount,50);
 assert.equal(context.cashLinkSettledAmount("sale","S1"),25,"pending and confirmed movements reserve the linked amount to prevent duplicate collection");
 assert.equal(context.cashLinkSettledAmount("invoice","I1"),10);
+assert.equal(context.cashLinkSettledAmount("service_invoice","SI1"),0);
 assert.equal(context.cashLinkSettledAmount("expense","E1"),0);
 assert.equal(context.cashLinkedToRecord("sale","S1").length,2,"financial source records with any linked cash movement must be protected from unsafe edits");
 assert.equal(context.cashLinkedToRecord("invoice","I1").length,1);
+assert.equal(context.cashLinkedToRecord("service_invoice","SI1").length,0);
 assert.equal(context.cashLinkedToRecord("expense","E1").length,0);
 console.log("STOCKPULSE integration tests passed: treasury links to sales, supplier invoices and operating expenses.");
 state.cashMovements=[
  {id:"C1",linkedType:"sale",linkedId:"S1",amount:20,status:"Confirmado"},
  {id:"C2",linkedType:"sale",linkedId:"S1",amount:5,status:"Pendiente"},
  {id:"C3",linkedType:"invoice",linkedId:"I1",amount:10,status:"Confirmado"},
- {id:"C4",linkedType:"invoice",linkedId:"I1",amount:5,status:"Pendiente"}
+ {id:"C4",linkedType:"invoice",linkedId:"I1",amount:5,status:"Pendiente"},
+ {id:"C6",linkedType:"service_invoice",linkedId:"SI1",amount:200,status:"Confirmado"},
+ {id:"C7",linkedType:"service_invoice",linkedId:"SI1",amount:100,status:"Pendiente"}
 ];
 assert.equal(context.cashLinkPaidAmount("sale","S1"),20,"only confirmed sale collections count as paid");
 assert.equal(context.cashLinkPendingAmount("sale","S1"),5,"pending sale collections remain separate");
@@ -163,6 +171,10 @@ assert.equal(saleBalance.unpaid,30,"receivables must subtract confirmed collecti
 assert.equal(saleBalance.remaining,25,"pending collections must reserve, not settle, receivables");
 assert.equal(invoiceBalance.unpaid,20,"payables must subtract confirmed payments only");
 assert.equal(invoiceBalance.remaining,15,"pending payments must remain reserved but unsettled");
+const serviceBalance=balances.find(x=>x.type==="service_invoice");
+assert.equal(serviceBalance.unpaid,700,"service invoice receivable must subtract confirmed partial collections");
+assert.equal(serviceBalance.remaining,600,"pending service invoice collections must reserve, not settle, the remaining balance");
+assert.equal(serviceBalance.dueDate,"2026-12-01","service invoice due date must remain available for overdue reporting");
 state.cashMovements.push({id:"C5",linkedType:"sale",linkedId:"S1",amount:30,status:"Confirmado"});
 assert.equal(context.openFinancialBalances().some(x=>x.type==="sale"),false,"fully collected sales must disappear from outstanding balances");
 console.log("STOCKPULSE receivables/payables tests passed: partial settlement, pending reservations and fully settled records.");
