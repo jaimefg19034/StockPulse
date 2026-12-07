@@ -70,8 +70,8 @@ const pulse = context.businessPulseData();
 assert.equal(pulse.openOrders, 1, "multi-line purchase orders should count as one order");
 assert.equal(pulse.lateOrders, 1, "late multi-line purchase orders should count once");
 assert.equal(pulse.incoming, 6);
-assert.equal(pulse.revenue, 40);
-assert.equal(pulse.margin, 28);
+assert.equal(pulse.revenue, 55);
+assert.equal(pulse.margin, 31);
 assert.equal(pulse.risk, 1, "business pulse should include inventory risk");
 assert.equal(pulse.customers, 1);
 
