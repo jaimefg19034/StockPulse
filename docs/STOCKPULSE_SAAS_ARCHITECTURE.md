@@ -29,8 +29,8 @@ Core tables:
 - warehouses
 - suppliers
 - products
-- inventory_balances (or a derived balance from movements)
-- stock_movements
+- inventory_balances (authoritative on-hand and reserved balance per SKU and warehouse)
+- stock_movements (append-only movement ledger)
 - sales_history
 - purchase_orders
 - purchase_order_receipts
@@ -58,8 +58,10 @@ Never rely only on a React route guard, hidden button or a client-side organizat
 
 ## Data integrity and domain rules
 
-- Inventory balance changes are recorded as immutable stock movement events.
-- Receipts update on-hand stock only for accepted quantities; damaged/rejected quantities remain excluded.
+- Inventory balance changes are recorded as append-only stock movement events and applied atomically to inventory_balances.
+- The migration exposes apply_stock_movement() for idempotent, role-checked ledger + balance updates; clients cannot write the ledger or balance table directly.
+- Purchase-order approval is manager-gated through approve_purchase_order().
+- Receipts are posted through receive_purchase_order_line(), which locks the order line, validates quantities and posts only accepted units to stock in the same transaction; damaged/rejected quantities remain excluded. Direct client inserts into receipt records are blocked.
 - Incoming quantity is reduced by accepted receipts, not by gross units received.
 - Purchase orders and receipts are distinct entities; a purchase order does not increase on-hand stock.
 - Supplier metrics use completed observed orders and expose sample size.
@@ -79,7 +81,7 @@ Never rely only on a React route guard, hidden button or a client-side organizat
 7. Success/failure and provider response are written to an append-only log.
 8. A failed run can be retried safely; a repeated trigger must not duplicate tasks or orders.
 
-The browser prototype's automation rules are local demonstration logic only. Production scheduling and actions must run server-side. The migration is a database foundation and must be applied and tested in a separate Supabase project before the frontend is connected.
+The browser prototype's automation rules are local demonstration logic only. Production scheduling and actions must run server-side. The migration is a database foundation and must be applied and tested in a separate Supabase project before the frontend is connected. The migration is a database foundation and must be applied and tested in a separate Supabase project before the frontend is connected.
 
 ## Security checklist
 
