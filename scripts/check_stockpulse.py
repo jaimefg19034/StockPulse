@@ -56,7 +56,7 @@ for migration in migrations:
     sql = migration.read_text(encoding="utf-8")
     if sql.count("$") % 2:
         raise SystemExit("Unbalanced PL/pgSQL dollar quote in " + migration.name)
-    if re.search(r"^as \\$", sql, re.M) or re.search(r"^\\$;$", sql, re.M):
+    if any(line in ("as $", "$;") for line in sql.splitlines()):
         raise SystemExit("Invalid single-dollar function delimiter in " + migration.name)
 required_browser = ["workspace_snapshots", "create_organization", "set_organization_member_role", "save_workspace_snapshot", "run-automations", "create-checkout-session", "send-supplier-email"]
 missing_browser = [item for item in required_browser if item not in browser_scripts]
