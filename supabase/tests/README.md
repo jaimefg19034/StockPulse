@@ -115,3 +115,5 @@ These are required acceptance tests; they are not a claim that the live Supabase
 - The invoiced-minus-direct-cost indicator is labelled as an operational reference, never statutory profit or recognized accounting result.
 - Projects with linked costs cannot be deleted; editing the cost through Finance retains its project identifiers, and linked treasury movements continue to protect the expense from unsafe deletion.
 - Activity history records project-cost creation; Finance table and CSV export identify the associated project.
+
+- The Finance expense register exposes a direct pre-linked outgoing treasury action for each expense; its default amount is the remaining unreserved amount, and it is disabled when confirmed plus pending movements already reserve the full expense.
