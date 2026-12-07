@@ -17,8 +17,9 @@ const source = [
   block("calc(p)", "renderScenario()"),
   block("businessPulseData()", "renderBusinessPulse()"),
   block("customerDirectoryRows()", "renderCustomers()"),
-  block("purchaseInvoiceSummary(order,invoices)", "registerPurchaseInvoice(id)")
-].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;";
+  block("purchaseInvoiceSummary(order,invoices)", "registerPurchaseInvoice(id)"),
+  block("financeSummary(sales,expenses,fromDate)", "openExpense(id)")
+].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.financeSummary=financeSummary;";
 
 const key = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today = key(new Date());
@@ -90,4 +91,21 @@ assert.equal(invoiceState.pending,0);
 assert.equal(invoiceState.varianceTotal,3);
 assert.equal(invoiceState.status,"Revisar diferencia","invoice price deviations must be surfaced even when fully invoiced");
 assert.equal(context.purchaseInvoiceSummary({...invoiceOrder,acceptedQty:0},invoiceRows).status,"Pendiente de recepción");
-console.log("STOCKPULSE logic tests passed: shared demand, partial-data safeguards, customer aggregation, business pulse and supplier invoice reconciliation.");
+const finance = context.financeSummary([
+ {status:"completed",date:"2026-12-01",quantity:2,unitPrice:20,unitCost:8},
+ {status:"cancelled",date:"2026-12-02",quantity:9,unitPrice:50,unitCost:20},
+ {status:"completed",date:"2026-10-01",quantity:1,unitPrice:10,unitCost:4}
+],[
+ {date:"2026-12-03",amount:5,paymentStatus:"Pagado"},
+ {date:"2026-12-04",amount:7,paymentStatus:"Pendiente"},
+ {date:"2026-10-05",amount:3,paymentStatus:"Pagado"}
+],"2026-11-01");
+assert.equal(finance.revenue,40,"only completed sales inside the selected period count");
+assert.equal(finance.costOfGoods,16);
+assert.equal(finance.grossProfit,24);
+assert.equal(finance.operatingExpenses,12);
+assert.equal(finance.operatingResult,12);
+assert.equal(finance.paidExpenses,5);
+assert.equal(finance.pendingExpenses,7);
+assert.equal(finance.salesCount,1);
+console.log("STOCKPULSE logic tests passed: demand, customer and business pulse, supplier invoice reconciliation and finance P&L.");
