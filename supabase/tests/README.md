@@ -59,3 +59,16 @@ Use pgTAP with `supabase test db` and add executable tests for every policy. The
 - Stripe checkout accepts only configured plan keys; webhook signature verification rejects tampered events.
 
 These are required tests, not a claim that the live Supabase project has already passed them.
+
+
+## Organization business-profile onboarding
+
+- Signup captures a valid company name and one supported business type before account creation.
+- If email confirmation is required, the business type and company name remain in Supabase Auth user metadata and the organization is created after the first verified sign-in.
+- `create_organization` rejects missing/unsupported business types and creates the owner membership atomically.
+- Organization profile is readable by members; only owner/admin can update it through `update_organization_profile`.
+- Service/professional-service profiles hide physical inventory, purchasing, suppliers and stock-demand views; product-business profiles retain them.
+- Switching organization applies that organization's profile, not the previously selected organization's profile.
+- Profile survives snapshot upload/download and changing browser/device.
+- Existing organizations receive the safe default `other` and remain accessible.
+- Invalid business types and unauthorized profile updates are rejected.
