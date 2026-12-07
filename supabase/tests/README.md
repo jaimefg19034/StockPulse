@@ -93,7 +93,7 @@ These are required acceptance tests; they are not a claim that the live Supabase
 ## Service project task acceptance tests
 
 - A task must belong to an existing service project; a task cannot be created against a missing project.
-- Validate title length, description length, owner length, allowed status and priority, valid start/due dates, and due date not earlier than start date.
+- Validate title length, description length, owner length, allowed status and priority, real calendar start/due dates (reject dates such as 31 February), and due date not earlier than start date.
 - New tasks inherit project title/customer references and default owner/due date where available; editing preserves task ID and creation timestamp.
 - Tasks can move among Por hacer, En curso, Bloqueada and Hecha; completion records `completedAt`, reopening clears it, and both transitions append activity history.
 - Project progress is calculated from completed tasks divided by all linked tasks; projects without tasks show 0/0 and 0% rather than implying completion.
@@ -102,3 +102,5 @@ These are required acceptance tests; they are not a claim that the live Supabase
 - CSV export includes task, project, customer, responsible person, dates, status, priority and description.
 - A project with associated tasks cannot be deleted; existing tasks remain part of the workspace snapshot after reload and organization switching.
 - Responsible-person text is not treated as an authenticated user assignment; no notification or background scheduler is claimed.
+
+- Task deletion requires confirmation and appends a dated `service_task_deleted` history event before removing the task record.
