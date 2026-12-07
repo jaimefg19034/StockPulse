@@ -258,3 +258,95 @@ export function readLegacyPurchaseOrders(): PurchaseOrderRow[] {
     return [];
   }
 }
+
+type LegacySale = {
+  id?: string; ref?: string; date?: string; createdAt?: string; customer?: string;
+  sku?: string; productName?: string; quantity?: number; unitPrice?: number;
+  unitCost?: number; status?: string;
+};
+type LegacyAutomationTask = {
+  id?: string; type?: string; priority?: string; title?: string; description?: string;
+  recommendation?: string; status?: string; createdAt?: string; result?: string;
+};
+type LegacyAutomationRun = {
+  id?: string; date?: string; scanned?: number; created?: number; matched?: number;
+  status?: string; source?: string;
+};
+type LegacyAutomationDraft = {
+  id?: string; subject?: string; to?: string; body?: string; createdAt?: string;
+  status?: string;
+};
+type ExtendedLegacyState = LegacyState & {
+  salesOrders?: LegacySale[];
+  automationTasks?: LegacyAutomationTask[];
+  automationRuns?: LegacyAutomationRun[];
+  automationDrafts?: LegacyAutomationDraft[];
+  automationSettings?: Record<string, boolean>;
+};
+
+export type SaleRow = {
+  id: string; ref: string; date: string; customer: string; sku: string;
+  productName: string; quantity: number; unitPrice: number; unitCost: number;
+  revenue: number; margin: number; status: "completed" | "cancelled";
+};
+export function readLegacySales(): SaleRow[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const state = JSON.parse(raw) as ExtendedLegacyState;
+    if (!Array.isArray(state.salesOrders)) return [];
+    return state.salesOrders.map((sale, index) => {
+      const quantity = safeNumber(sale.quantity);
+      const unitPrice = safeNumber(sale.unitPrice);
+      const unitCost = safeNumber(sale.unitCost);
+      return {
+        id: String(sale.id ?? index), ref: String(sale.ref || "Sin referencia"),
+        date: String(sale.date || ""), customer: String(sale.customer || "Venta directa"),
+        sku: String(sale.sku || "—"), productName: String(sale.productName || "Producto"),
+        quantity, unitPrice, unitCost, revenue: quantity * unitPrice,
+        margin: quantity * (unitPrice - unitCost),
+        status: sale.status === "cancelled" ? "cancelled" : "completed",
+      };
+    }).sort((a,b)=>b.date.localeCompare(a.date));
+  } catch { return []; }
+}
+
+export type AutomationTaskRow = {
+  id: string; type: string; priority: string; title: string; description: string;
+  recommendation: string; status: string; createdAt: string; result: string;
+};
+export type AutomationRunRow = { id: string; date: string; scanned: number; created: number; matched: number; source: string };
+export type AutomationDraftRow = { id: string; subject: string; to: string; body: string; createdAt: string; status: string };
+export function readLegacyAutomation() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const state = JSON.parse(raw) as ExtendedLegacyState;
+    const tasks = Array.isArray(state.automationTasks) ? state.automationTasks : [];
+    const runs = Array.isArray(state.automationRuns) ? state.automationRuns : [];
+    const drafts = Array.isArray(state.automationDrafts) ? state.automationDrafts : [];
+    const settings = state.automationSettings || {};
+    return {
+      tasks: tasks.map((task, index): AutomationTaskRow => ({
+        id: String(task.id ?? index), type: String(task.type || "operational"),
+        priority: String(task.priority || "normal"), title: String(task.title || "Tarea operativa"),
+        description: String(task.description || ""), recommendation: String(task.recommendation || ""),
+        status: String(task.status || "pending"), createdAt: String(task.createdAt || ""),
+        result: String(task.result || ""),
+      })),
+      runs: runs.map((run, index): AutomationRunRow => ({
+        id: String(run.id ?? index), date: String(run.date || ""),
+        scanned: safeNumber(run.scanned), created: safeNumber(run.created),
+        matched: safeNumber(run.matched), source: String(run.source || "Motor local"),
+      })).sort((a,b)=>b.date.localeCompare(a.date)),
+      drafts: drafts.map((draft, index): AutomationDraftRow => ({
+        id: String(draft.id ?? index), subject: String(draft.subject || "Borrador"),
+        to: String(draft.to || ""), body: String(draft.body || ""),
+        createdAt: String(draft.createdAt || ""), status: String(draft.status || "draft"),
+      })),
+      settings: { replenishment: settings.replenishment !== false, lateOrders: settings.lateOrders !== false,
+        supplierRisk: settings.supplierRisk !== false, excessStock: settings.excessStock !== false,
+        dataQuality: settings.dataQuality !== false },
+    };
+  } catch { return null; }
+}
