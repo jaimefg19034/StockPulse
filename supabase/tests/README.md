@@ -119,3 +119,5 @@ These are required acceptance tests; they are not a claim that the live Supabase
 - The Finance expense register exposes a direct pre-linked outgoing treasury action for each expense; its default amount is the remaining unreserved amount, and it is disabled when confirmed plus pending movements already reserve the full expense.
 
 - Effective expense payment status is “Pagado” when confirmed linked treasury movements cover the full expense; pending reservations or partial confirmed payments do not mark it fully paid, while manual payment status remains supported.
+
+- A pre-linked expense payment opens as an outgoing movement (Salida), preselects the correct expense and defaults to its unreserved amount; a service invoice collection remains an incoming movement (Entrada).
