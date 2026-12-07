@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { readLegacyOverview } from "./lib/legacy-data";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity, AlertTriangle, ArrowUpRight, Boxes, BrainCircuit,
@@ -57,12 +58,41 @@ function StockChart() {
 export default function App() {
   const [view, setView] = useState<View>("overview");
   const [signals, setSignals] = useState(initialSignals);
+  const [workspaceSource, setWorkspaceSource] = useState<"demo" | "workspace">("demo");
+  const [workspaceCounts, setWorkspaceCounts] = useState({ products: 0, suppliers: 0, openOrders: 0 });
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"Todas" | "Críticas" | "Atención">("Todas");
   const [selected, setSelected] = useState("SIG-1042");
   const [menuOpen, setMenuOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    const refreshFromClassicWorkspace = () => {
+      const overview = readLegacyOverview();
+      if (!overview) {
+        setWorkspaceSource("demo");
+        setWorkspaceCounts({ products: 0, suppliers: 0, openOrders: 0 });
+        setSignals(initialSignals);
+        return;
+      }
+      setWorkspaceSource("workspace");
+      setWorkspaceCounts({ products: overview.productCount, suppliers: overview.supplierCount, openOrders: overview.openOrders });
+      setSignals(overview.signals.length ? overview.signals : [{
+        id: "WORKSPACE-OK", title: "Sin incidencias según las reglas actuales",
+        detail: "El espacio de trabajo no presenta señales críticas o de atención con los criterios básicos de cobertura y retrasos.",
+        level: "Estable", sku: "WORKSPACE", metric: "En observación",
+        note: "Resultado calculado localmente a partir de los datos guardados",
+      }]);
+    };
+    refreshFromClassicWorkspace();
+    window.addEventListener("storage", refreshFromClassicWorkspace);
+    const sync = window.setInterval(refreshFromClassicWorkspace, 3000);
+    return () => {
+      window.removeEventListener("storage", refreshFromClassicWorkspace);
+      window.clearInterval(sync);
+    };
+  }, []);
+
   const current = signals.find((s) => s.id === selected) ?? signals[0];
   const filtered = useMemo(() => signals.filter((s) => {
     const matches = (s.title + s.detail + s.sku).toLocaleLowerCase().includes(query.toLocaleLowerCase());
@@ -106,7 +136,7 @@ export default function App() {
           <div className="flex items-center gap-3"><button onClick={() => setMenuOpen(!menuOpen)} className="rounded-lg border border-white/10 p-2 text-slate-400 lg:hidden"><Menu size={17}/></button><div className="text-[11px] text-slate-500">Workspace <span className="mx-2 text-slate-700">/</span><b className="font-semibold text-slate-200">{viewTitles[view]}</b></div></div>
           <div className="flex items-center gap-2">
             <label className="hidden h-9 w-[270px] items-center gap-2 rounded-lg border border-white/[.08] bg-white/[.025] px-3 md:flex"><Search size={14} className="text-slate-500"/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar referencia o proveedor..." className="w-full bg-transparent text-[10px] outline-none placeholder:text-slate-600"/><kbd className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[9px] text-slate-600">⌘ K</kbd></label>
-            <span className="hidden rounded-md border border-amber-400/15 bg-amber-400/[.05] px-2.5 py-1.5 font-mono text-[8px] tracking-wider text-amber-200/80 sm:inline-flex">DEMO DATA</span>
+            <span className={`hidden rounded-md border px-2.5 py-1.5 font-mono text-[8px] tracking-wider sm:inline-flex ${workspaceSource === "workspace" ? "border-cyanpulse/20 bg-cyanpulse/[.05] text-cyan-100/80" : "border-amber-400/15 bg-amber-400/[.05] text-amber-200/80"}`}>{workspaceSource === "workspace" ? "DATOS DEL ESPACIO LOCAL" : "DATOS DE DEMOSTRACIÓN"}</span>
             <button onClick={runAnalysis} className="rounded-lg border border-cyanpulse/20 bg-cyanpulse/[.08] px-3 py-2 text-[10px] font-semibold text-cyan-100 transition hover:bg-cyanpulse/[.14]"><span className="flex items-center gap-2"><Sparkles size={13}/> Analizar</span></button>
           </div>
         </header>
@@ -119,7 +149,7 @@ export default function App() {
             </div>
 
             <section className="mb-5 overflow-hidden rounded-xl border border-cyanpulse/20 bg-gradient-to-r from-[#10313a]/70 via-[#0d1b2b] to-[#0d1421] p-5 shadow-panel">
-              <div className="flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-lg border border-cyanpulse/20 bg-cyanpulse/[.08] text-cyanpulse"><Zap size={18}/></div><div><div className="font-mono text-[9px] tracking-[.17em] text-cyanpulse/75">CONTROL OPERATIVO</div><h2 className="mt-1 text-[14px] font-semibold">Automatización operativa</h2><p className="mt-1 text-[10px] text-slate-400">Reglas transparentes para reposiciones, entregas atrasadas y riesgos de proveedor.</p></div></div><div className="flex items-center gap-3"><span className="rounded-full border border-white/10 px-3 py-1.5 font-mono text-[9px] text-slate-400">{signals.length} señales de demostración</span><button onClick={() => selectView("automations")} className="rounded-lg border border-cyanpulse/20 px-3 py-2 text-[10px] text-cyan-100 hover:bg-cyanpulse/[.08]">Abrir automatizaciones <ArrowUpRight size={12} className="ml-1 inline"/></button></div></div>
+              <div className="flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-lg border border-cyanpulse/20 bg-cyanpulse/[.08] text-cyanpulse"><Zap size={18}/></div><div><div className="font-mono text-[9px] tracking-[.17em] text-cyanpulse/75">CONTROL OPERATIVO</div><h2 className="mt-1 text-[14px] font-semibold">Automatización operativa</h2><p className="mt-1 text-[10px] text-slate-400">Reglas transparentes para reposiciones, entregas atrasadas y riesgos de proveedor.</p></div></div><div className="flex items-center gap-3"><span className="rounded-full border border-white/10 px-3 py-1.5 font-mono text-[9px] text-slate-400">{signals.length} señales {workspaceSource === "workspace" ? "del espacio local" : "ilustrativas"}</span><button onClick={() => selectView("automations")} className="rounded-lg border border-cyanpulse/20 px-3 py-2 text-[10px] text-cyan-100 hover:bg-cyanpulse/[.08]">Abrir automatizaciones <ArrowUpRight size={12} className="ml-1 inline"/></button></div></div>
             </section>
 
             <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -127,7 +157,7 @@ export default function App() {
                 { label: "SEÑALES OPERATIVAS", value: String(signals.length).padStart(2,"0"), sub: "Casos ilustrativos", icon: Activity, color: "text-cyanpulse" },
                 { label: "RIESGO CRÍTICO", value: String(critical).padStart(2,"0"), sub: "Requieren atención prioritaria", icon: AlertTriangle, color: "text-rose-300" },
                 { label: "EN OBSERVACIÓN", value: String(attention).padStart(2,"0"), sub: "Desviaciones detectadas", icon: Gauge, color: "text-amber-300" },
-                { label: "REFERENCIAS", value: "2.000", sub: "Volumen ilustrativo de demo", icon: Boxes, color: "text-blue-300" },
+                { label: "REFERENCIAS", value: workspaceSource === "workspace" ? workspaceCounts.products.toLocaleString("es-ES") : "2.000", sub: workspaceSource === "workspace" ? "Productos del espacio local" : "Volumen ilustrativo de demo", icon: Boxes, color: "text-blue-300" },
               ].map((k) => <div key={k.label} className="rounded-xl border border-white/[.07] bg-panel/80 p-4 shadow-panel"><div className="flex items-center justify-between"><span className="font-mono text-[8px] tracking-[.16em] text-slate-500">{k.label}</span><k.icon size={15} className={k.color}/></div><div className="mt-4 font-mono text-[28px] tracking-tight text-slate-100">{k.value}</div><div className="mt-1 text-[9px] text-slate-500">{k.sub}</div></div>)}
             </div>
 
@@ -140,7 +170,7 @@ export default function App() {
 
               <div className="space-y-4">
                 <section className="rounded-xl border border-white/[.08] bg-panel/70 p-5 shadow-panel"><div className="flex items-start justify-between"><div><div className="font-mono text-[9px] tracking-[.16em] text-slate-500">02 / INVENTORY RADAR</div><h2 className="mt-1 text-[14px] font-semibold">Radar de exposición</h2><p className="mt-1 text-[9px] text-slate-500">Cobertura estimada · escenario ilustrativo</p></div><span className="rounded-md border border-cyanpulse/15 bg-cyanpulse/[.06] px-2 py-1 font-mono text-[8px] text-cyanpulse">SEÑAL LOCAL</span></div><div className="mt-5 h-[185px]"><StockChart/></div><div className="mt-2 flex justify-between text-[8px] text-slate-600"><span>Existencias proyectadas</span><span>Horizonte 14 días</span></div></section>
-                <section className="rounded-xl border border-white/[.08] bg-panel/70 p-5 shadow-panel"><div className="flex items-center justify-between"><div><div className="font-mono text-[9px] tracking-[.16em] text-slate-500">03 / SUPPLIER NETWORK</div><h2 className="mt-1 text-[14px] font-semibold">Estado de suministro</h2></div><Building2 size={16} className="text-cyanpulse"/></div><div className="mt-4 grid grid-cols-3 gap-2">{[{v:"30",l:"Proveedores"},{v:"12",l:"Pedidos abiertos"},{v:"04",l:"Recepciones"}].map(x=><div key={x.l} className="rounded-lg border border-white/[.05] bg-black/20 p-3"><div className="font-mono text-[19px] text-slate-100">{x.v}</div><div className="mt-1 text-[8px] text-slate-500">{x.l}</div></div>)}</div><div className="mt-4 flex items-center justify-between text-[9px] text-slate-500"><span>Resumen ilustrativo de red</span><button onClick={()=>selectView("suppliers")} className="text-cyanpulse hover:text-white">Ver proveedores <ArrowUpRight size={11} className="inline"/></button></div></section>
+                <section className="rounded-xl border border-white/[.08] bg-panel/70 p-5 shadow-panel"><div className="flex items-center justify-between"><div><div className="font-mono text-[9px] tracking-[.16em] text-slate-500">03 / SUPPLIER NETWORK</div><h2 className="mt-1 text-[14px] font-semibold">Estado de suministro</h2></div><Building2 size={16} className="text-cyanpulse"/></div><div className="mt-4 grid grid-cols-3 gap-2">{[{v:workspaceSource === "workspace" ? String(workspaceCounts.suppliers) : "30",l:"Proveedores"},{v:workspaceSource === "workspace" ? String(workspaceCounts.openOrders) : "12",l:"Pedidos abiertos"},{v:workspaceSource === "workspace" ? String(workspaceCounts.openOrders) : "04",l:"Líneas pendientes"}].map(x=><div key={x.l} className="rounded-lg border border-white/[.05] bg-black/20 p-3"><div className="font-mono text-[19px] text-slate-100">{x.v}</div><div className="mt-1 text-[8px] text-slate-500">{x.l}</div></div>)}</div><div className="mt-4 flex items-center justify-between text-[9px] text-slate-500"><span>{workspaceSource === "workspace" ? "Lectura local de stockpulse_demo_v1 · sin sincronización cloud" : "Resumen ilustrativo de red"}</span><button onClick={()=>selectView("suppliers")} className="text-cyanpulse hover:text-white">Ver proveedores <ArrowUpRight size={11} className="inline"/></button></div></section>
               </div>
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[.06] bg-white/[.02] px-4 py-3 text-[9px] text-slate-500"><span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-cyanpulse"/> Motor de reglas transparente · decisiones bajo control humano</span><span className="font-mono">ÚLTIMA ACTUALIZACIÓN · SESIÓN LOCAL</span></div>
