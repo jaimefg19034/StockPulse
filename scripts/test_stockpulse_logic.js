@@ -18,8 +18,9 @@ const source = [
   block("businessPulseData()", "renderBusinessPulse()"),
   block("customerDirectoryRows()", "renderCustomers()"),
   block("purchaseInvoiceSummary(order,invoices)", "registerPurchaseInvoice(id)"),
-  block("financeSummary(sales,expenses,fromDate,toDate)", "openExpense(id)")
-].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.financeSummary=financeSummary;this.cashflowSummary=cashflowSummary;";
+  block("financeSummary(sales,expenses,fromDate,toDate)", "openExpense(id)"),
+  block("cashLinkRecords()", "openCashMovement(id)")
+].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.financeSummary=financeSummary;this.cashflowSummary=cashflowSummary;this.cashLinkRecords=cashLinkRecords;this.cashLinkSettledAmount=cashLinkSettledAmount;";
 
 const key = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today = key(new Date());
@@ -129,3 +130,19 @@ assert.equal(cash.pendingOut,25,"pending outflows must remain separate from sett
 assert.equal(cash.confirmed,2);
 assert.equal(cash.pending,2);
 console.log("STOCKPULSE treasury regression tests passed: confirmed cash movements, pending separation and date boundaries.");
+
+state.salesOrders=[{id:"S1",ref:"V-001",status:"completed",quantity:2,unitPrice:25,customer:"Cliente A"}];
+state.purchaseInvoices=[{id:"I1",invoiceNumber:"F-001",quantity:3,unitCost:10}];
+state.operatingExpenses=[{id:"E1",description:"Alquiler",amount:100}];
+state.cashMovements=[
+ {id:"C1",linkedType:"sale",linkedId:"S1",amount:20,status:"Confirmado"},
+ {id:"C2",linkedType:"sale",linkedId:"S1",amount:5,status:"Pendiente"},
+ {id:"C3",linkedType:"invoice",linkedId:"I1",amount:10,status:"Confirmado"}
+];
+const links=context.cashLinkRecords();
+assert.equal(links.length,3,"only completed sales, supplier invoices and registered expenses should be linkable");
+assert.equal(links.find(x=>x.type==="sale").amount,50);
+assert.equal(context.cashLinkSettledAmount("sale","S1"),25,"pending and confirmed movements reserve the linked amount to prevent duplicate collection");
+assert.equal(context.cashLinkSettledAmount("invoice","I1"),10);
+assert.equal(context.cashLinkSettledAmount("expense","E1"),0);
+console.log("STOCKPULSE integration tests passed: treasury links to sales, supplier invoices and operating expenses.");
