@@ -832,6 +832,59 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
 #view-overview>.hero p{max-width:720px}
 #view-overview #alertCenter{border-color:rgba(255,196,122,.24)}
 @media(min-width:761px){.side{height:100vh;height:100dvh;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(105,240,229,.38) transparent}.side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-track{background:transparent}.side::-webkit-scrollbar-thumb{border-radius:8px;background:rgba(105,240,229,.3)}.side>.brand,.side>div{flex-shrink:0}.side>.sidebottom{margin-top:auto;padding-bottom:2px}}
+
+/* OPERATIONS-FIRST DESIGN REFINEMENT — command centre hierarchy */
+@media(min-width:1181px){
+ .shell{grid-template-columns:248px minmax(0,1fr)}
+ .main{padding-top:30px}
+ .future-grid{grid-template-columns:minmax(0,1.22fr) minmax(320px,.78fr);align-items:stretch}
+ .command-panel{grid-column:1;grid-row:1}
+ .radar-panel{grid-column:2;grid-row:1}
+}
+.side{background:linear-gradient(180deg,rgba(9,20,35,.97),rgba(6,13,25,.96));border-right-color:rgba(143,190,220,.12)}
+.brand{padding:7px 10px 21px}
+.brand small{color:#8da7bd;letter-spacing:.18em}
+.navlabel,.nav-section-label{font-size:8px;letter-spacing:.2em;color:#8098ae}
+.nav-section-label{margin:17px 11px 5px;padding-top:16px;border-top:1px solid rgba(143,190,220,.1)}
+.nav button{min-height:43px;border-radius:10px}
+.nav button.active{background:linear-gradient(100deg,rgba(38,153,158,.19),rgba(34,66,92,.18));box-shadow:inset 3px 0 #69e5dc,0 5px 16px rgba(0,0,0,.14)}
+.main{max-width:1900px}
+.topbar{margin-bottom:28px}
+.hero{margin-bottom:22px}
+#view-overview>.hero h1{font-size:clamp(38px,3.8vw,54px);letter-spacing:-.055em}
+#view-overview>.hero .actions .btn.ghost{background:transparent;box-shadow:none;border-color:rgba(135,184,211,.16)}
+#view-overview>.hero .actions #quickAdd{opacity:.82}
+.automation-overview{position:relative;overflow:hidden;border-color:rgba(105,240,229,.3);background:linear-gradient(105deg,rgba(17,68,73,.46),rgba(11,28,44,.94) 68%);box-shadow:inset 0 1px rgba(255,255,255,.09),0 12px 30px rgba(0,0,0,.2)}
+.automation-overview:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#8fffee,#4caeb9);box-shadow:0 0 18px rgba(105,240,229,.3)}
+.automation-overview .panelhead{padding-left:5px}
+#view-overview #alertCenter{border-color:rgba(255,196,122,.19);background:linear-gradient(145deg,rgba(36,31,29,.42),rgba(10,22,36,.92))}
+#view-overview #alertCenter .panelhead h2{letter-spacing:-.02em}
+.future-panel{border-color:rgba(111,194,204,.16);background:linear-gradient(145deg,rgba(13,29,44,.94),rgba(7,17,30,.97));box-shadow:inset 0 1px rgba(255,255,255,.07),0 16px 38px rgba(0,0,0,.22)}
+.future-panel:before{animation:none;opacity:.55}
+.future-panel:after{background:radial-gradient(circle at 8% 0%,rgba(74,208,210,.075),transparent 34%),radial-gradient(circle at 100% 100%,rgba(106,115,255,.045),transparent 40%)}
+.command-panel{border-color:rgba(105,240,229,.24)}
+.command-summary{background:linear-gradient(100deg,rgba(40,111,125,.18),rgba(10,26,42,.48));border-color:rgba(112,245,232,.16)}
+.command-summary b{font-size:29px}
+.supply-pulse-panel{border-color:rgba(125,170,198,.16)}
+.intel-strip{border-color:rgba(125,170,198,.16)}
+.metric,.panel{box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 30px rgba(0,0,0,.16)}
+@media(max-width:1180px){
+ .future-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .command-panel{grid-column:1;grid-row:1}
+ .radar-panel{grid-column:2;grid-row:1}
+}
+@media(max-width:760px){
+ .future-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .command-panel,.radar-panel{grid-column:1;grid-row:auto}
+ #view-overview>.hero h1{font-size:clamp(34px,8.5vw,43px)}
+ .automation-overview .panelhead{align-items:flex-start}
+ .automation-overview .panelhead>.actions{justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+ .future-panel:before,.command-orbit,.radar-sweep{animation:none!important}
+ .view.active{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -860,23 +913,23 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
 <div class="topbar"><div class="crumb">Workspace <span style="color:#425a74">/</span> <b id="crumb">Centro de mando</b></div><div class="global-search" id="globalSearch"><label class="sr-only" for="globalSearchInput">Buscar productos, referencias y proveedores</label><span class="global-search-icon" aria-hidden="true">⌕</span><input id="globalSearchInput" type="search" role="combobox" aria-haspopup="listbox" aria-autocomplete="list" placeholder="Buscar producto, SKU o proveedor…" autocomplete="off" aria-controls="globalSearchResults" aria-expanded="false"><kbd>⌘ K</kbd><div class="global-search-results hidden" id="globalSearchResults" role="listbox" aria-label="Resultados de búsqueda"></div></div><div class="topright"><span class="demo" id="workspaceSourceBadge" title="Origen de los datos del espacio de trabajo">● DATOS DEMO</span><button class="btn small ghost" id="resetDemoTop">↺ Reset</button><div class="avatar">SP</div></div></div>
 <section class="view active" id="view-overview">
 <div class="hero"><div><div class="eyebrow">Operational intelligence / 01</div><h1>Tu operación. Un paso por delante.</h1><p>Detecta incidencias antes de que cuesten dinero. Prioriza compras, anticipa retrasos y convierte cada señal operativa en una acción controlada.</p></div><div class="actions"><button class="btn ghost" id="exportOverview">↓ Exportar datos</button><button class="btn small ghost" id="quickAdd">＋ Añadir producto</button><button class="btn primary" id="runAutomationScanTop">◎ Analizar operaciones</button></div></div>
-<div class="panel automation-overview" style="margin-bottom:15px"><div class="panelhead"><div><span class="future-kicker">04 / AUTOMATION CONTROL</span><h2>Automatización operativa</h2><div class="sub" id="overviewAutomationSummary">Ejecuta reglas para detectar reposiciones, entregas atrasadas y riesgos de proveedor.</div></div><div class="actions"><span class="pill neutral" id="overviewAutomationPending">0 tareas abiertas</span><button class="btn small primary" data-go="automations">Abrir centro de automatizaciones ↗</button></div></div></div>
+<div class="panel automation-overview" style="margin-bottom:15px"><div class="panelhead"><div><span class="future-kicker">01 / AUTOMATION CONTROL</span><h2>Automatización operativa</h2><div class="sub" id="overviewAutomationSummary">Ejecuta reglas para detectar reposiciones, entregas atrasadas y riesgos de proveedor.</div></div><div class="actions"><span class="pill neutral" id="overviewAutomationPending">0 tareas abiertas</span><button class="btn small primary" data-go="automations">Abrir centro de automatizaciones ↗</button></div></div></div>
 <div class="panel alert-center" id="alertCenter" aria-live="polite"><div class="panelhead"><div><h2>Centro de alertas</h2><div class="sub">Incidencias operativas calculadas a partir del inventario y las fichas de proveedor</div></div><span class="pill neutral" id="alertCount">0 activas</span></div><div class="alert-list" id="alertList"></div><div class="alert-foot">Las alertas son reglas transparentes, no predicciones. Comprueba los datos antes de tomar decisiones de compra.</div></div>
 
 <div class="future-grid" id="futureCommandDeck">
 <article class="panel future-panel radar-panel">
-<div class="panelhead"><div><span class="future-kicker">01 / INVENTORY RADAR</span><h2>Radar de exposición</h2><div class="sub">Cada punto representa un SKU · el núcleo indica mayor urgencia</div></div><span class="future-live"><i></i>SEÑAL LOCAL</span></div>
+<div class="panelhead"><div><span class="future-kicker">02 / STOCK EXPOSURE</span><h2>Radar de exposición</h2><div class="sub">Referencias ordenadas por nivel de exposición y cobertura disponible</div></div><span class="future-live"><i></i>SEÑAL LOCAL</span></div>
 <div class="radar-layout"><div class="radar-plot" id="inventoryRadarPlot" aria-label="Radar de riesgo de inventario"></div><div class="radar-detail" id="inventoryRadarDetail" aria-live="polite"><span class="future-kicker">REFERENCIA SELECCIONADA</span><b>Calculando exposición…</b><small>La lectura utiliza cobertura y plazo de suministro actuales.</small></div></div>
 <div class="radar-legend"><span><i class="risk-critical"></i>Crítico</span><span><i class="risk-reorder"></i>Reponer</span><span><i class="risk-healthy"></i>Estable</span><span><i class="risk-excess"></i>Exceso</span></div>
 </article>
 <article class="panel future-panel command-panel">
-<div class="panelhead"><div><span class="future-kicker">02 / COMMAND INTELLIGENCE</span><h2>Decisiones prioritarias</h2><div class="sub">Señales ordenadas por urgencia y explicadas con datos</div></div><span class="command-orbit">◎</span></div>
+<div class="panelhead"><div><span class="future-kicker">01 / DECISION INTELLIGENCE</span><h2>Decisiones prioritarias</h2><div class="sub">Señales ordenadas por urgencia y explicadas con datos</div></div><span class="command-orbit">◎</span></div>
 <div class="command-summary"><b id="commandSignalCount">00</b><span>SEÑALES OPERATIVAS</span><small id="commandSignalBasis">Calculadas localmente</small></div>
 <div class="command-list" id="commandDecisionList"></div>
-<div class="command-foot"><span class="pulse-dot"></span>MOTOR DE REGLAS TRANSPARENTE · SIN PREDICCIONES OPACAS</div>
+<div class="command-foot"><span class="pulse-dot"></span>REGLAS EXPLICABLES · ACCIONES BAJO CONTROL HUMANO</div>
 </article></div>
 <article class="panel future-panel supply-pulse-panel">
-<div class="panelhead"><div><span class="future-kicker">03 / SUPPLY CHAIN HOLOGRAM</span><h2>Pulso de suministro</h2><div class="sub">Relaciones de proveedor, stock entrante y órdenes registradas</div></div><span class="future-live"><i></i>ESTADO DE RED</span></div>
+<div class="panelhead"><div><span class="future-kicker">03 / SUPPLIER NETWORK</span><h2>Estado de suministro</h2><div class="sub">Visibilidad de proveedores, pedidos abiertos y recepciones pendientes</div></div><span class="future-live"><i></i>ESTADO DE RED</span></div>
 <div id="supplyPulseCanvas" class="supply-pulse-canvas"></div>
 <div class="supply-pulse-foot"><span>Las conexiones representan relaciones de suministro, no rutas geográficas.</span><button class="btn small ghost" data-ai-view="suppliers">Abrir red de proveedores ↗</button></div>
 </article>
