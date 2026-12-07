@@ -72,11 +72,37 @@ function projectForm(id){
   app.toast(editing?"Proyecto actualizado":"Proyecto registrado");
  });
 }
+function createServiceInvoice(projectId){
+ const project=state.serviceEngagements.find(x=>String(x.id)===String(projectId));if(!project)return;
+ state.serviceInvoices=Array.isArray(state.serviceInvoices)?state.serviceInvoices:[];
+ const date=today(),due=new Date(date+"T12:00:00");due.setDate(due.getDate()+30);
+ const dueDefault=due.getFullYear()+"-"+String(due.getMonth()+1).padStart(2,"0")+"-"+String(due.getDate()).padStart(2,"0");
+ const suggested="FS-"+date.replace(/-/g,"")+"-"+String(state.serviceInvoices.length+1).padStart(3,"0");
+ app.openModal("Emitir factura de servicio · "+project.title,[
+  {name:"invoiceNumber",label:"Número de factura",value:suggested},
+  {name:"issueDate",label:"Fecha de emisión",type:"date",value:date},
+  {name:"dueDate",label:"Fecha de vencimiento",type:"date",value:dueDefault},
+  {name:"amount",label:"Importe total (€)",type:"number",value:project.value||"",placeholder:"0,00"},
+  {name:"description",label:"Concepto / descripción",value:project.title,required:false}
+ ],d=>{
+  const invoiceNumber=String(d.invoiceNumber||"").trim(),issueDate=String(d.issueDate||""),dueDate=String(d.dueDate||""),amount=Number(d.amount),description=String(d.description||"").trim(),validDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+"T00:00:00"));
+  if(invoiceNumber.length<2||invoiceNumber.length>60||state.serviceInvoices.some(x=>x.status!=="Anulada"&&String(x.invoiceNumber).toLowerCase()===invoiceNumber.toLowerCase())||!validDate(issueDate)||!validDate(dueDate)||dueDate<issueDate||!Number.isFinite(amount)||amount<=0||amount>100000000||description.length>300){app.toast("Revisa número, fechas, concepto e importe. Comprueba que el número no esté duplicado.");return false}
+  const invoice={id:"svi_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),invoiceNumber,projectId:project.id,projectTitle:project.title,customerId:project.customerId||"",customerName:project.customerName,issueDate,dueDate,amount,description,status:"Emitida",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+  state.serviceInvoices.push(invoice);state.history=Array.isArray(state.history)?state.history:[];state.history.push({type:"service_invoice_issued",name:invoiceNumber,detail:project.customerName+" · "+money(amount)+" · vence "+dueDate,date:new Date().toISOString()});app.toast("Factura registrada. Ahora puedes registrar sus cobros desde esta tabla.");
+ });
+}
+function voidServiceInvoice(id){
+ const invoice=state.serviceInvoices.find(x=>String(x.id)===String(id));if(!invoice||invoice.status==="Anulada")return;
+ const linked=(state.cashMovements||[]).filter(x=>x.linkedType==="service_invoice"&&String(x.linkedId)===String(id));
+ if(linked.length){app.toast("No puedes anular una factura con cobros registrados. Revisa y regulariza sus movimientos primero.");return}
+ if(!confirm("¿Anular la factura "+invoice.invoiceNumber+"? Se conservará en el historial."))return;
+ invoice.status="Anulada";invoice.voidedAt=new Date().toISOString();state.history=Array.isArray(state.history)?state.history:[];state.history.push({type:"service_invoice_voided",name:invoice.invoiceNumber,detail:invoice.customerName,date:new Date().toISOString()});app.save();render();
+}
 function remove(kind,id){if(kind==="customer"){const c=state.customers.find(x=>x.id===id);if(!c)return;if(state.serviceEngagements.some(p=>p.customerId===id&&!["Completado","Cancelado"].includes(p.status))){app.toast("No puedes eliminar un cliente con proyectos activos.");return}if(!confirm("¿Eliminar la ficha de "+c.name+"?"))return;state.customers=state.customers.filter(x=>x.id!==id)}else{const p=state.serviceEngagements.find(x=>x.id===id);if(!p||!confirm("¿Eliminar el proyecto "+p.title+"?"))return;state.serviceEngagements=state.serviceEngagements.filter(x=>x.id!==id)}app.save();render()}
-view.addEventListener("click",e=>{const x=e.target.closest("[data-edit-customer]");if(x)customerForm(x.dataset.editCustomer);const y=e.target.closest("[data-delete-customer]");if(y)remove("customer",y.dataset.deleteCustomer);const z=e.target.closest("[data-edit-project]");if(z)projectForm(z.dataset.editProject);const w=e.target.closest("[data-delete-project]");if(w)remove("project",w.dataset.deleteProject)});
+view.addEventListener("click",e=>{const inv=e.target.closest("[data-create-invoice]");if(inv)createServiceInvoice(inv.dataset.createInvoice);const collect=e.target.closest("[data-invoice-collect]");if(collect)app.openCashMovement(null,"service_invoice",collect.dataset.invoiceCollect);const voidBtn=e.target.closest("[data-invoice-void]");if(voidBtn)voidServiceInvoice(voidBtn.dataset.invoiceVoid);const x=e.target.closest("[data-edit-customer]");if(x)customerForm(x.dataset.editCustomer);const y=e.target.closest("[data-delete-customer]");if(y)remove("customer",y.dataset.deleteCustomer);const z=e.target.closest("[data-edit-project]");if(z)projectForm(z.dataset.editProject);const w=e.target.closest("[data-delete-project]");if(w)remove("project",w.dataset.deleteProject)});
 document.getElementById("svcAddCustomer").onclick=()=>customerForm();document.getElementById("svcAddCustomer2").onclick=()=>customerForm();document.getElementById("svcAddProject").onclick=()=>projectForm();
 ["svcCustomerSearch","svcProjectSearch"].forEach(id=>document.getElementById(id).addEventListener("input",render));document.getElementById("svcProjectFilter").addEventListener("change",render);
-document.getElementById("svcExport").onclick=()=>{const rows=[["Tipo","Nombre","Cliente","Responsable","Estado","Inicio","Entrega","Valor previsto EUR","Email","Teléfono","Segmento","Notas"],...state.customers.map(c=>["Cliente",c.name,"","","","","","",c.email,c.phone,c.segment,c.notes]),...state.serviceEngagements.map(p=>["Proyecto",p.title,p.customerName,p.owner,p.status,p.startDate,p.dueDate,p.value,"","","",p.notes])];app.download("stockpulse-clientes-proyectos.csv",app.csv(rows));app.toast("Cartera y proyectos exportados")};
+document.getElementById("svcExport").onclick=()=>{const rows=[["Tipo","Nombre","Cliente","Responsable","Estado","Inicio","Entrega","Valor previsto EUR","Email","Teléfono","Segmento","Notas"],...state.customers.map(c=>["Cliente",c.name,"","","","","","",c.email,c.phone,c.segment,c.notes]),...state.serviceEngagements.map(p=>["Proyecto",p.title,p.customerName,p.owner,p.status,p.startDate,p.dueDate,p.value,"","","",p.notes]),...state.serviceInvoices.map(i=>["Factura servicio",i.invoiceNumber,i.customerName,i.projectTitle,i.status,i.issueDate,i.dueDate,i.amount,"","","",i.description])];app.download("stockpulse-clientes-proyectos.csv",app.csv(rows));app.toast("Cartera y proyectos exportados")};
 document.getElementById("modalForm").addEventListener("submit",render);
 const replace=app.replaceState.bind(app);app.replaceState=next=>{replace(next);state=app.getState();state.customers=Array.isArray(state.customers)?state.customers:[];state.serviceEngagements=Array.isArray(state.serviceEngagements)?state.serviceEngagements:[];render()};
 navButton.addEventListener("click",render);render();
