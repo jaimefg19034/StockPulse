@@ -12,6 +12,7 @@ on:
     paths:
       - "prototype/stockpulse/**"
       - "scripts/check_stockpulse.py"
+      - "supabase/**"
       - ".github/workflows/stockpulse-quality.yml"
 
 permissions:
