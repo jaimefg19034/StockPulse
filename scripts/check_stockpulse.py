@@ -35,10 +35,23 @@ with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
     handle.flush()
     subprocess.run(["node", "--check", handle.name], check=True)
 
+external_scripts = [
+    ROOT / "prototype" / "stockpulse" / "saas.js",
+    ROOT / "prototype" / "stockpulse" / "forecast.js",
+]
+for script_path in external_scripts:
+    if not script_path.exists():
+        raise SystemExit("Missing external script: " + str(script_path))
+    subprocess.run(["node", "--check", str(script_path)], check=True)
+
+browser_scripts = "\\n".join(path.read_text(encoding="utf-8") for path in external_scripts)
+if "SUPABASE_SERVICE_ROLE_KEY" in browser_scripts or "service_role" in browser_scripts.lower():
+    raise SystemExit("A service-role secret must never appear in browser JavaScript")
+
 required = [
     "MapLibre GL JS", "tiles.openfreemap.org/styles/positron", "OpenStreetMap contributors",
     "attachImportErrorReport", "validatePurchaseImport", "validateSalesImport",
-    "stockpulseRefreshMap", "webglcontextlost", "salesUnitsLabel", "salesCoverage", "mapRetryButton", "mapTileErrors", "GPUInitializationError", "salesOverlapConfirmWrap", "stockpulse-backup", "validateBackup", "restoreBackup", "exportBackup", "backupFile", "warehousePanel", "configureWarehouse", "useMapForWarehouse", "stockpulseSelectedCoordinates", "state.warehouse", "sp-warehouse-points", "warehouse_updated", "La ubicación del almacén principal no es válida.", "name:\"Almacenes\"", "sin almacén configurado", "data-prepare-order", "function createPurchaseOrder(productId)", "selected", "Rendimiento observado", "Sin pedidos completos registrados", "function salesTrendWindow(useHistory)", "function salesTrendLabel(dates,useHistory)", "function renderSkuIntelligence()", "skuIntelligenceRows", "skuEvidenceCount", "Diagnóstico SKU", "Sin evidencia suficiente", "globalSearchInput", "initGlobalSearch", "supplierSearch", "visibleSuppliers", "aria-autocomplete", "savedInventoryView", "initSavedInventoryViews", "stockpulse_inventory_views_v1", "deleteInventoryView", "data-alert-kind", "data-alert-target", "inventorySnapshots", "renderInventorySnapshots", "captureInventorySnapshot", "inventorySnapshotRows", "Histórico inventario", "Fotografía de inventario inválida", "function openAdjust(id)", "countedStock", "systemBefore", "countedAfter", "stock_count", "Recuento físico conciliado", "INVENTORY INTELLIGENCE — visual hierarchy", "#inventorySnapshotsPanel:before", "stockMovements", "recordStockMovement", "renderStockMovements", "stockMovementRows", "exportStockMovements", "stockpulse-libro-de-movimientos.csv", "physical_count", "purchase_receipt_import", "inventory_import", "stockMovements:Array.isArray(incoming.stockMovements)?incoming.stockMovements:[]", "data-outbound", "function openStockOut(id)", "stock_out", "No hay stock suficiente.", "Registrar salida", "STOCKPULSE FUTURE SYSTEM 2035", "inventoryRadarPlot", "function renderInventoryRadar()", "function renderCommandIntelligence()", "function renderSupplyPulse()", "function renderFutureLab(rows,demandFactor,delay)", "commandDecisionList", "supplyPulseCanvas", "futureLabTimeline",
+    "stockpulseRefreshMap", "webglcontextlost", "salesUnitsLabel", "salesCoverage", "mapRetryButton", "mapTileErrors", "GPUInitializationError", "salesOverlapConfirmWrap", "stockpulse-backup", "validateBackup", "restoreBackup", "exportBackup", "backupFile", "warehousePanel", "configureWarehouse", "useMapForWarehouse", "stockpulseSelectedCoordinates", "state.warehouse", "sp-warehouse-points", "warehouse_updated", "La ubicación del almacén principal no es válida.", "name:\"Almacenes\"", "sin almacén configurado", "data-prepare-order", "function createPurchaseOrder(productId)", "selected", "Rendimiento observado", "Sin pedidos completos registrados", "function salesTrendWindow(useHistory)", "function salesTrendLabel(dates,useHistory)", "function renderSkuIntelligence()", "skuIntelligenceRows", "skuEvidenceCount", "Diagnóstico SKU", "Sin evidencia suficiente", "globalSearchInput", "initGlobalSearch", "supplierSearch", "visibleSuppliers", "aria-autocomplete", "savedInventoryView", "initSavedInventoryViews", "stockpulse_inventory_views_v1", "deleteInventoryView", "data-alert-kind", "data-alert-target", "inventorySnapshots", "renderInventorySnapshots", "captureInventorySnapshot", "inventorySnapshotRows", "Histórico inventario", "Fotografía de inventario inválida", "function openAdjust(id)", "countedStock", "systemBefore", "countedAfter", "stock_count", "Recuento físico conciliado", "INVENTORY INTELLIGENCE — visual hierarchy", "#inventorySnapshotsPanel:before", "stockMovements", "recordStockMovement", "renderStockMovements", "stockMovementRows", "exportStockMovements", "stockpulse-libro-de-movimientos.csv", "physical_count", "purchase_receipt_import", "inventory_import", "stockMovements:Array.isArray(incoming.stockMovements)?incoming.stockMovements:[]", "data-outbound", "function openStockOut(id)", "stock_out", "No hay stock suficiente.", "Registrar salida", "STOCKPULSE FUTURE SYSTEM 2035", "inventoryRadarPlot", "function renderInventoryRadar()", "function renderCommandIntelligence()", "function renderSupplyPulse()", "function renderFutureLab(rows,demandFactor,delay)", "commandDecisionList", "supplyPulseCanvas", "futureLabTimeline", "id=\\"view-forecast\\"", "id=\\"view-saas\\"", "saas.js", "forecast.js", "STOCKPULSE_APP=", "workspace_snapshots", "create_organization", "set_organization_member_role", "saasPush", "saasPull", "saasCloudTasks", "forecastCopilot", "forecastRows",
 ]
 missing = [item for item in required if item not in source]
 if missing:
@@ -49,4 +62,4 @@ found = [item for item in forbidden if item in source]
 if found:
     raise SystemExit("Malformed dynamic HTML fragments remain: " + ", ".join(found))
 
-print(f"STOCKPULSE static checks passed: {len(collector.ids)} HTML IDs, {len(scripts[0])} inline JS characters.")
+print(f"STOCKPULSE static checks passed: {len(collector.ids)} HTML IDs, {len(scripts[0])} inline JS characters, {len(external_scripts)} external JS files.")
