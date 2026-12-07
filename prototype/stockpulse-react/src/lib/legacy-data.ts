@@ -1,0 +1,134 @@
+export type OperationalSignal = {
+  id: string;
+  title: string;
+  detail: string;
+  level: "Crítico" | "Atención" | "Estable";
+  sku: string;
+  metric: string;
+  note: string;
+};
+
+type LegacyProduct = {
+  id?: string | number; sku?: string; name?: string; stock?: number; daily?: number;
+  lead?: number; buffer?: number; cost?: number; incoming?: number; supplier?: string;
+};
+type LegacySupplier = {
+  id?: string | number; name?: string; lead?: number; reliability?: number;
+  orders?: number; late?: number;
+};
+type LegacyOrder = {
+  id?: string | number; orderRef?: string; sku?: string; supplier?: string;
+  expectedDate?: string; quantity?: number; receivedQty?: number; acceptedQty?: number;
+  status?: string;
+};
+type LegacyState = {
+  products?: LegacyProduct[]; suppliers?: LegacySupplier[]; purchaseOrders?: LegacyOrder[];
+};
+
+const STORAGE_KEY = "stockpulse_demo_v1";
+
+function safeNumber(value: unknown, fallback = 0): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function levelFromStatus(status: string): OperationalSignal["level"] {
+  if (status === "critical") return "Crítico";
+  if (status === "reorder") return "Atención";
+  return "Estable";
+}
+
+function isoToday(): string {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+}
+
+/**
+ * Reads the classic STOCKPULSE workspace from the same-origin localStorage.
+ * This is a migration bridge, not a cloud connection. The classic app remains
+ * the writer until the React modules replace its workflows.
+ */
+export function readLegacyOverview(): { signals: OperationalSignal[]; source: "workspace" | "demo"; productCount: number; supplierCount: number; openOrders: number } | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const state = JSON.parse(raw) as LegacyState;
+    if (!Array.isArray(state.products) || !Array.isArray(state.suppliers)) return null;
+
+    const products = state.products;
+    const suppliers = state.suppliers;
+    const orders = Array.isArray(state.purchaseOrders) ? state.purchaseOrders : [];
+    const signals: OperationalSignal[] = [];
+
+    for (const product of products) {
+      const daily = safeNumber(product.daily);
+      const stock = safeNumber(product.stock);
+      const lead = safeNumber(product.lead);
+      const incoming = safeNumber(product.incoming);
+      if (daily <= 0) continue;
+      const cover = stock / daily;
+      const reorderPoint = daily * (lead + safeNumber(product.buffer));
+      const status = cover <= lead ? "critical" : stock + incoming <= reorderPoint ? "reorder" : "healthy";
+      if (status === "healthy") continue;
+      signals.push({
+        id: `SKU-${String(product.sku || product.id || "SIN-REF")}`,
+        title: status === "critical" ? `Riesgo de rotura · ${product.name || product.sku || "Producto"}` : `Reposición recomendada · ${product.name || product.sku || "Producto"}`,
+        detail: `Stock disponible: ${stock.toLocaleString("es-ES")} · consumo: ${daily.toLocaleString("es-ES")}/día · plazo: ${lead} días`,
+        level: levelFromStatus(status),
+        sku: String(product.sku || product.id || "—"),
+        metric: `${cover.toLocaleString("es-ES", { maximumFractionDigits: 1 })} días`,
+        note: "Cobertura calculada con stock y consumo registrados en el espacio de trabajo",
+      });
+    }
+
+    for (const supplier of suppliers) {
+      const total = safeNumber(supplier.orders);
+      const late = safeNumber(supplier.late);
+      const reliability = safeNumber(supplier.reliability, 100);
+      const lateRate = total > 0 ? late / total : 0;
+      if (reliability >= 85 && lateRate < 0.2) continue;
+      signals.push({
+        id: `SUP-${String(supplier.id || supplier.name || "PROVEEDOR")}`,
+        title: `Rendimiento de proveedor · ${supplier.name || "Proveedor"}`,
+        detail: `${late} retrasos de ${total} pedidos · fiabilidad registrada ${reliability}%`,
+        level: "Atención",
+        sku: String(supplier.name || "Proveedor"),
+        metric: `${reliability}%`,
+        note: "Señal calculada con los indicadores registrados del proveedor",
+      });
+    }
+
+    const today = isoToday();
+    for (const order of orders) {
+      const quantity = safeNumber(order.quantity);
+      const received = safeNumber(order.acceptedQty ?? order.receivedQty);
+      const outstanding = Math.max(0, quantity - received);
+      const date = String(order.expectedDate || "");
+      if (!outstanding || !date || date >= today) continue;
+      signals.push({
+        id: `PO-${String(order.orderRef || order.id || "PENDIENTE")}`,
+        title: `Recepción retrasada · ${order.orderRef || order.sku || "Pedido"}`,
+        detail: `${outstanding.toLocaleString("es-ES")} unidades pendientes · proveedor: ${order.supplier || "Sin asignar"}`,
+        level: "Crítico",
+        sku: String(order.sku || order.orderRef || "Pedido"),
+        metric: "Vencido",
+        note: `Fecha prevista de recepción: ${date}`,
+      });
+    }
+
+    const ranked = signals.sort((a, b) => {
+      const rank = (level: OperationalSignal["level"]) => level === "Crítico" ? 0 : level === "Atención" ? 1 : 2;
+      return rank(a.level) - rank(b.level);
+    });
+    return {
+      signals: ranked.slice(0, 30),
+      source: "workspace",
+      productCount: products.length,
+      supplierCount: suppliers.length,
+      openOrders: orders.filter((order) => safeNumber(order.quantity) > safeNumber(order.acceptedQty ?? order.receivedQty)).length,
+    };
+  } catch {
+    return null;
+  }
+}
