@@ -19,7 +19,7 @@ const source = [
   block("customerDirectoryRows()", "renderCustomers()"),
   block("purchaseInvoiceSummary(order,invoices)", "registerPurchaseInvoice(id)"),
   block("financeSummary(sales,expenses,fromDate,toDate)", "openExpense(id)")
-].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.financeSummary=financeSummary;";
+].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.financeSummary=financeSummary;this.cashflowSummary=cashflowSummary;";
 
 const key = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today = key(new Date());
@@ -112,3 +112,20 @@ const futureFinance=context.financeSummary([{status:"completed",date:"2026-12-08
 assert.equal(futureFinance.revenue,0,"future-dated sales must not be reported as actual revenue");
 assert.equal(futureFinance.operatingExpenses,0,"future-dated expenses must not be reported in a closed period");
 console.log("STOCKPULSE logic tests passed: demand, customer and business pulse, supplier invoice reconciliation and finance P&L.");
+
+const cash = context.cashflowSummary([
+ {date:"2026-12-01",direction:"Entrada",amount:120,status:"Confirmado"},
+ {date:"2026-12-02",direction:"Salida",amount:45,status:"Confirmado"},
+ {date:"2026-12-03",direction:"Entrada",amount:80,status:"Pendiente"},
+ {date:"2026-12-04",direction:"Salida",amount:25,status:"Pendiente"},
+ {date:"2026-12-08",direction:"Entrada",amount:999,status:"Confirmado"}
+],"2026-12-01","2026-12-07");
+assert.equal(cash.count,4,"treasury summary must respect the selected date range");
+assert.equal(cash.inflows,120,"only confirmed inflows count as settled cash");
+assert.equal(cash.outflows,45,"only confirmed outflows count as settled cash");
+assert.equal(cash.net,75,"net settled movement is inflows less outflows");
+assert.equal(cash.pendingIn,80,"pending inflows must remain separate from settled cash");
+assert.equal(cash.pendingOut,25,"pending outflows must remain separate from settled cash");
+assert.equal(cash.confirmed,2);
+assert.equal(cash.pending,2);
+console.log("STOCKPULSE treasury regression tests passed: confirmed cash movements, pending separation and date boundaries.");
