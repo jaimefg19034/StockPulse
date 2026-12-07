@@ -27,9 +27,10 @@ Deno.serve(async req=>{
    const {data:snapshot,error:snapErr}=await db.from("workspace_snapshots").select("payload").eq("organization_id",orgId).maybeSingle();if(snapErr)throw snapErr;
    if(!snapshot?.payload){await db.from("automation_runs").update({status:"failed",finished_at:new Date().toISOString(),error_summary:"No cloud workspace snapshot"}).eq("organization_id",orgId).eq("id",activeRun.id);currentRun=null;summary.push({organization_id:orgId,skipped:"no cloud workspace snapshot"});continue}
    const payload=snapshot.payload,products=Array.isArray(payload.products)?payload.products:[],suppliers=Array.isArray(payload.suppliers)?payload.suppliers:[],orders=Array.isArray(payload.purchaseOrders)?payload.purchaseOrders:[],settings=payload.automationSettings||{};
-   const enabled={replenishment:settings.replenishment!==false,lateOrders:settings.lateOrders!==false,supplierRisk:settings.supplierRisk!==false,excessStock:settings.excessStock!==false};
+   const enabled={replenishment:settings.replenishment!==false,lateOrders:settings.lateOrders!==false,supplierRisk:settings.supplierRisk!==false,excessStock:settings.excessStock!==false,dataQuality:settings.dataQuality!==false};
    const supplierByName=new Map<string,any>(suppliers.map((s:any):[string,any]=>[String(s.name||"").trim().toLowerCase(),s]));
-   const {data:openTasks,error:taskErr}=await db.from("automation_tasks").select("task_type,evidence,status").eq("organization_id",orgId).in("status",["pending","approved","in_progress"]);if(taskErr)throw taskErr;
+   const dedupeSince=new Date(Date.now()-7*86400000).toISOString();
+   const {data:openTasks,error:taskErr}=await db.from("automation_tasks").select("task_type,evidence,status,created_at").eq("organization_id",orgId).gte("created_at",dedupeSince).limit(500);if(taskErr)throw taskErr;
    const exists=(type:string,key:string)=>!!(openTasks||[]).find((t:any)=>t.task_type===type&&String(t.evidence?.local_key||"")===key);
    const tasks:any[]=[];let scanned=0;
    for(const p of products){
@@ -42,6 +43,7 @@ Deno.serve(async req=>{
     if(enabled.excessStock&&daily>0&&cover>90&&!exists("excess_stock",localKey)){
      tasks.push({organization_id:orgId,run_id:activeRun.id,task_type:"excess_stock",entity_type:"product",entity_id:null,title:"Revisar exceso de inventario · "+sku,evidence:{local_key:localKey,sku,product_name:p.name||sku,stock,daily_demand:daily,coverage_days:cover,inventory_value:stock*n(p.cost)},proposed_action:{action:"review_replenishment_parameters",approval_required:true},priority:"normal",status:"pending",idempotency_key:day+":excess:"+localKey});
     }
+    if(enabled.dataQuality){const missing:string[]=[];if(!supplier)missing.push("valid_supplier");if(!(n(p.lead??supplier?.lead)>0))missing.push("lead_time");if(missing.length&&!exists("data_quality",localKey)){tasks.push({organization_id:orgId,run_id:activeRun.id,task_type:"data_quality",entity_type:"product",entity_id:null,title:"Completar ficha operativa · "+sku,evidence:{local_key:localKey,sku,product_name:p.name||sku,missing_fields:missing,source:"workspace_snapshot"},proposed_action:{action:"complete_product_data",fields:missing,approval_required:true},priority:"normal",status:"pending",idempotency_key:day+":data-quality:"+localKey});}}
    }
    if(enabled.supplierRisk)for(const supplier of suppliers){
     const reliability=n(supplier.reliability),ordersCount=n(supplier.orders),late=n(supplier.late),localKey=String(supplier.id??supplier.name);
