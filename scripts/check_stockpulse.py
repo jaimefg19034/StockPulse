@@ -54,6 +54,7 @@ with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
 external_scripts = [
     ROOT / "prototype" / "stockpulse" / "saas.js",
     ROOT / "prototype" / "stockpulse" / "forecast.js",
+    ROOT / "prototype" / "stockpulse" / "services.js",
 ]
 for script_path in external_scripts:
     if not script_path.exists():
@@ -90,7 +91,7 @@ for migration in migrations:
         raise SystemExit("Unbalanced PL/pgSQL dollar quote in " + migration.name)
     if any(line in ("as $", "$;") for line in sql.splitlines()):
         raise SystemExit("Invalid single-dollar function delimiter in " + migration.name)
-required_browser = ["workspace_snapshots", "create_organization", "set_organization_member_role", "save_workspace_snapshot", "run-automations", "create-checkout-session", "send-supplier-email", "stockpulse_business_type", "business_type", "update_organization_profile", "saasCompleteSignup", "ensureOrganizationFromMetadata"]
+required_browser = ["customers", "serviceEngagements", "serviceStatuses", "renderServices", "projectForm", "workspace_snapshots", "create_organization", "set_organization_member_role", "save_workspace_snapshot", "run-automations", "create-checkout-session", "send-supplier-email", "stockpulse_business_type", "business_type", "update_organization_profile", "saasCompleteSignup", "ensureOrganizationFromMetadata"]
 missing_browser = [item for item in required_browser if item not in browser_scripts]
 if missing_browser:
     raise SystemExit("Missing SaaS browser integration markers: " + ", ".join(missing_browser))
