@@ -17,10 +17,11 @@ Run the SQL files in the Supabase SQL Editor or with Supabase CLI:
 - `supabase/migrations/202612070001_stockpulse_saas_core.sql`
 - `supabase/migrations/202612070002_cloud_workspace_and_members.sql`
 - `supabase/migrations/202612070003_snapshot_concurrency_control.sql`
+- `supabase/migrations/202612070004_organization_business_profiles.sql`
 
 Apply each exactly once to a new project. Review the SQL and run the test matrix in `supabase/tests/README.md` before using real customer data.
 
-The first migration creates organizations, memberships, warehouses, suppliers, products, per-warehouse balances, movement ledger, sales history, purchase orders, receipts, automation rules/runs/tasks, integrations, subscriptions and activity events. The second adds tenant-scoped cloud snapshots and role management. The third adds optimistic concurrency control for cloud snapshots. The third adds version-checked writes to prevent silent overwrites when multiple team members sync concurrently.
+The first migration creates organizations, memberships, warehouses, suppliers, products, per-warehouse balances, movement ledger, sales history, purchase orders, receipts, automation rules/runs/tasks, integrations, subscriptions and activity events. The second adds tenant-scoped cloud snapshots and role management. The third adds optimistic concurrency control for cloud snapshots. The third adds version-checked writes to prevent silent overwrites when multiple team members sync concurrently. The fourth stores each organization’s business type, validates it server-side during organization creation, and adds an owner/admin-only profile update RPC.
 
 ## 3. Configure local client connection
 
@@ -28,7 +29,7 @@ Open STOCKPULSE → SaaS & Conexiones. Enter:
 - Project URL: `https://<project-ref>.supabase.co`
 - Publishable/anon key: the public browser key from Project Settings → API.
 
-The key is stored in this browser only. It is not a service-role key. RLS is the security boundary. Create the first account, verify its email if requested, then create an organization. Upload local data explicitly after checking it.
+The key is stored in this browser only. It is not a service-role key. RLS is the security boundary. Create the first account and choose the company name and business type in the onboarding step. If email confirmation is enabled, verify the address and sign in; the company profile is retained in Supabase Auth metadata until the organization is created. The organization profile is then stored in the database and applied to the workspace modules. Existing users can create an organization with its type or update the active organization profile as an owner/admin. Upload local data explicitly after checking it.
 
 ## 4. Configure Edge Function secrets
 
@@ -101,3 +102,10 @@ Verify a sending domain with Resend and set `RESEND_API_KEY` and `FROM_EMAIL`. A
 - Forecasting is an explainable moving-average baseline with bounded trend adjustment, not a validated machine-learning model.
 - Stripe checkout and Resend email require secrets and external configuration.
 - Test multi-tenant isolation with at least two organizations and all five roles before inviting real companies.
+
+
+## 10. Organization onboarding and workspace profiles
+
+The signup flow captures the company name and one operating profile: services, professional services/consulting, physical retail, ecommerce, wholesale/distribution, manufacturing or other. Signup stores these values as Supabase Auth user metadata so the onboarding can resume after email confirmation. On first authenticated session, the client creates the organization through the validated `create_organization(name, slug, business_type)` RPC. The organization stores `business_type`; it is not inferred from the user's browser.
+
+Owners/admins can change the active organization's profile through `update_organization_profile`. The current browser workspace applies profile visibility and persists the profile in cloud snapshots. Service and professional-services profiles hide the physical inventory, purchasing, supplier and stock-demand modules; product businesses retain them. The current profile mapping is a first modularization step, not a complete feature-entitlement system. Apply migration 004 before testing this flow.
