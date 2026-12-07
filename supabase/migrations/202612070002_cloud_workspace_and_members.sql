@@ -38,7 +38,7 @@ begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
   select role into caller_role from public.organization_members
   where organization_id = _organization_id and user_id = auth.uid();
-  if caller_role not in ('owner','admin') then raise exception 'Admin permission required'; end if;
+  if caller_role is null or caller_role not in ('owner','admin') then raise exception 'Admin permission required'; end if;
   if _role = 'owner' then raise exception 'Owner role transfer requires a separate verified process'; end if;
   if caller_role = 'admin' and _role = 'admin' then raise exception 'Only an owner can grant admin role'; end if;
   update public.organization_members set role = _role
