@@ -17,7 +17,7 @@ type LegacySupplier = {
   orders?: number; late?: number;
 };
 type LegacyOrder = {
-  id?: string | number; orderRef?: string; sku?: string; supplier?: string;
+  id?: string | number; orderRef?: string; sku?: string; productName?: string; supplier?: string;
   expectedDate?: string; quantity?: number; receivedQty?: number; acceptedQty?: number;
   status?: string;
 };
