@@ -1,23 +1,25 @@
 # STOCKPULSE — Product specification and build plan
 
 ## Product promise
-Turn stock and sales exports into clear, explainable purchasing decisions. STOCKPULSE is a decision-support layer, not a replacement ERP.
+Turn operational data into prioritized, explainable work. STOCKPULSE helps an operations or purchasing manager detect exceptions, understand their impact, choose a next action, approve consequential actions and verify the outcome. It is an operations intelligence and exception-automation layer, not a replacement ERP.
 
 ## Demo status
-The first prototype is a local, browser-only demo with fictional data. It does not connect to stores, suppliers, accounting, POS or ecommerce systems. It does not place orders or claim AI-powered forecasts.
+The browser prototype uses fictional seed data and localStorage. It includes local automation rules and a human-review queue. The Supabase SaaS foundation exists in code but is not connected to a provisioned live project; migrations, Edge Functions, secrets, email and billing are not deployed/configured. It does not autonomously send supplier emails or dispatch purchase orders. Forecasting is a transparent baseline, not validated AI/ML.
 
 ## Primary user
-Owner/operator of a small product business with physical stock, limited time, and inventory data in spreadsheets or a basic system.
+Purchasing or operations manager at a wholesaler, distributor or multi-SKU product business that relies on spreadsheets or a lightweight system, manages supplier lead times and partial deliveries, and needs to reduce avoidable exceptions and manual follow-up.
 
 ## MVP navigation
-1. **Command centre:** stock value, SKUs at risk, excess stock, recommendations waiting for review.
-2. **Inventory:** searchable/filterable SKU list, stock level, daily demand, cover days, lead time, reorder point and status.
-3. **Buy plan:** prioritized suggested orders with reason, quantity, supplier and estimated value; approve/edit/dismiss; export draft CSV.
-4. **Suppliers:** lead time and reliability notes (demo data only).
-5. **Insights:** demand trend, dead stock, inventory health, cash tied up.
-6. **Scenario simulator:** interactive what-if analysis for demand changes and supplier delays, with per-SKU risk and reorder cost impact. It is an assumption-based simulation, not a forecast.
-7. **Activity timeline:** local audit trail for stock adjustments, product/supplier changes, CSV imports and purchase-plan reviews.
-8. **Data desk:** sample CSV download, CSV import with quoted-field parsing and row validation, export, reset demo.
+1. **Command centre:** prioritized exceptions, urgent decisions, automation queue and operational health; inventory KPIs are secondary.
+2. **Automations:** transparent rules for replenishment risk, overdue deliveries, supplier risk, excess stock and incomplete product data; task history, human review and follow-up drafts.
+3. **Buy plan / Centro de compras:** recommendations through approved purchase orders and partial receipts.
+4. **Suppliers:** delivery performance, supplier data quality, contact details and open issues.
+5. **Sales / Demand Intelligence:** demand inputs and transparent forecast assumptions.
+6. **Insights:** operational outcomes and trends, with source and date window.
+7. **Inventory:** searchable SKU-level stock, movements, coverage and adjustments as supporting operational data.
+8. **Data desk:** spreadsheet mapping, preview, validation, import audit, export and reset demo.
+9. **Scenario simulator and map:** supporting tools, not the primary daily workflow.
+10. **SaaS & Conexiones:** organization, access and billing administration once configured.
 
 ## Functional requirements
 - All navigation and visible controls must work.
