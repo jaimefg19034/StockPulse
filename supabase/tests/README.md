@@ -88,3 +88,17 @@ These are required tests, not a claim that the live Supabase project has already
 These are required acceptance tests; they are not a claim that the live Supabase project has already been migrated or that the browser's local workspace has full real-time multi-user synchronization.
 
 - The accepted organization profile catalogue includes services, professional services, technology/software, retail, ecommerce, wholesale/distribution, manufacturing, hospitality, construction, healthcare/wellness and other.
+
+
+## Service project task acceptance tests
+
+- A task must belong to an existing service project; a task cannot be created against a missing project.
+- Validate title length, description length, owner length, allowed status and priority, valid start/due dates, and due date not earlier than start date.
+- New tasks inherit project title/customer references and default owner/due date where available; editing preserves task ID and creation timestamp.
+- Tasks can move among Por hacer, En curso, Bloqueada and Hecha; completion records `completedAt`, reopening clears it, and both transitions append activity history.
+- Project progress is calculated from completed tasks divided by all linked tasks; projects without tasks show 0/0 and 0% rather than implying completion.
+- Overdue unfinished tasks are surfaced ahead of later-due tasks; completed tasks are not marked overdue.
+- Search and status/priority filters operate together without deleting or mutating hidden records.
+- CSV export includes task, project, customer, responsible person, dates, status, priority and description.
+- A project with associated tasks cannot be deleted; existing tasks remain part of the workspace snapshot after reload and organization switching.
+- Responsible-person text is not treated as an authenticated user assignment; no notification or background scheduler is claimed.
