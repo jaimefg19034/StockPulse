@@ -350,3 +350,34 @@ export function readLegacyAutomation() {
     };
   } catch { return null; }
 }
+
+export type StockAdjustmentResult = { ok: true } | { ok: false; error: string };
+export function adjustLegacyStock(productId: string, nextStock: number, reason: string): StockAdjustmentResult {
+  try {
+    if (!Number.isFinite(nextStock) || nextStock < 0) return { ok:false, error:"El stock debe ser un número igual o superior a cero." };
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { ok:false, error:"No se ha encontrado un espacio de trabajo local guardado." };
+    const state = JSON.parse(raw) as LegacyState & { stockMovements?: Array<Record<string, unknown>>; history?: Array<Record<string, unknown>> };
+    if (!Array.isArray(state.products)) return { ok:false, error:"El inventario guardado no tiene un formato válido." };
+    const product = state.products.find((item)=>String(item.id ?? item.sku)===productId);
+    if (!product) return { ok:false, error:"No se encuentra el producto seleccionado." };
+    const before = safeNumber(product.stock);
+    const delta = nextStock - before;
+    if (Math.abs(delta) < 0.000001) return { ok:true };
+    product.stock = nextStock;
+    const now = new Date().toISOString();
+    state.stockMovements = Array.isArray(state.stockMovements) ? state.stockMovements : [];
+    state.stockMovements.push({
+      id:"mov_react_"+Date.now(), date:now, documentDate:isoToday(),
+      sku:String(product.sku || ""), name:String(product.name || ""),
+      type:delta>0?"manual_edit":"stock_out", before, after:nextStock, delta,
+      reason:reason.trim() || "Ajuste desde STOCKPULSE React", sourceRef:"REACT-LOCAL",
+    });
+    state.history = Array.isArray(state.history) ? state.history : [];
+    state.history.push({type:"react_stock_adjustment",name:String(product.name||product.sku||"Producto"),detail:before+" → "+nextStock+" · "+(reason.trim()||"Ajuste manual"),date:now});
+    window.localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+    return {ok:true};
+  } catch {
+    return {ok:false,error:"No se pudo guardar el ajuste en el almacenamiento local."};
+  }
+}
