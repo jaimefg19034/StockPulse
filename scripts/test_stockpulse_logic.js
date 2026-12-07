@@ -56,7 +56,6 @@ state.salesOrders = [
   {status:"cancelled",customer:"Otro",sku:"SKU-1",quantity:9,unitPrice:100,unitCost:4,date:today}
 ];
 const customers = context.customerDirectoryRows();
-console.log("Customer regression fixture:", JSON.stringify(customers));
 assert.equal(customers.length, 1, "customer names should be grouped case-insensitively and direct sales excluded");
 assert.equal(customers[0].orders, 2);
 assert.equal(customers[0].units, 3);
