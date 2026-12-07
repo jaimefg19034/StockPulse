@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#070b14">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css">
-<title>STOCKPULSE — Inventory intelligence</title>
+<title>STOCKPULSE — Operations Intelligence</title>
 <style>
 /* INVENTORY INTELLIGENCE — visual hierarchy
    Preserve the inventory snapshot panel's illuminated top edge. */
@@ -822,25 +822,36 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
  .side>.brand,.side>div{flex-shrink:0}
  .side>.sidebottom{margin-top:auto;padding-bottom:2px}
 }
+
+/* OPERATIONS-FIRST PRODUCT HIERARCHY */
+.brand small{letter-spacing:.18em}
+.nav-section-label{margin:12px 8px 2px;padding:12px 4px 5px;border-top:1px solid rgba(143,190,220,.12);color:#68839d;font-size:8px;letter-spacing:.2em;font-weight:850}
+.automation-overview{border-color:rgba(105,240,229,.32);background:linear-gradient(110deg,rgba(18,65,72,.5),rgba(10,25,42,.9) 72%);box-shadow:inset 0 1px rgba(255,255,255,.1),0 18px 42px rgba(0,0,0,.26),0 0 28px rgba(105,240,229,.05)}
+.automation-overview h2{font-size:15px}
+#view-overview>.hero h1{max-width:760px}
+#view-overview>.hero p{max-width:720px}
+#view-overview #alertCenter{border-color:rgba(255,196,122,.24)}
+@media(min-width:761px){.side{height:100vh;height:100dvh;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(105,240,229,.38) transparent}.side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-track{background:transparent}.side::-webkit-scrollbar-thumb{border-radius:8px;background:rgba(105,240,229,.3)}.side>.brand,.side>div{flex-shrink:0}.side>.sidebottom{margin-top:auto;padding-bottom:2px}}
 </style>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Saltar al contenido principal</a>
 <div class="shell">
 <aside class="side">
-<div class="brand"><div class="logo">S</div><div><b>STOCKPULSE</b><small>INVENTORY INTELLIGENCE</small></div></div>
-<div><div class="navlabel">WORKSPACE</div><nav class="nav" id="nav" aria-label="Navegación principal">
+<div class="brand"><div class="logo">S</div><div><b>STOCKPULSE</b><small>OPERATIONS INTELLIGENCE</small></div></div>
+<div><div class="navlabel">OPERACIONES</div><nav class="nav" id="nav" aria-label="Navegación principal">
 <button class="active" data-view="overview" aria-controls="view-overview" aria-current="page"><span class="ico" aria-hidden="true">◈</span>Centro de mando</button>
-<button data-view="inventory" aria-controls="view-inventory"><span class="ico" aria-hidden="true">▦</span>Inventario</button>
+<button data-view="automations" aria-controls="view-automations"><span class="ico" aria-hidden="true">⌘</span>Automatizaciones</button>
 <button data-view="buy" aria-controls="view-buy"><span class="ico" aria-hidden="true">↗</span>Plan de compra</button>
 <button data-view="orders" aria-controls="view-orders"><span class="ico" aria-hidden="true">▣</span>Centro de compras</button>
-<button data-view="automations" aria-controls="view-automations"><span class="ico" aria-hidden="true">⌘</span>Automatizaciones</button>
-<button data-view="sales" aria-controls="view-sales"><span class="ico" aria-hidden="true">↗</span>Ventas</button>
 <button data-view="suppliers" aria-controls="view-suppliers"><span class="ico" aria-hidden="true">⌁</span>Proveedores</button>
+<button data-view="sales" aria-controls="view-sales"><span class="ico" aria-hidden="true">↗</span>Ventas</button>
 <button data-view="insights" aria-controls="view-insights"><span class="ico" aria-hidden="true">⌗</span>Insights</button>
-<button data-view="simulator" aria-controls="view-simulator"><span class="ico" aria-hidden="true">⌁</span>Simulador</button>
-<button data-view="data" aria-controls="view-data"><span class="ico" aria-hidden="true">▤</span>Data desk</button>
 <button data-view="forecast" aria-controls="view-forecast"><span class="ico" aria-hidden="true">◷</span>Demand intelligence</button>
+<div class="nav-section-label">DATOS Y CONFIGURACIÓN</div>
+<button data-view="inventory" aria-controls="view-inventory"><span class="ico" aria-hidden="true">▦</span>Inventario</button>
+<button data-view="data" aria-controls="view-data"><span class="ico" aria-hidden="true">▤</span>Data desk</button>
+<button data-view="simulator" aria-controls="view-simulator"><span class="ico" aria-hidden="true">⌁</span>Simulador</button>
 <button data-view="saas" aria-controls="view-saas"><span class="ico" aria-hidden="true">◎</span>SaaS & Conexiones</button>
 </nav></div>
 <div class="sidebottom"><div class="statusbox"><div class="statusline"><i class="dot"></i> MOTOR DE DECISIONES ACTIVO</div><p>Motor de reglas local · las acciones externas requieren conexión y aprobación. SaaS cloud pendiente de configurar.</p></div></div>
@@ -848,19 +859,10 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
 <main class="main" id="mainContent" tabindex="-1">
 <div class="topbar"><div class="crumb">Workspace <span style="color:#425a74">/</span> <b id="crumb">Centro de mando</b></div><div class="global-search" id="globalSearch"><label class="sr-only" for="globalSearchInput">Buscar productos, referencias y proveedores</label><span class="global-search-icon" aria-hidden="true">⌕</span><input id="globalSearchInput" type="search" role="combobox" aria-haspopup="listbox" aria-autocomplete="list" placeholder="Buscar producto, SKU o proveedor…" autocomplete="off" aria-controls="globalSearchResults" aria-expanded="false"><kbd>⌘ K</kbd><div class="global-search-results hidden" id="globalSearchResults" role="listbox" aria-label="Resultados de búsqueda"></div></div><div class="topright"><span class="demo" id="workspaceSourceBadge" title="Origen de los datos del espacio de trabajo">● INVENTARIO DEMO</span><button class="btn small ghost" id="resetDemoTop">↺ Reset</button><div class="avatar">SP</div></div></div>
 <section class="view active" id="view-overview">
-<div class="hero"><div><div class="eyebrow">Operational intelligence / 01</div><h1>Tu stock. Bajo control.</h1><p>Deja de adivinar qué comprar. Detecta riesgos, libera capital y convierte tus datos en decisiones claras.</p></div><div class="actions"><button class="btn ghost" id="exportOverview">↓ Exportar datos</button><button class="btn primary" id="quickAdd">＋ Añadir producto</button></div></div>
-<div class="intel-strip" id="dataQuality" aria-live="polite">
- <div class="intel-head"><div><span class="intel-kicker">DATA INTELLIGENCE</span><h2>Calidad de la señal</h2><p>Comprueba qué parte de tus decisiones está respaldada por historial importado.</p></div><span class="intel-state" id="dataQualityState">ANÁLISIS LOCAL</span></div>
- <div class="intel-stats">
-  <div class="intel-stat"><span>SKU CON HISTORIAL</span><b id="qualitySkuCoverage">—</b><small id="qualitySkuDetail">Sin historial importado</small></div>
-  <div class="intel-stat"><span>ÚLTIMO REGISTRO</span><b id="qualityLastSale">—</b><small id="qualityFreshness">Esperando datos de ventas</small></div>
-  <div class="intel-stat"><span>REFERENCIAS SIN VENTAS</span><b id="qualityNoSales">—</b><small>En los últimos 30 días observados</small></div>
- </div>
- <div class="intel-foot" id="qualityCaveat">Las recomendaciones demo usan datos ficticios. Importa ventas para sustituir la demanda estimada por datos observados.</div>
-</div>
-<div class="grid4" id="metrics"></div>
-<div class="panel alert-center" id="alertCenter" aria-live="polite"><div class="panelhead"><div><h2>Centro de alertas</h2><div class="sub">Incidencias operativas calculadas a partir del inventario y las fichas de proveedor</div></div><span class="pill neutral" id="alertCount">0 activas</span></div><div class="alert-list" id="alertList"></div><div class="alert-foot">Las alertas son reglas transparentes, no predicciones. Comprueba los datos antes de tomar decisiones de compra.</div></div>
+<div class="hero"><div><div class="eyebrow">Operational intelligence / 01</div><h1>Tu operación. Un paso por delante.</h1><p>Detecta incidencias antes de que cuesten dinero. Prioriza compras, anticipa retrasos y convierte cada señal operativa en una acción controlada.</p></div><div class="actions"><button class="btn ghost" id="exportOverview">↓ Exportar datos</button><button class="btn primary" data-go="automations">◎ Analizar operaciones</button></div></div>
 <div class="panel automation-overview" style="margin-bottom:15px"><div class="panelhead"><div><span class="future-kicker">04 / AUTOMATION CONTROL</span><h2>Automatización operativa</h2><div class="sub" id="overviewAutomationSummary">Ejecuta reglas para detectar reposiciones, entregas atrasadas y riesgos de proveedor.</div></div><div class="actions"><span class="pill neutral" id="overviewAutomationPending">0 tareas abiertas</span><button class="btn small primary" data-go="automations">Abrir centro de automatizaciones ↗</button></div></div></div>
+<div class="panel alert-center" id="alertCenter" aria-live="polite"><div class="panelhead"><div><h2>Centro de alertas</h2><div class="sub">Incidencias operativas calculadas a partir del inventario y las fichas de proveedor</div></div><span class="pill neutral" id="alertCount">0 activas</span></div><div class="alert-list" id="alertList"></div><div class="alert-foot">Las alertas son reglas transparentes, no predicciones. Comprueba los datos antes de tomar decisiones de compra.</div></div>
+
 <div class="future-grid" id="futureCommandDeck">
 <article class="panel future-panel radar-panel">
 <div class="panelhead"><div><span class="future-kicker">01 / INVENTORY RADAR</span><h2>Radar de exposición</h2><div class="sub">Cada punto representa un SKU · el núcleo indica mayor urgencia</div></div><span class="future-live"><i></i>SEÑAL LOCAL</span></div>
@@ -878,6 +880,17 @@ body:after{border-color:rgba(176,218,229,.06)!important;box-shadow:0 0 0 44px rg
 <div id="supplyPulseCanvas" class="supply-pulse-canvas"></div>
 <div class="supply-pulse-foot"><span>Las conexiones representan relaciones de suministro, no rutas geográficas.</span><button class="btn small ghost" data-ai-view="suppliers">Abrir red de proveedores ↗</button></div>
 </article>
+<div class="grid4" id="metrics"></div>
+<div class="intel-strip" id="dataQuality" aria-live="polite">
+ <div class="intel-head"><div><span class="intel-kicker">DATA INTELLIGENCE</span><h2>Calidad de la señal</h2><p>Comprueba qué parte de tus decisiones está respaldada por historial importado.</p></div><span class="intel-state" id="dataQualityState">ANÁLISIS LOCAL</span></div>
+ <div class="intel-stats">
+  <div class="intel-stat"><span>SKU CON HISTORIAL</span><b id="qualitySkuCoverage">—</b><small id="qualitySkuDetail">Sin historial importado</small></div>
+  <div class="intel-stat"><span>ÚLTIMO REGISTRO</span><b id="qualityLastSale">—</b><small id="qualityFreshness">Esperando datos de ventas</small></div>
+  <div class="intel-stat"><span>REFERENCIAS SIN VENTAS</span><b id="qualityNoSales">—</b><small>En los últimos 30 días observados</small></div>
+ </div>
+ <div class="intel-foot" id="qualityCaveat">Las recomendaciones demo usan datos ficticios. Importa ventas para sustituir la demanda estimada por datos observados.</div>
+</div>
+
 <div class="dashgrid">
 <div class="panel"><div class="panelhead"><div><h2>Ritmo de demanda</h2><div class="sub">Unidades vendidas · últimos 7 días (demo)</div></div><span class="pill neutral">TENDENCIA</span></div><div class="bars" id="salesBars"></div><div class="legend"><span><i></i>Unidades / día</span><span id="salesTotal"></span></div></div>
 <div class="panel"><div class="panelhead"><div><h2>Cola de decisiones</h2><div class="sub">Lo que necesita tu atención</div></div><span class="pill warn" id="queueCount">0 pendientes</span></div><div class="queue" id="queue"></div></div>
