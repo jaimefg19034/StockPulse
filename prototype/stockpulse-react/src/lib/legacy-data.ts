@@ -381,3 +381,23 @@ export function adjustLegacyStock(productId: string, nextStock: number, reason: 
     return {ok:false,error:"No se pudo guardar el ajuste en el almacenamiento local."};
   }
 }
+
+export type StockMovementRow = {
+  id: string; date: string; sku: string; name: string; type: string;
+  before: number; after: number; delta: number; reason: string; sourceRef: string;
+};
+export function readLegacyStockMovements(): StockMovementRow[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const state = JSON.parse(raw) as { stockMovements?: Array<Record<string, unknown>> };
+    if (!Array.isArray(state.stockMovements)) return [];
+    return state.stockMovements.slice().reverse().slice(0,200).map((movement,index)=>({
+      id:String(movement.id ?? index), date:String(movement.documentDate || movement.date || ""),
+      sku:String(movement.sku || "—"), name:String(movement.name || ""),
+      type:String(movement.type || "movement"), before:safeNumber(movement.before),
+      after:safeNumber(movement.after), delta:safeNumber(movement.delta),
+      reason:String(movement.reason || ""), sourceRef:String(movement.sourceRef || ""),
+    }));
+  } catch { return []; }
+}
