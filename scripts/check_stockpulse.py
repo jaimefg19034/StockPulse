@@ -81,7 +81,7 @@ profile_migration = migration_dir / "202612070004_organization_business_profiles
 if not profile_migration.exists():
     raise SystemExit("Missing organization business profile migration")
 profile_sql = profile_migration.read_text(encoding="utf-8")
-for marker in ["business_type", "create_organization", "update_organization_profile", "professional_services", "wholesale_distribution"]:
+for marker in ["business_type", "create_organization", "update_organization_profile", "professional_services", "technology_software", "wholesale_distribution", "hospitality", "construction", "healthcare_wellness"]:
     if marker not in profile_sql:
         raise SystemExit("Missing organization profile migration marker: " + marker)
 for migration in migrations:
