@@ -26,3 +26,16 @@ npm run build
 3. Do not label demo data as live operational data.
 4. Switch the existing Vercel project root only after feature parity and build verification.
 5. The React workspace is currently an interactive design foundation; secondary modules are migration placeholders and are not yet feature-complete.
+
+
+## Estado real de la migración (7 de diciembre de 2026)
+
+- **Centro de mando:** interfaz React funcional con filtros, selección de señales y lectura de métricas.
+- **Puente de datos:** lee el almacenamiento local heredado `stockpulse_demo_v1` en el mismo navegador/origen. Actualiza la vista periódicamente.
+- **Radar de inventario:** primera vista de módulo migrada a React, con tabla de existencias, entrantes, consumo, plazo, cobertura, alertas y valoración orientativa.
+- **Solo lectura:** la vista React de inventario todavía no escribe cambios. Los flujos de edición, movimientos, compras y recepciones siguen en la aplicación clásica.
+- **Módulos restantes:** automatizaciones, plan de compra, centro de compras, proveedores, ventas, insights, previsión, Data Desk, simulador y SaaS/conexiones todavía no tienen paridad funcional en React.
+- **Persistencia:** el puente usa localStorage. No representa una conexión cloud, multiusuario, Supabase ni ERP.
+- **Despliegue:** esta carpeta no se ha establecido todavía como raíz del proyecto Vercel existente.
+
+La migración se considera completa por módulo únicamente cuando la vista React conserva sus reglas, validaciones, operaciones de escritura, persistencia, estados de error y pruebas de regresión. Una pantalla visual no cuenta como paridad funcional.
