@@ -8,8 +8,8 @@ alter table public.organizations
 alter table public.organizations
   add constraint organizations_business_type_check
   check (business_type in (
-    'services','professional_services','retail','ecommerce',
-    'wholesale_distribution','manufacturing','other'
+    'services','professional_services','technology_software','retail','ecommerce',
+    'wholesale_distribution','manufacturing','hospitality','construction','healthcare_wellness','other'
   ));
 
 -- Replace the original two-argument RPC: organization creation now requires
@@ -36,8 +36,8 @@ begin
     raise exception 'Invalid organization slug';
   end if;
   if _business_type not in (
-    'services','professional_services','retail','ecommerce',
-    'wholesale_distribution','manufacturing','other'
+    'services','professional_services','technology_software','retail','ecommerce',
+    'wholesale_distribution','manufacturing','hospitality','construction','healthcare_wellness','other'
   ) then
     raise exception 'Invalid business type';
   end if;
