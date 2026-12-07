@@ -32,7 +32,10 @@ npm run build
 
 - **Centro de mando:** interfaz React funcional con filtros, selección de señales y lectura de métricas.
 - **Puente de datos:** lee el almacenamiento local heredado `stockpulse_demo_v1` en el mismo navegador/origen. Actualiza la vista periódicamente.
-- **Radar de inventario:** primera vista de módulo migrada a React, con tabla de existencias, entrantes, consumo, plazo, cobertura, alertas y valoración orientativa.
+- **Radar de inventario:** vista React de lectura con existencias, entrantes, consumo, plazo, cobertura, alertas y valoración orientativa.
+- **Proveedores:** vista React de lectura con fiabilidad, plazo, volumen de pedidos y retrasos registrados.
+- **Centro de compras:** vista React de lectura con pedidos, unidades recibidas/pendientes y detección de pedidos vencidos.
+- **Plan de compra:** cálculo orientativo de reposición por consumo, plazo, stock y entradas pendientes; no emite órdenes.
 - **Solo lectura:** la vista React de inventario todavía no escribe cambios. Los flujos de edición, movimientos, compras y recepciones siguen en la aplicación clásica.
 - **Módulos restantes:** automatizaciones, plan de compra, centro de compras, proveedores, ventas, insights, previsión, Data Desk, simulador y SaaS/conexiones todavía no tienen paridad funcional en React.
 - **Persistencia:** el puente usa localStorage. No representa una conexión cloud, multiusuario, Supabase ni ERP.
