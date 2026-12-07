@@ -62,7 +62,7 @@ for script_path in external_scripts:
     subprocess.run(["node", "--check", str(script_path)], check=True)
 
 browser_scripts = "\n".join(path.read_text(encoding="utf-8") for path in external_scripts)
-service_task_required = ["serviceProfileTypes", "function renderServiceOverview()", "serviceOverviewPanel", "svcOverviewKpis", "svcOverviewActions", "Controla tus proyectos.", "serviceTasks", "taskStatuses", "taskPriorities", "function taskForm(projectId,taskId)", "function toggleTask(id)", "function deleteTask(id)", "svcTaskRows", "data-add-task", "data-edit-task", "data-task-toggle", "data-delete-task", "service_task_completed", "service_task_deleted", "completedAt"]
+service_task_required = ["serviceProfileTypes", "function renderServiceOverview()", "configureProfile=app.configureBusinessProfile", "serviceOverviewPanel", "svcOverviewKpis", "svcOverviewActions", "Controla tus proyectos.", "serviceTasks", "taskStatuses", "taskPriorities", "function taskForm(projectId,taskId)", "function toggleTask(id)", "function deleteTask(id)", "svcTaskRows", "data-add-task", "data-edit-task", "data-task-toggle", "data-delete-task", "service_task_completed", "service_task_deleted", "completedAt"]
 service_economics_required = ["function createProjectCost(projectId)", "function projectEconomicsSummary(project,invoices,expenses,movements)", "svcProjectEconomicsRows", "data-add-cost", "service_project_cost_added", "projectTitle", "projectId"]
 missing_service_economics = [item for item in service_economics_required if item not in browser_scripts]
 if missing_service_economics:
