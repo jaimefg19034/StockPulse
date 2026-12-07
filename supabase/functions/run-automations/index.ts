@@ -3,49 +3,61 @@ const json=(body:unknown,status=200)=>Response.json(body,{status});
 const n=(v:unknown)=>Number.isFinite(Number(v))?Number(v):0;
 Deno.serve(async req=>{
  if(req.method!=="POST")return new Response("Method not allowed",{status:405});
- const expected=Deno.env.get("AUTOMATION_CRON_SECRET");if(!expected||req.headers.get("x-cron-secret")!==expected)return json({error:"Unauthorized"},401);
+ const url=Deno.env.get("SUPABASE_URL")!,anon=Deno.env.get("SUPABASE_ANON_KEY")!,service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+ const db=createClient(url,service);let currentOrg:string|null=null,currentRun:string|null=null;
  try{
-  const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const {data:orgs,error:oe}=await db.from("organizations").select("id");if(oe)throw oe;
-  const summary:any[]=[];const now=new Date(),day=now.toISOString().slice(0,10),runKey="scheduled:"+day;
-  for(const org of orgs||[]){
-   const {data:snapshot,error:snapErr}=await db.from("workspace_snapshots").select("payload").eq("organization_id",org.id).maybeSingle();if(snapErr)throw snapErr;
-   if(!snapshot?.payload){summary.push({organization_id:org.id,skipped:"no cloud workspace snapshot"});continue}
-   const payload=snapshot.payload,products=Array.isArray(payload.products)?payload.products:[],suppliers=Array.isArray(payload.suppliers)?payload.suppliers:[],orders=Array.isArray(payload.purchaseOrders)?payload.purchaseOrders:[];
-   const {data:run,error:re}=await db.from("automation_runs").upsert({organization_id:org.id,status:"running",started_at:now.toISOString(),idempotency_key:runKey},{onConflict:"organization_id,idempotency_key",ignoreDuplicates:true}).select("id").maybeSingle();
-   if(re)throw re;if(!run){summary.push({organization_id:org.id,skipped:"already processed today"});continue}
+  const body=await req.json().catch(()=>({}));const cronSecret=Deno.env.get("AUTOMATION_CRON_SECRET");const isCron=!!cronSecret&&req.headers.get("x-cron-secret")===cronSecret;
+  let orgIds:string[]=[];let actorId:string|null=null;
+  if(isCron){const {data:orgs,error}=await db.from("organizations").select("id");if(error)throw error;orgIds=(orgs||[]).map((o:any)=>o.id)}
+  else{
+   const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");if(!token)throw new Error("Authentication required");
+   const auth=createClient(url,anon,{global:{headers:{Authorization:"Bearer "+token}}});const {data:{user},error:authError}=await auth.auth.getUser();if(authError||!user)throw new Error("Invalid session");actorId=user.id;
+   const orgId=String(body.organization_id||"");if(!orgId)throw new Error("Organization is required");
+   const {data:membership,error:memberError}=await db.from("organization_members").select("role").eq("organization_id",orgId).eq("user_id",user.id).maybeSingle();
+   if(memberError)throw memberError;if(!membership||!["owner","admin","manager","operator"].includes(membership.role))throw new Error("Insufficient organization permissions");
+   orgIds=[orgId];
+  }
+  const summary:any[]=[];const now=new Date(),day=now.toISOString().slice(0,10);
+  for(const orgId of orgIds){
+   currentOrg=orgId;const runKey=isCron?"scheduled:"+day:"manual:"+actorId+":"+Date.now();
+   const {data:run,error:re}=await db.from("automation_runs").upsert({organization_id:orgId,status:"running",started_at:now.toISOString(),idempotency_key:runKey},{onConflict:"organization_id,idempotency_key",ignoreDuplicates:true}).select("id").maybeSingle();
+   if(re)throw re;if(!run){summary.push({organization_id:orgId,skipped:"already processed"});continue}currentRun=run.id;
+   const {data:snapshot,error:snapErr}=await db.from("workspace_snapshots").select("payload").eq("organization_id",orgId).maybeSingle();if(snapErr)throw snapErr;
+   if(!snapshot?.payload){await db.from("automation_runs").update({status:"failed",finished_at:new Date().toISOString(),error_summary:"No cloud workspace snapshot"}).eq("organization_id",orgId).eq("id",run.id);currentRun=null;summary.push({organization_id:orgId,skipped:"no cloud workspace snapshot"});continue}
+   const payload=snapshot.payload,products=Array.isArray(payload.products)?payload.products:[],suppliers=Array.isArray(payload.suppliers)?payload.suppliers:[],orders=Array.isArray(payload.purchaseOrders)?payload.purchaseOrders:[],settings=payload.automationSettings||{};
+   const enabled={replenishment:settings.replenishment!==false,lateOrders:settings.lateOrders!==false,supplierRisk:settings.supplierRisk!==false,excessStock:settings.excessStock!==false};
    const supplierByName=new Map(suppliers.map((s:any)=>[String(s.name||"").trim().toLowerCase(),s]));
-   const {data:openTasks,error:taskErr}=await db.from("automation_tasks").select("task_type,evidence,status").eq("organization_id",org.id).in("status",["pending","approved","in_progress"]);if(taskErr)throw taskErr;
+   const {data:openTasks,error:taskErr}=await db.from("automation_tasks").select("task_type,evidence,status").eq("organization_id",orgId).in("status",["pending","approved","in_progress"]);if(taskErr)throw taskErr;
    const exists=(type:string,key:string)=>!!(openTasks||[]).find((t:any)=>t.task_type===type&&String(t.evidence?.local_key||"")===key);
    const tasks:any[]=[];let scanned=0;
    for(const p of products){
     scanned++;const sku=String(p.sku||"").trim(),localKey=String(p.id??sku);if(!sku)continue;
     const supplier=supplierByName.get(String(p.supplier||"").trim().toLowerCase());
     const stock=n(p.stock),incoming=n(p.incoming),daily=Math.max(0,n(p.daily)),lead=Math.max(0,n(p.lead??supplier?.lead)),buffer=Math.max(0,n(p.buffer)),cover=daily>0?stock/daily:Infinity,point=daily*(lead+buffer),qty=Math.max(0,Math.ceil(daily*(lead+buffer+7)-stock-incoming));
-    if((daily>0&&(cover<=lead||stock+incoming<=point))&&qty>0&&!exists("replenishment",localKey)){
-     tasks.push({organization_id:org.id,run_id:run.id,task_type:"replenishment",entity_type:"product",entity_id:null,title:"Revisar reposición · "+sku,evidence:{local_key:localKey,sku,product_name:p.name||sku,stock,incoming,daily_demand:daily,lead_time_days:lead,safety_buffer_days:buffer,coverage_days:Number.isFinite(cover)?cover:null,source:"workspace_snapshot"},proposed_action:{action:"prepare_purchase_order",quantity:qty,approval_required:true},priority:cover<=lead?"critical":"high",status:"pending",idempotency_key:day+":replenishment:"+localKey});
+    if(enabled.replenishment&&daily>0&&(cover<=lead||stock+incoming<=point)&&qty>0&&!exists("replenishment",localKey)){
+     tasks.push({organization_id:orgId,run_id:run.id,task_type:"replenishment",entity_type:"product",entity_id:null,title:"Revisar reposición · "+sku,evidence:{local_key:localKey,sku,product_name:p.name||sku,stock,incoming,daily_demand:daily,lead_time_days:lead,safety_buffer_days:buffer,coverage_days:Number.isFinite(cover)?cover:null,source:"workspace_snapshot"},proposed_action:{action:"prepare_purchase_order",quantity:qty,approval_required:true},priority:cover<=lead?"critical":"high",status:"pending",idempotency_key:day+":replenishment:"+localKey});
     }
-    if(daily>0&&cover>90&&!exists("excess_stock",localKey)){
-     tasks.push({organization_id:org.id,run_id:run.id,task_type:"excess_stock",entity_type:"product",entity_id:null,title:"Revisar exceso de inventario · "+sku,evidence:{local_key:localKey,sku,product_name:p.name||sku,stock,daily_demand:daily,coverage_days:cover,inventory_value:stock*n(p.cost)},proposed_action:{action:"review_replenishment_parameters",approval_required:true},priority:"normal",status:"pending",idempotency_key:day+":excess:"+localKey});
+    if(enabled.excessStock&&daily>0&&cover>90&&!exists("excess_stock",localKey)){
+     tasks.push({organization_id:orgId,run_id:run.id,task_type:"excess_stock",entity_type:"product",entity_id:null,title:"Revisar exceso de inventario · "+sku,evidence:{local_key:localKey,sku,product_name:p.name||sku,stock,daily_demand:daily,coverage_days:cover,inventory_value:stock*n(p.cost)},proposed_action:{action:"review_replenishment_parameters",approval_required:true},priority:"normal",status:"pending",idempotency_key:day+":excess:"+localKey});
     }
    }
-   for(const supplier of suppliers){
+   if(enabled.supplierRisk)for(const supplier of suppliers){
     const reliability=n(supplier.reliability),ordersCount=n(supplier.orders),late=n(supplier.late),localKey=String(supplier.id??supplier.name);
     if(ordersCount>=3&&reliability>0&&reliability<80&&!exists("supplier_declared_risk",localKey)){
-     tasks.push({organization_id:org.id,run_id:run.id,task_type:"supplier_declared_risk",entity_type:"supplier",entity_id:null,title:"Revisar fiabilidad de proveedor · "+String(supplier.name||"Proveedor"),evidence:{local_key:localKey,supplier_name:supplier.name,declared_reliability:reliability,orders:ordersCount,late_orders:late,metric_note:"Datos registrados en el espacio de trabajo; comprobar que son métricas observadas."},proposed_action:{action:"review_supplier_record",approval_required:true},priority:reliability<65?"high":"normal",status:"pending",idempotency_key:day+":supplier:"+localKey});
+     tasks.push({organization_id:orgId,run_id:run.id,task_type:"supplier_declared_risk",entity_type:"supplier",entity_id:null,title:"Revisar fiabilidad de proveedor · "+String(supplier.name||"Proveedor"),evidence:{local_key:localKey,supplier_name:supplier.name,declared_reliability:reliability,orders:ordersCount,late_orders:late,metric_note:"Datos registrados en el espacio de trabajo; comprobar que son métricas observadas."},proposed_action:{action:"review_supplier_record",approval_required:true},priority:reliability<65?"high":"normal",status:"pending",idempotency_key:day+":supplier:"+localKey});
     }
    }
-   for(const order of orders){
+   if(enabled.lateOrders)for(const order of orders){
     scanned++;const remaining=Math.max(0,n(order.quantity)-n(order.acceptedQty??order.receivedQty));const expectedDate=String(order.expectedDate||"").slice(0,10);const localKey=String(order.id??order.orderRef);
     if(remaining>0&&expectedDate&&expectedDate<day&&!exists("late_order_followup",localKey)){
      const supplier=supplierByName.get(String(order.supplier||"").trim().toLowerCase());const email=String(supplier?.contact||"").includes("@")?String(supplier.contact).trim():"";
-     tasks.push({organization_id:org.id,run_id:run.id,task_type:"late_order_followup",entity_type:"purchase_order",entity_id:null,title:"Seguimiento de entrega · "+String(order.orderRef||"Pedido"),evidence:{local_key:localKey,order_reference:order.orderRef,sku:order.sku,product_name:order.productName,supplier_name:order.supplier,supplier_email:email,expected_date:expectedDate,units_outstanding:remaining},proposed_action:{action:"draft_supplier_followup",approval_required:true,subject:"Seguimiento de entrega · "+String(order.orderRef||"Pedido"),body:"Hola,\n\nEstamos revisando el estado del pedido "+String(order.orderRef||"")+" previsto para el "+expectedDate+". ¿Podéis confirmarnos la nueva fecha estimada de entrega y si existe alguna incidencia?\n\nGracias."},priority:"high",status:"pending",idempotency_key:day+":late:"+localKey});
+     tasks.push({organization_id:orgId,run_id:run.id,task_type:"late_order_followup",entity_type:"purchase_order",entity_id:null,title:"Seguimiento de entrega · "+String(order.orderRef||"Pedido"),evidence:{local_key:localKey,order_reference:order.orderRef,sku:order.sku,product_name:order.productName,supplier_name:order.supplier,supplier_email:email,expected_date:expectedDate,units_outstanding:remaining},proposed_action:{action:"draft_supplier_followup",approval_required:true,subject:"Seguimiento de entrega · "+String(order.orderRef||"Pedido"),body:"Hola,\n\nEstamos revisando el estado del pedido "+String(order.orderRef||"")+" previsto para el "+expectedDate+". ¿Podéis confirmarnos la nueva fecha estimada de entrega y si existe alguna incidencia?\n\nGracias."},priority:"high",status:"pending",idempotency_key:day+":late:"+localKey});
     }
    }
    let created=0;if(tasks.length){const {data:inserted,error:ie}=await db.from("automation_tasks").upsert(tasks,{onConflict:"organization_id,idempotency_key",ignoreDuplicates:true}).select("id");if(ie)throw ie;created=inserted?.length||0}
-   const {error:ue}=await db.from("automation_runs").update({status:"succeeded",finished_at:new Date().toISOString(),scanned_count:scanned,created_task_count:created}).eq("organization_id",org.id).eq("id",run.id);if(ue)throw ue;
-   summary.push({organization_id:org.id,scanned,created});
+   const {error:ue}=await db.from("automation_runs").update({status:"succeeded",finished_at:new Date().toISOString(),scanned_count:scanned,created_task_count:created}).eq("organization_id",orgId).eq("id",run.id);if(ue)throw ue;currentRun=null;
+   summary.push({organization_id:orgId,scanned,created,enabled});
   }
   return json({ok:true,organizations:summary.length,summary});
- }catch(e){console.error("STOCKPULSE automation scheduler:",e);return json({error:e instanceof Error?e.message:"Unexpected error"},500)}
+ }catch(e){if(currentOrg&&currentRun)await db.from("automation_runs").update({status:"failed",finished_at:new Date().toISOString(),error_summary:String(e instanceof Error?e.message:e).slice(0,500)}).eq("organization_id",currentOrg).eq("id",currentRun);console.error("STOCKPULSE automation scheduler:",e);return json({error:e instanceof Error?e.message:"Unexpected error"},500)}
 });
