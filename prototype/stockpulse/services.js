@@ -71,6 +71,7 @@ view.addEventListener("click",e=>{const x=e.target.closest("[data-edit-customer]
 document.getElementById("svcAddCustomer").onclick=()=>customerForm();document.getElementById("svcAddCustomer2").onclick=()=>customerForm();document.getElementById("svcAddProject").onclick=()=>projectForm();
 ["svcCustomerSearch","svcProjectSearch"].forEach(id=>document.getElementById(id).addEventListener("input",render));document.getElementById("svcProjectFilter").addEventListener("change",render);
 document.getElementById("svcExport").onclick=()=>{const rows=[["Tipo","Nombre","Cliente","Responsable","Estado","Inicio","Entrega","Valor previsto EUR","Email","Teléfono","Segmento","Notas"],...state.customers.map(c=>["Cliente",c.name,"","","","","","",c.email,c.phone,c.segment,c.notes]),...state.serviceEngagements.map(p=>["Proyecto",p.title,p.customerName,p.owner,p.status,p.startDate,p.dueDate,p.value,"","","",p.notes])];app.download("stockpulse-clientes-proyectos.csv",app.csv(rows));app.toast("Cartera y proyectos exportados")};
+document.getElementById("modalForm").addEventListener("submit",render);
 const replace=app.replaceState.bind(app);app.replaceState=next=>{replace(next);state=app.getState();state.customers=Array.isArray(state.customers)?state.customers:[];state.serviceEngagements=Array.isArray(state.serviceEngagements)?state.serviceEngagements:[];render()};
 navButton.addEventListener("click",render);render();
 })();
