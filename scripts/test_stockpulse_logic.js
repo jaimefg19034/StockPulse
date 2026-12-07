@@ -20,7 +20,7 @@ const source = [
   block("purchaseInvoiceSummary(order,invoices)", "registerPurchaseInvoice(id)"),
   block("financeSummary(sales,expenses,fromDate,toDate)", "openExpense(id)"),
   block("cashLinkRecords()", "openCashMovement(id)")
-].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.financeSummary=financeSummary;this.cashflowSummary=cashflowSummary;this.cashLinkRecords=cashLinkRecords;this.cashLinkSettledAmount=cashLinkSettledAmount;this.cashLinkPaidAmount=cashLinkPaidAmount;this.cashLinkPendingAmount=cashLinkPendingAmount;this.openFinancialBalances=openFinancialBalances;";
+].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.financeSummary=financeSummary;this.cashflowSummary=cashflowSummary;this.cashLinkRecords=cashLinkRecords;this.cashLinkSettledAmount=cashLinkSettledAmount;this.cashLinkedToRecord=cashLinkedToRecord;this.cashLinkPaidAmount=cashLinkPaidAmount;this.cashLinkPendingAmount=cashLinkPendingAmount;this.openFinancialBalances=openFinancialBalances;";
 
 const key = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today = key(new Date());
@@ -145,6 +145,9 @@ assert.equal(links.find(x=>x.type==="sale").amount,50);
 assert.equal(context.cashLinkSettledAmount("sale","S1"),25,"pending and confirmed movements reserve the linked amount to prevent duplicate collection");
 assert.equal(context.cashLinkSettledAmount("invoice","I1"),10);
 assert.equal(context.cashLinkSettledAmount("expense","E1"),0);
+assert.equal(context.cashLinkedToRecord("sale","S1").length,2,"financial source records with any linked cash movement must be protected from unsafe edits");
+assert.equal(context.cashLinkedToRecord("invoice","I1").length,1);
+assert.equal(context.cashLinkedToRecord("expense","E1").length,0);
 console.log("STOCKPULSE integration tests passed: treasury links to sales, supplier invoices and operating expenses.");
 state.cashMovements=[
  {id:"C1",linkedType:"sale",linkedId:"S1",amount:20,status:"Confirmado"},
