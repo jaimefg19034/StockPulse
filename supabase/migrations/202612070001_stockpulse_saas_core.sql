@@ -320,10 +320,10 @@ do $$
 declare t text;
 begin
   foreach t in array array['suppliers','products','stock_movements','sales_history','purchase_orders','purchase_order_lines','purchase_order_receipts','automation_rules','automation_runs','automation_tasks'] loop
-    execute format('create policy "%I members read" on public.%I for select to authenticated using (public.is_org_member(organization_id))', t, t);
-    execute format('create policy "%I operators insert" on public.%I for insert to authenticated with check (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[]))', t, t);
-    execute format('create policy "%I operators update" on public.%I for update to authenticated using (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[])) with check (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[]))', t, t);
-    execute format('create policy "%I managers delete" on public.%I for delete to authenticated using (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'']::public.organization_role[]))', t, t);
+    execute format('create policy %I on public.%I for select to authenticated using (public.is_org_member(organization_id))', t || ' members read', t);
+    execute format('create policy %I on public.%I for insert to authenticated with check (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[]))', t || ' operators insert', t);
+    execute format('create policy %I on public.%I for update to authenticated using (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[])) with check (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'',''operator'']::public.organization_role[]))', t || ' operators update', t);
+    execute format('create policy %I on public.%I for delete to authenticated using (public.has_org_role(organization_id, array[''owner'',''admin'',''manager'']::public.organization_role[]))', t || ' managers delete', t);
   end loop;
 end $$;
 
