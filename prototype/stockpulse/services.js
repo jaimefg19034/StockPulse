@@ -34,7 +34,7 @@ function render(){
  const economics=projects.map(p=>{
   const invoices=state.serviceInvoices.filter(i=>String(i.projectId)===String(p.id)&&i.status!=="Anulada"),invoiceIds=new Set(invoices.map(i=>String(i.id))),issued=invoices.reduce((n,i)=>n+Math.max(0,Number(i.amount)||0),0);
   const movements=(state.cashMovements||[]).filter(m=>m.linkedType==="service_invoice"&&invoiceIds.has(String(m.linkedId))),collected=movements.filter(m=>m.status==="Confirmado").reduce((n,m)=>n+Math.max(0,Number(m.amount)||0),0),pending=movements.filter(m=>m.status==="Pendiente").reduce((n,m)=>n+Math.max(0,Number(m.amount)||0),0);
-  const costs=state.operatingExpenses.filter(x=>String(x.projectId)===String(p.id)).reduce((n,x)=>n+Math.max(0,Number(x.amount)||0),0),outstanding=Math.max(0,issued-collected);
+  const costs=state.operatingExpenses.filter(x=>String(x.projectId)===String(p.id)).reduce((n,x)=>n+Math.max(0,Number(x.amount)||0),0),outstanding=Math.max(0,issued-collected-pending);
   return '<tr><td><b>'+esc(p.title)+'</b><br><small>'+esc(p.customerName)+'</small></td><td>'+money(p.value)+'</td><td>'+money(issued)+'</td><td>'+money(collected)+'</td><td>'+money(costs)+'</td><td><b>'+money(issued-costs)+'</b></td><td>'+money(outstanding)+(pending>0?'<br><small>'+money(pending)+' reservado</small>':'')+'</td></tr>';
  });
  document.getElementById("svcProjectEconomicsRows").innerHTML=economics.length?economics.join(""):'<tr><td colspan="7"><div class="empty">Crea un proyecto para empezar a controlar sus cifras.</div></td></tr>';
