@@ -96,7 +96,7 @@ Verify a sending domain with Resend and set `RESEND_API_KEY` and `FROM_EMAIL`. A
 ## 9. Current product boundaries
 
 - Cloud sync is an explicit versioned JSON snapshot per organization. It is not yet a full bidirectional sync of every normalized relational table.
-- Existing browser modules still operate on local workspace state. Downloading a cloud snapshot replaces that browser's local workspace after confirmation.
+- Existing browser modules still operate on local workspace state. Downloading a cloud snapshot replaces that browser's local workspace after confirmation. Service customers, projects and service invoices are stored in that same workspace snapshot; the browser initializes the new collections when opening older snapshots. Service invoices can be linked to partial treasury collections, but this remains an operational receivables register rather than fiscal invoicing or statutory accounting.
 - The scheduled automation worker uses the cloud snapshot, not an external ERP connector.
 - Excel/CSV import is available. Shopify, WooCommerce, Xero, QuickBooks, Slack and generic API connectors are roadmap items, not live integrations.
 - Forecasting is an explainable moving-average baseline with bounded trend adjustment, not a validated machine-learning model.
