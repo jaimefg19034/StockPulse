@@ -157,3 +157,9 @@ for each row execute function public.enforce_plan_feature_limits();
 revoke all on function public.get_organization_entitlements(uuid) from public, anon;
 grant execute on function public.get_organization_entitlements(uuid) to authenticated;
 revoke all on function public.enforce_plan_feature_limits() from public, anon, authenticated;
+
+-- Explicitly pin the new privileged routines after their definitions exist.
+alter function public.get_organization_entitlements(uuid)
+  set search_path = pg_catalog, public, auth, pg_temp;
+alter function public.enforce_plan_feature_limits()
+  set search_path = pg_catalog, public, auth, pg_temp;
