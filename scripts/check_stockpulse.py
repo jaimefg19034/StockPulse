@@ -246,6 +246,26 @@ for module_path in (entitlements_module, entitlements_test):
 if "reserve_automation_run_usage" not in cloud_source or "evaluateAutomationUsageReservation" not in cloud_source:
     raise SystemExit("Cloud automation scheduler must reserve server-side usage before task insertion")
 
+member_permissions_migration = migration_dir / "202612080010_member_permissions.sql"
+if not member_permissions_migration.exists():
+    raise SystemExit("Missing granular member permissions migration")
+member_permissions_sql = member_permissions_migration.read_text(encoding="utf-8")
+for marker in (
+    "organization_member_permission_overrides",
+    "organization_permission_events",
+    "role_can_hold_permission",
+    "role_default_permission",
+    "has_org_permission_for_user",
+    "has_org_permission",
+    "get_organization_member_permissions",
+    "set_organization_member_permission",
+    "as restrictive",
+    "Administrative member permissions cannot be overridden",
+    "This permission exceeds the target member role ceiling",
+):
+    if marker not in member_permissions_sql:
+        raise SystemExit("Missing granular member permission safeguard: " + marker)
+
 profile_migration = migration_dir / "202612070004_organization_business_profiles.sql"
 if not profile_migration.exists():
     raise SystemExit("Missing organization business profile migration")
@@ -259,7 +279,7 @@ for migration in migrations:
         raise SystemExit("Unbalanced PL/pgSQL dollar quote in " + migration.name)
     if any(line in ("as $", "$;") for line in sql.splitlines()):
         raise SystemExit("Invalid single-dollar function delimiter in " + migration.name)
-required_browser = ["customers", "serviceEngagements", "serviceInvoices", "createServiceInvoice", "voidServiceInvoice", "service_invoice", "Registrar cobro", "function render()", "projectForm", "workspace_snapshots", "create_organization", "set_organization_member_role", "save_workspace_snapshot", "run-automations", "create-checkout-session", "send-supplier-email", "decide_automation_task", "refreshAutomationAudit", "saasAutomationAudit", "reconcileCloudExecution", "reconcile_automation_action_execution", "data-execution-reconcile-sent", "automation_execution_reconciled_sent", "get_automation_usage_summary", "saasAutomationUsage", "refreshAutomationUsage", "stockpulse_business_type", "business_type", "update_organization_profile", "saasCompleteSignup", "ensureOrganizationFromMetadata"]
+required_browser = ["customers", "serviceEngagements", "serviceInvoices", "createServiceInvoice", "voidServiceInvoice", "service_invoice", "Registrar cobro", "function render()", "projectForm", "workspace_snapshots", "create_organization", "set_organization_member_role", "save_workspace_snapshot", "run-automations", "create-checkout-session", "send-supplier-email", "decide_automation_task", "refreshAutomationAudit", "saasAutomationAudit", "reconcileCloudExecution", "reconcile_automation_action_execution", "data-execution-reconcile-sent", "automation_execution_reconciled_sent", "get_automation_usage_summary", "saasAutomationUsage", "refreshAutomationUsage", "stockpulse_business_type", "business_type", "update_organization_profile", "saasCompleteSignup", "ensureOrganizationFromMetadata", "saasPermissionPanel", "saasPermissionMember", "saasPermissionEditor", "get_organization_member_permissions", "set_organization_member_permission", "MEMBER_PERMISSION_CEILINGS", "data-member-permission"]
 missing_browser = [item for item in required_browser if item not in browser_scripts]
 if missing_browser:
     raise SystemExit("Missing SaaS browser integration markers: " + ", ".join(missing_browser))
