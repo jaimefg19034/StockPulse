@@ -175,11 +175,10 @@ assert.equal(context.cashLinkedToRecord("invoice","I1").length,1);
 assert.equal(context.cashLinkedToRecord("service_invoice","SI1").length,0);
 assert.equal(context.cashLinkedToRecord("expense","E1").length,0);
 console.log("STOCKPULSE integration tests passed: treasury links to sales, supplier invoices and operating expenses.");
-assert.ok(serviceSource.includes('data-overview-task="'+esc(x.title)+'"')===false || serviceSource.includes('data-overview-task="'),"service overview task actions must carry a search target");
 assert.ok(serviceSource.includes('data-overview-invoice="')&&serviceSource.includes('data-overview-task="'),"service overview must expose distinct task and invoice deep-link attributes");
 assert.ok(serviceSource.includes('input.dispatchEvent(new Event("input",{bubbles:true}))'),"service overview deep links must apply their search filter before navigating");
 assert.ok(serviceSource.includes('navButton.click()'),"service overview deep links must navigate into the service workspace");
-assert.ok(serviceSource.includes('taskQuery)).sort'),"service task search must filter the target task by title and related context");
+assert.ok(serviceSource.includes("includes(taskQuery))).sort"),"service task search must filter the target task by title and related context");
 
 
 const originalServiceTasks=state.serviceTasks,originalServiceEngagements=state.serviceEngagements,originalServiceInvoices=state.serviceInvoices;
