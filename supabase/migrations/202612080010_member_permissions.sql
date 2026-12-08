@@ -298,8 +298,8 @@ begin
       r.tablename,
       r.cmd,
       case when r.cmd in ('SELECT','UPDATE','DELETE')
-        then format('using (public.has_org_permission(organization_id,%L))',r.permission_key)
-        else format('with check (public.has_org_permission(organization_id,%L))',r.permission_key)
+        then format('using (public.has_org_permission(%I,%L))',case when r.tablename='organizations' then 'id' else 'organization_id' end,r.permission_key)
+        else format('with check (public.has_org_permission(%I,%L))',case when r.tablename='organizations' then 'id' else 'organization_id' end,r.permission_key)
       end
     );
   end loop;
