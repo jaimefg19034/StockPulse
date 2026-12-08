@@ -42,6 +42,9 @@ assert.doesNotMatch(browserClient, /SUPABASE_SERVICE_ROLE_KEY|service_role/i, "s
 assert.equal(migrations.length, 20, "the connected project's documented baseline currently contains 20 migrations");
 assert.match(deployment, /27 public tables, all with RLS enabled/i);
 assert.match(deployment, /26 active SECURITY DEFINER functions/i);
+assert.match(deployment, /authenticated[^\n]*21 application tables/i);
+assert.match(deployment, /six internal[^\n]*no direct browser grants/i);
+assert.match(deployment, /anon has no grants/i);
 for (const migration of migrations) {
   assert.ok(deployment.includes(migration), `deployment runbook must list migration ${migration}`);
 }
