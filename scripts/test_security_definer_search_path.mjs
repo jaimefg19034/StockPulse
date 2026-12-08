@@ -6,6 +6,7 @@ const migration = readFileSync(
   "utf8",
 ) + readFileSync(
   "supabase/migrations/202612080008_plan_feature_entitlements.sql",
+  "supabase/migrations/202612080009_command_center_summary.sql",
   "utf8",
 );
 const sourceFiles = [
@@ -44,8 +45,8 @@ for (const path of sourceFiles) {
 }
 assert.equal(
   privilegedFunctions.size,
-  20,
-  "expected all 20 distinct SECURITY DEFINER function signatures, including overloads",
+  21,
+  "expected all 21 distinct SECURITY DEFINER function signatures, including overloads",
 );
 
 for (const [identity, { name, argumentTypes }] of privilegedFunctions) {
@@ -56,4 +57,4 @@ for (const [identity, { name, argumentTypes }] of privilegedFunctions) {
   );
   assert.match(migration, statement, `missing hardened search_path for public.${identity}`);
 }
-console.log("All 20 SECURITY DEFINER function signatures are hardened.");
+console.log("All 21 SECURITY DEFINER function signatures are hardened.");
