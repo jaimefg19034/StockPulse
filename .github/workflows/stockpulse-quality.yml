@@ -24,6 +24,7 @@ on:
       - "scripts/test_automation_reconciliation.mjs"
       - "scripts/test_automation_entitlements.mjs"
       - "scripts/test_automation_origin.mjs"
+      - "scripts/test_organization_seat_entitlements.mjs"
       - "supabase/**"
       - ".github/workflows/stockpulse-quality.yml"
 
@@ -66,6 +67,8 @@ jobs:
         run: node scripts/test_automation_entitlements.mjs
       - name: Run automation origin policy regression tests
         run: node scripts/test_automation_origin.mjs
+      - name: Run organization seat entitlement regression tests
+        run: node scripts/test_organization_seat_entitlements.mjs
       - name: Type-check Supabase Edge Functions
         run: deno check --no-lock supabase/functions/invite-member/index.ts supabase/functions/create-checkout-session/index.ts supabase/functions/create-portal-session/index.ts supabase/functions/send-supplier-email/index.ts supabase/functions/stripe-webhook/index.ts supabase/functions/run-automations/index.ts
 
