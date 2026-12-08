@@ -194,6 +194,9 @@ const serviceSource = fs.readFileSync("prototype/stockpulse/services.js", "utf8"
 const economicsStart = serviceSource.indexOf("function projectEconomicsSummary(");
 const economicsEnd = serviceSource.indexOf("\nfunction render()", economicsStart);
 assert.ok(economicsStart >= 0 && economicsEnd > economicsStart, "project economics helper should be present and independently testable");
+assert.ok(serviceSource.includes("<th>Por confirmar</th><th>Saldo abierto</th>"), "service invoice table should separate pending reservations from open receivables");
+assert.ok(serviceSource.includes("remaining=Math.max(0,Number(inv.amount||0)-paid)"), "service invoice balance should subtract confirmed payments only");
+assert.ok(serviceSource.includes("'<td>'+money(pending)+'</td><td><b>'+money(remaining)+'</b></td>'"), "service invoice table should show pending reservations and open balance separately");
 const economicsContext = {};
 vm.createContext(economicsContext);
 vm.runInContext(serviceSource.slice(economicsStart, economicsEnd) + "\nthis.projectEconomicsSummary=projectEconomicsSummary;", economicsContext);
