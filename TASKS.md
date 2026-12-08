@@ -519,4 +519,7 @@
 - [x] Keep the compact top-four queue but disclose the total signal count and visible subset in the summary.
 - [x] Add regression coverage for six simultaneous service signals, oldest-first ordering within the same severity, top-four rendering and invalid dates.
 - [x] CI #573 passed on head `00c2bea5f5cf369f78e63e566dbd19f6007f08a7`: static checks, all connected regression suites, deployment contracts, Deno type-check and React + TypeScript build. Run: https://github.com/jaimefg19034/StockPulse/actions/runs/48165647486.
+- [x] Add an accessible “Mostrar todas / Mostrar menos” control so operators can inspect the complete ranked queue without leaving the command centre; the collapsed view remains limited to four items.
+- [x] Add regression coverage for expand/collapse state, total item count, accessible `aria-expanded` state and full-list rendering.
+- [x] CI #576 passed on head `673f17e1178550b8be779ecc9f9b3ecb7a60f661`: static checks, all business/service/automation regression suites, deployment contracts, Deno type-check and React + TypeScript build. Run: https://github.com/jaimefg19034/StockPulse/actions/runs/48165882809.
 - No production deploy, PR merge, automatic customer reminder or provider email was performed.
