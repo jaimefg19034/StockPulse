@@ -272,6 +272,7 @@ for required_permission_migration in (
     "202612080013_reharden_replaced_privileged_rpcs.sql",
     "202612080014_foreign_key_indexes.sql",
     "202612080015_permission_audit_foreign_key_indexes.sql",
+    "202612080016_member_permission_audit_reader.sql",
 ):
     if not (migration_dir / required_permission_migration).exists():
         raise SystemExit("Missing granular permission enforcement migration: " + required_permission_migration)
@@ -289,7 +290,7 @@ for migration in migrations:
         raise SystemExit("Unbalanced PL/pgSQL dollar quote in " + migration.name)
     if any(line in ("as $", "$;") for line in sql.splitlines()):
         raise SystemExit("Invalid single-dollar function delimiter in " + migration.name)
-required_browser = ["customers", "serviceEngagements", "serviceInvoices", "createServiceInvoice", "voidServiceInvoice", "service_invoice", "Registrar cobro", "function render()", "projectForm", "workspace_snapshots", "create_organization", "set_organization_member_role", "save_workspace_snapshot", "run-automations", "create-checkout-session", "send-supplier-email", "decide_automation_task", "refreshAutomationAudit", "saasAutomationAudit", "reconcileCloudExecution", "reconcile_automation_action_execution", "data-execution-reconcile-sent", "automation_execution_reconciled_sent", "get_automation_usage_summary", "saasAutomationUsage", "refreshAutomationUsage", "stockpulse_business_type", "business_type", "update_organization_profile", "saasCompleteSignup", "ensureOrganizationFromMetadata", "saasPermissionPanel", "saasPermissionMember", "saasPermissionEditor", "get_organization_member_permissions", "set_organization_member_permission", "MEMBER_PERMISSION_CEILINGS", "data-member-permission"]
+required_browser = ["customers", "serviceEngagements", "serviceInvoices", "createServiceInvoice", "voidServiceInvoice", "service_invoice", "Registrar cobro", "function render()", "projectForm", "workspace_snapshots", "create_organization", "set_organization_member_role", "save_workspace_snapshot", "run-automations", "create-checkout-session", "send-supplier-email", "decide_automation_task", "refreshAutomationAudit", "saasAutomationAudit", "reconcileCloudExecution", "reconcile_automation_action_execution", "data-execution-reconcile-sent", "automation_execution_reconciled_sent", "get_automation_usage_summary", "saasAutomationUsage", "refreshAutomationUsage", "stockpulse_business_type", "business_type", "update_organization_profile", "saasCompleteSignup", "ensureOrganizationFromMetadata", "saasPermissionPanel", "saasPermissionMember", "saasPermissionEditor", "get_organization_member_permissions", "set_organization_member_permission", "get_organization_permission_events", "saasPermissionAudit", "MEMBER_PERMISSION_CEILINGS", "data-member-permission"]
 missing_browser = [item for item in required_browser if item not in browser_scripts]
 if missing_browser:
     raise SystemExit("Missing SaaS browser integration markers: " + ", ".join(missing_browser))
