@@ -1,4 +1,5 @@
 import { buildExecutionIdempotencyKey, classifyProviderOutcome, isExecutionRetryBlocked } from "./execution-policy.mjs";
+import { evaluateAutomationAction } from "../_shared/automation-actions.mjs";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors=(origin:string)=>({
@@ -39,15 +40,22 @@ Deno.serve(async req=>{
   const {data:membership,error:membershipError}=await admin.from("organization_members")
    .select("role").eq("organization_id",organization_id).eq("user_id",user.id).maybeSingle();
   if(membershipError)throw membershipError;
-  if(!membership||!["owner","admin","manager","operator"].includes(membership.role))
+  if(!membership)
    throw new Error("Insufficient organization permissions");
 
   const {data:task,error:taskError}=await admin.from("automation_tasks")
    .select("id,task_type,status,evidence,proposed_action,title")
    .eq("organization_id",organization_id).eq("id",task_id).single();
   if(taskError)throw taskError;
-  if(task.status!=="approved"||task.task_type!=="late_order_followup")
-   throw new Error("Only an approved late-delivery follow-up task can send an email");
+  const {data:approval,error:approvalError}=await admin.from("automation_task_decisions")
+   .select("id,decision").eq("organization_id",organization_id).eq("task_id",task_id)
+   .eq("decision","approved").maybeSingle();
+  if(approvalError)throw approvalError;
+  const authorization=evaluateAutomationAction({
+   actionType:"send_supplier_email",taskType:task.task_type,role:membership.role,
+   taskStatus:task.status,hasApprovedDecision:Boolean(approval?.id)
+  });
+  if(!authorization.allowed)throw new Error(authorization.reason);
 
   const supplierEmail=String(task.evidence?.supplier_email||"").trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supplierEmail))
