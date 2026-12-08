@@ -158,7 +158,7 @@ async function refreshMemberPermissionEditor(members){
  if(!active()||!["owner","admin"].includes(role)){panel.hidden=true;return}
  panel.hidden=false;
  const editable=(members||[]).filter(m=>!["owner","admin"].includes(m.role));
- if(!editable.length){select.innerHTML="";editor.innerHTML='<div class="saas-empty">No hay miembros con permisos delegables. Los accesos de owner y admin están protegidos.</div>';return}
+ if(!editable.length){select.innerHTML="";editor.innerHTML='<div class="saas-empty">No hay miembros con permisos delegables. Los accesos de owner y admin están protegidos.</div>';await refreshMemberPermissionAudit();return}
  const prior=select.value;
  select.innerHTML=editable.map(m=>'<option value="'+safe(m.user_id)+'">'+safe(m.user_id===user.id?(user.email||"Tu usuario"):"Usuario "+m.user_id.slice(0,8))+" · "+safe(m.role)+'</option>').join("");
  if(editable.some(m=>m.user_id===prior))select.value=prior;
