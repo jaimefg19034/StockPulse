@@ -102,12 +102,12 @@ async function refreshPlanEntitlements(){
   ["Automatizaciones básicas",features.basic_automations],
   ["Inteligencia de demanda",features.demand_intelligence],
   ["Multi-almacén",features.multi_warehouse],
-  ["Integraciones avanzadas",features.advanced_integrations],
+  ["Permiso para conexiones avanzadas",features.advanced_integrations],
   ["Multiempresa",features.multi_company]
  ];
  const list=items.map(([label,enabled])=>'<span class="saas-status '+(enabled?"good":"warn")+'">'+safe(label)+": "+(enabled?"Incluido":"No incluido")+"</span>").join(" · ");
  const warehouseLimit=Number(limits.max_warehouses||0),warehouseUsage=Number(usage.warehouses||0);
- el.innerHTML="<b>Capacidades reales · "+safe(String(data.plan_key||"trial").toUpperCase())+"</b><div style='margin-top:8px;line-height:2'>"+list+"</div><small>Almacenes: "+warehouseUsage+" / "+warehouseLimit+". Los límites se validan en el servidor; multiempresa permanece desactivado hasta completar su arquitectura.</small>";
+ el.innerHTML="<b>Capacidades reales · "+safe(String(data.plan_key||"trial").toUpperCase())+"</b><div style='margin-top:8px;line-height:2'>"+list+"</div><small>Almacenes: "+warehouseUsage+" / "+warehouseLimit+". Los límites se validan en el servidor. El permiso no significa que un conector externo ya esté desplegado; multiempresa permanece desactivado.</small>";
 }
 async function refreshBilling(){await refreshAutomationUsage();await refreshPlanEntitlements();const el=$("saasBillingStatus");if(!el)return;if(!active()||!["owner","admin"].includes(role)){billingReady=false;el.textContent="SOLO OWNER / ADMIN";el.className="saas-status";$("saasBillingPortal").disabled=true;return}const {data,error}=await client.from("organization_subscriptions").select("plan_key,status,provider_customer_id").eq("organization_id",activeOrg.id).maybeSingle();if(error){billingReady=false;el.textContent="BILLING SIN CONFIGURAR";el.className="saas-status warn";return}if(!data){billingReady=false;el.textContent="SIN SUSCRIPCIÓN";el.className="saas-status warn";$("saasBillingPortal").disabled=true;return}el.textContent=(data.plan_key||"trial").toUpperCase()+" · "+(data.status||"unknown").toUpperCase();el.className="saas-status "+(["active","trialing"].includes(data.status)?"good":"warn");billingReady=!!data.provider_customer_id;$("saasBillingPortal").disabled=!billingReady}
 async function updateMemberRole(memberId,newRole){if(!["viewer","operator","manager","admin"].includes(newRole))throw Error("Rol no válido");const {error}=await client.rpc("set_organization_member_role",{_organization_id:activeOrg.id,_member_user_id:memberId,_role:newRole});if(error)throw error;await refreshMembers()}
