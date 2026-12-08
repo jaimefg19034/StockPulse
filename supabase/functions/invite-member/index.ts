@@ -99,7 +99,7 @@ Deno.serve(async req=>{
    }
   }
   const message=e instanceof Error?e.message:"Unexpected error";
-  const status=/member limit reached|already a member/i.test(message)?409:400;
+  const status=/member limit reached|already a member|invitation for this email is already in progress/i.test(message)?409:400;
   return json({error:message},status,headers);
  }
 });
