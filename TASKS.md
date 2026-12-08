@@ -531,3 +531,12 @@
 - [x] Keep overdue and upcoming classification, owner/customer, due date and status visible in the overview.
 - [x] Add regression guards for task/invoice target attributes, filter application and navigation wiring.
 - [ ] Browser QA: verify overview deep links on desktop and mobile, including repeated task titles and invoices with similar numbers.
+
+
+## Service task lifecycle — 8 December 2026
+- [x] Add an explicit blocking reason to service tasks; require a meaningful explanation before saving the `Bloqueada` state.
+- [x] Show the blocking reason in the task list and service command-centre action row; include it in task search.
+- [x] Record status transitions in the local activity history with previous and next states; clear stale blocking context when a task is completed or reopened.
+- [x] Add static regression assertions for the required reason, transition history, overview visibility and cleanup.
+- [ ] Run the complete GitHub Actions quality gate and perform browser QA for blocked → in progress → completed → reopened transitions, keyboard use and mobile layout.
+- The activity history remains browser-local and is not an immutable multi-user audit log.
