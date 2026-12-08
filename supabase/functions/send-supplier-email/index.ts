@@ -16,7 +16,10 @@ const sha256=async(value:string)=>{
 
 Deno.serve(async req=>{
  const appUrl=Deno.env.get("APP_BASE_URL")||"",origin=req.headers.get("origin")||"";
- const headers=cors(appUrl||origin);
+ const allowedOrigin=appUrl?new URL(appUrl).origin:"";
+ const originAllowed=!origin||!!allowedOrigin&&origin===allowedOrigin;
+ const headers=cors(origin&&originAllowed?origin:allowedOrigin||"null");
+ if(!originAllowed)return json({error:"Origin not allowed"},403,headers);
  if(req.method==="OPTIONS")return new Response("ok",{headers});
  if(req.method!=="POST")return json({error:"Method not allowed"},405,headers);
 
