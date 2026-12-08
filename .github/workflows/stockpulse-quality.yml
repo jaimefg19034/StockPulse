@@ -14,6 +14,7 @@ on:
       - "scripts/test_security_definer_search_path.mjs"
       - "scripts/test_plan_feature_entitlements.mjs"
       - "scripts/test_command_center_summary.mjs"
+      - "scripts/test_member_permissions.mjs"
       - "supabase/**"
       - ".github/workflows/stockpulse-quality.yml"
   pull_request:
@@ -31,6 +32,7 @@ on:
       - "scripts/test_security_definer_search_path.mjs"
       - "scripts/test_plan_feature_entitlements.mjs"
       - "scripts/test_command_center_summary.mjs"
+      - "scripts/test_member_permissions.mjs"
       - "supabase/**"
       - ".github/workflows/stockpulse-quality.yml"
 
@@ -81,6 +83,8 @@ jobs:
         run: node scripts/test_plan_feature_entitlements.mjs
       - name: Run command center summary regression tests
         run: node scripts/test_command_center_summary.mjs
+      - name: Run granular member permission regression tests
+        run: node scripts/test_member_permissions.mjs
       - name: Type-check Supabase Edge Functions
         run: deno check --no-lock supabase/functions/invite-member/index.ts supabase/functions/create-checkout-session/index.ts supabase/functions/create-portal-session/index.ts supabase/functions/send-supplier-email/index.ts supabase/functions/stripe-webhook/index.ts supabase/functions/run-automations/index.ts
 
