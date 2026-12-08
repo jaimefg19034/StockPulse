@@ -187,6 +187,11 @@ assert.ok(serviceSource.includes('t.status==="Bloqueada"?(t.blockedReason||"Moti
 assert.ok(serviceSource.includes('t.blockedReason=""'),"completing or reopening a task must clear stale blocking context");
 assert.ok(serviceSource.includes('(x.blockedReason?\'<br><small>\'+esc(x.blockedReason)'),"the service overview must expose the reason a task is blocked");
 assert.ok(serviceSource.includes('(t.blockedReason||"")'),"blocked reasons must be searchable from the task workspace");
+assert.ok(serviceSource.includes('state.serviceTasks.forEach(task=>{if(String(task.projectId)===pid){task.projectTitle=title;task.customerName=customer.name;task.customerId=customer.id||""}}'),"renaming a project or changing its customer must synchronize linked task context");
+assert.ok(serviceSource.includes('state.serviceInvoices.forEach(invoice=>{if(String(invoice.projectId)===pid){invoice.projectTitle=title;invoice.customerName=customer.name;invoice.customerId=customer.id||""}}'),"project edits must synchronize linked service invoice context");
+assert.ok(serviceSource.includes('state.operatingExpenses.forEach(expense=>{if(String(expense.projectId)===pid){expense.projectTitle=title;expense.customerName=customer.name;expense.customerId=customer.id||""}}'),"project edits must synchronize linked project-cost context");
+assert.ok(serviceSource.includes('state.serviceTasks.forEach(task=>{if(String(task.projectId)===pid){task.customerName=name;task.customerId=row.id}}'),"customer renames must propagate to tasks linked through their project");
+assert.ok(serviceSource.includes('customerId:project.customerId||"",customerName:project.customerName,source:"service_project_cost"'),"new project costs must retain the customer relationship");
 
 
 const originalServiceTasks=state.serviceTasks,originalServiceEngagements=state.serviceEngagements,originalServiceInvoices=state.serviceInvoices;
