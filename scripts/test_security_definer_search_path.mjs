@@ -24,6 +24,7 @@ const sourceFiles = [
   "supabase/migrations/202612080006_organization_seat_entitlements.sql",
   "supabase/migrations/202612080008_plan_feature_entitlements.sql",
   "supabase/migrations/202612080009_command_center_summary.sql",
+  "supabase/migrations/202612080010_member_permissions.sql",
 ];
 
 assert.match(
@@ -48,8 +49,8 @@ for (const path of sourceFiles) {
 }
 assert.equal(
   privilegedFunctions.size,
-  21,
-  "expected all 21 distinct SECURITY DEFINER function signatures, including overloads",
+  25,
+  "expected all 25 distinct SECURITY DEFINER function signatures, including overloads",
 );
 
 for (const [identity, { name, argumentTypes }] of privilegedFunctions) {
@@ -60,4 +61,4 @@ for (const [identity, { name, argumentTypes }] of privilegedFunctions) {
   );
   assert.match(migration, statement, `missing hardened search_path for public.${identity}`);
 }
-console.log("All 21 SECURITY DEFINER function signatures are hardened.");
+console.log("All 25 SECURITY DEFINER function signatures are hardened.");
