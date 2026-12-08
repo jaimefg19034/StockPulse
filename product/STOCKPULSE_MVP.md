@@ -263,3 +263,11 @@ Verificación realizada con fixtures sintéticos dentro de transacciones reverti
 Las 25 funciones SECURITY DEFINER activas tienen search_path fijado a `pg_catalog, public, auth, pg_temp`. Se añadieron índices para las 23 claves foráneas que carecían de cobertura. El linter ya no informa claves foráneas sin índice; conserva avisos por funciones SECURITY DEFINER expuestas a authenticated, correspondientes a RPCs deliberados que contienen controles internos, y por índices todavía no utilizados porque la base está vacía.
 
 Pendiente antes de un piloto: pruebas completas con usuarios Auth reales y dos organizaciones, concurrencia de cuotas/invitaciones/claims, configurar el origen exacto `APP_BASE_URL`, completar secretos de proveedores y desplegar/probar Edge Functions. No se han enviado emails, iniciado pagos, desplegado funciones ni realizado un deploy de frontend.
+
+
+Verificación adicional de permisos y CI — 8 de diciembre de 2026:
+- Pruebas SQL con usuarios y organizaciones sintéticos dentro de transacciones revertidas: viewer solo consulta su organización; operator al que se revoca `inventory.manage` no puede actualizar productos ni registrar movimientos por RPC; viewer no puede consultar el historial de permisos; y admin no puede elevar a viewer por encima del techo de su rol.
+- La auditoría de permisos devuelve actor y miembro objetivo, con sus correos, y está limitada a owner/admin.
+- Supabase linter: cero incidencias críticas y cero claves foráneas sin índice. Persisten 18 avisos de SECURITY DEFINER expuestas a authenticated; son RPCs de aplicación con comprobaciones internas, pero deben revisarse individualmente antes de producción.
+- GitHub Actions CI #511 pasó en el code head `f88eedc61ee887f2049b12f65db63fc32a8bc21c`: static checks, pruebas de negocio y automatizaciones, regresión de permisos, auditoría de 26 SECURITY DEFINER, Deno type-check y build React + TypeScript. https://github.com/jaimefg19034/StockPulse/actions/runs/48146320415
+- Las Edge Functions siguen sin desplegarse: faltan el origen definitivo del frontend y secretos de proveedores. No se han enviado correos ni procesado pagos.
