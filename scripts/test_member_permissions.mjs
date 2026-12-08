@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 
 const migration = readFileSync("supabase/migrations/202612080010_member_permissions.sql","utf8");
 const enforcement = readFileSync("supabase/migrations/202612080011_member_permission_rpc_enforcement.sql","utf8");
+const auditReader = readFileSync("supabase/migrations/202612080016_member_permission_audit_reader.sql","utf8");
 const ui = readFileSync("prototype/stockpulse/saas.js","utf8");
 const html = readFileSync("prototype/stockpulse/index.html","utf8");
 
@@ -44,6 +45,8 @@ for (const marker of [
   "saasPermissionPanel",
   "saasPermissionMember",
   "saasPermissionEditor",
+  "saasPermissionAudit",
+  "get_organization_permission_events",
   "get_organization_member_permissions",
   "set_organization_member_permission",
   "MEMBER_PERMISSION_CEILINGS",
@@ -57,5 +60,8 @@ assert.match(ui,/set_organization_member_permission/);
 assert.match(html,/id="saasPermissionPanel"/);
 assert.match(html,/id="saasPermissionMember"/);
 assert.match(html,/id="saasPermissionEditor"/);
+assert.ok(auditReader.includes("get_organization_permission_events"));
+assert.ok(auditReader.includes("Only organization owners and admins can read permission audit events"));
+assert.ok(auditReader.includes("grant execute on function public.get_organization_permission_events(uuid,integer) to authenticated"));
 execFileSync("node",["--check","prototype/stockpulse/saas.js"],{stdio:"inherit"});
 console.log("Granular member permissions schema, RLS policy guards and SaaS UI checks passed.");
