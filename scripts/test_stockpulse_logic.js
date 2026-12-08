@@ -183,6 +183,8 @@ assert.ok(serviceSource.includes('name:"blockedReason",label:"Motivo del bloqueo
 assert.ok(serviceSource.includes('d.status==="Bloqueada"&&blockedReason.length<3'),"blocked tasks must not be saved without a meaningful reason");
 assert.ok(serviceSource.includes('type:"service_task_status_changed"'),"task status transitions must be recorded in the local activity history");
 assert.ok(serviceSource.includes('type:"Tarea bloqueada"'),"blocked tasks without a due date must still appear in the service command centre");
+assert.ok(serviceSource.includes('t.blockedReason=""'),"completing or reopening a task must clear stale blocking context");
+assert.ok(serviceSource.includes('(x.blockedReason?\'<br><small>\'+esc(x.blockedReason)'),"the service overview must expose the reason a task is blocked");
 assert.ok(serviceSource.includes('(t.blockedReason||"")'),"blocked reasons must be searchable from the task workspace");
 
 
