@@ -11,6 +11,7 @@ on:
       - "scripts/test_stockpulse_logic.js"
       - "scripts/test_automation_execution.mjs"
       - "scripts/test_automation_action_registry.mjs"
+      - "scripts/test_security_definer_search_path.mjs"
       - "supabase/**"
       - ".github/workflows/stockpulse-quality.yml"
   pull_request:
@@ -25,6 +26,7 @@ on:
       - "scripts/test_automation_entitlements.mjs"
       - "scripts/test_automation_origin.mjs"
       - "scripts/test_organization_seat_entitlements.mjs"
+      - "scripts/test_security_definer_search_path.mjs"
       - "supabase/**"
       - ".github/workflows/stockpulse-quality.yml"
 
@@ -69,6 +71,8 @@ jobs:
         run: node scripts/test_automation_origin.mjs
       - name: Run organization seat entitlement regression tests
         run: node scripts/test_organization_seat_entitlements.mjs
+      - name: Run SECURITY DEFINER search_path hardening regression tests
+        run: node scripts/test_security_definer_search_path.mjs
       - name: Type-check Supabase Edge Functions
         run: deno check --no-lock supabase/functions/invite-member/index.ts supabase/functions/create-checkout-session/index.ts supabase/functions/create-portal-session/index.ts supabase/functions/send-supplier-email/index.ts supabase/functions/stripe-webhook/index.ts supabase/functions/run-automations/index.ts
 
