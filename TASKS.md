@@ -460,3 +460,13 @@
 - [ ] Desplegar y probar Edge Functions con proveedores sandbox; no se han enviado emails ni iniciado cobros reales.
 - [ ] Revisar los 18 avisos del linter por funciones SECURITY DEFINER ejecutables por authenticated: son RPCs intencionadamente expuestos y protegidos por comprobaciones internas, pero deben revisarse individualmente antes de producción.
 - [x] Ejecutar CI de GitHub sobre el HEAD final después de incorporar las migraciones 010–016 y la interfaz de permisos. CI #511 pasó: https://github.com/jaimefg19034/StockPulse/actions/runs/48146320415 (static-quality, 26 funciones SECURITY DEFINER auditadas, regresión de permisos, Deno type-check y React build).
+
+
+## Robustez de scheduler y Data API — 8 de diciembre de 2026
+- [x] Corregir deduplicación de automatizaciones: las tareas activas siguen bloqueando duplicados aunque tengan más de siete días; las tareas cerradas mantienen una ventana de enfriamiento de siete días.
+- [x] Paginar las consultas de tareas activas/recientes en bloques de 500 para evitar perder cobertura por límites de filas de PostgREST.
+- [x] Añadir módulo puro y pruebas de regresión para estados pending/approved/in_progress, tareas cerradas recientes/antiguas, timestamps inválidos y aislamiento por tipo/local key.
+- [x] Añadir la suite de deduplicación al static gate y GitHub Actions.
+- [x] Verificar en PostgreSQL los permisos reales del Data API tras el cambio de Supabase de octubre de 2026: 21 tablas de aplicación con grants para authenticated, seis tablas internas sin grants directos y cero grants de tablas públicas a anon.
+- [x] Actualizar README y runbook de despliegue para reflejar el proyecto conectado, las 20 migraciones y las restricciones actuales; ya no describen falsamente que Supabase no existe.
+- [ ] Completar pruebas de concurrencia y matriz Auth real antes de invitar empresas.
