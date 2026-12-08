@@ -1352,8 +1352,18 @@ function renderCommandIntelligence(){
  const signals=[];
  state.products.forEach(p=>{const c=calc(p);if(c.status==="critical")signals.push({rank:0,id:p.id,name:p.name,title:"Riesgo de rotura",detail:"Cobertura "+num(c.cover)+" días frente a "+num(p.lead,0)+" días de suministro.",action:"Revisar compra",view:"buy"});else if(c.status==="reorder")signals.push({rank:1,id:p.id,name:p.name,title:"Punto de pedido alcanzado",detail:"Stock y entradas: "+num(p.stock+(p.incoming||0),0)+" uds. · umbral "+num(c.point,0)+".",action:"Preparar compra",view:"buy"});else if(c.status==="excess")signals.push({rank:2,id:p.id,name:p.name,title:"Capital inmovilizado",detail:num(c.cover)+" días de cobertura · "+money(p.stock*p.cost)+" a coste.",action:"Analizar capital",view:"insights"})});
  state.suppliers.forEach(s=>{const late=Number(s.orders)>0?Number(s.late)/Number(s.orders):0;if(Number(s.reliability)<85||late>=.2)signals.push({rank:1,name:s.name,title:"Fiabilidad de suministro a revisar",detail:num(s.reliability,0)+"% de fiabilidad declarada · "+num(s.late,0)+" retrasos.",action:"Ver proveedor",view:"suppliers",target:s.name})});
+ // Group overdue purchase-order lines by order reference: one business decision per order, not one alert per SKU line.
+ const overdueByOrder=new Map();
+ (state.purchaseOrders||[]).forEach(o=>{
+  const outstanding=orderOutstanding(o),due=String(o.expectedDate||"");
+  if(outstanding<=0||!due||due>=isoToday())return;
+  const key=String(o.orderRef||o.id||"").trim();if(!key)return;
+  const current=overdueByOrder.get(key)||{orderRef:key,supplier:o.supplier||"Proveedor sin identificar",dueDate:due,units:0,lines:0};
+  current.units+=outstanding;current.lines++;if(due<current.dueDate)current.dueDate=due;overdueByOrder.set(key,current);
+ });
+ overdueByOrder.forEach(o=>signals.push({rank:1,orderRef:o.orderRef,name:o.orderRef,title:"Entrega de compra atrasada",detail:o.supplier+" · "+num(o.units,0)+" unidades pendientes en "+o.lines+" líneas · fecha prometida "+o.dueDate+".",action:"Gestionar pedido",view:"orders"}));
  signals.sort((a,b)=>a.rank-b.rank);count.textContent=String(signals.length).padStart(2,"0");basis.textContent=state.salesHistory&&state.salesHistory.length?"Con historial importado":"Demanda demo / reglas declaradas";
- list.innerHTML=signals.length?signals.slice(0,4).map((x,i)=>'<div class="command-item" data-severity="'+(x.rank===0?"critical":x.rank===1?"warning":"normal")+'"><span class="command-index">0'+(i+1)+'</span><div class="command-copy"><b>'+escapeHTML(x.title)+' · '+escapeHTML(x.name)+'</b><small>'+escapeHTML(x.detail)+'</small></div><button class="btn small ghost" '+(x.id!==undefined?'data-ai-product="'+x.id+'"':'data-ai-supplier="'+escapeHTML(x.target||"")+'"')+' data-ai-view="'+x.view+'">'+x.action+' ↗</button></div>').join(""):'<div class="empty">No hay señales prioritarias. El inventario no presenta riesgos según las reglas actuales.</div>';
+ list.innerHTML=signals.length?signals.slice(0,4).map((x,i)=>{const target=x.id!==undefined?'data-ai-product="'+x.id+'"':x.orderRef?'data-ai-order="'+escapeHTML(x.orderRef)+'"':'data-ai-supplier="'+escapeHTML(x.target||"")+'"';return '<div class="command-item" data-severity="'+(x.rank===0?"critical":x.rank===1?"warning":"normal")+'"><span class="command-index">0'+(i+1)+'</span><div class="command-copy"><b>'+escapeHTML(x.title)+' · '+escapeHTML(x.name)+'</b><small>'+escapeHTML(x.detail)+'</small></div><button class="btn small ghost" '+target+' data-ai-view="'+x.view+'">'+x.action+' ↗</button></div>'}).join(""):'<div class="empty">No hay señales prioritarias. Con los datos actuales no se han detectado riesgos operativos.</div>';
 }
 function renderSupplyPulse(){
  const host=document.getElementById("supplyPulseCanvas");if(!host)return;
@@ -1819,6 +1829,7 @@ document.addEventListener("click",e=>{
  const action=e.target.closest("[data-ai-view]");
  if(action){
   if(action.dataset.aiProduct){showView("inventory");const p=state.products.find(x=>x.id===Number(action.dataset.aiProduct));if(p){document.getElementById("search").value=p.sku;renderInventory()}}
+  else if(action.dataset.aiOrder){showView("orders");const field=document.getElementById("purchaseSearch");if(field){field.value=action.dataset.aiOrder;renderPurchasing()}}
   else if(action.dataset.aiSupplier){showView("suppliers");const field=document.getElementById("supplierSearch");if(field){field.value=action.dataset.aiSupplier;renderSuppliers()}}
   else showView(action.dataset.aiView);
  }
