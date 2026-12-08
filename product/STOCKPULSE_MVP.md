@@ -304,3 +304,8 @@ Service tasks now require a meaningful blocking reason before they can be saved 
 ## Linked record consistency — 8 December 2026
 
 Project and customer names are denormalized into service tasks, invoices and direct-cost entries for readable tables and exports. Editing a project now propagates its current title and customer identity to linked tasks, service invoices and project costs using the stable project ID. Renaming a customer updates its linked projects and child records while retaining the customer ID as the relationship key; new direct project costs also store that ID. Regression assertions cover these propagation paths. Full PR CI and browser QA with populated cross-module records remain pending.
+
+
+## Exact task deep links — 8 December 2026
+
+The service command-centre now carries the stable task record ID in its task action instead of relying on the visible title. The task workspace search includes the record ID, so tasks with identical titles in different projects can be addressed independently. Invoice deep links already use the exact invoice ID. Regression assertions cover the ID-based task path; browser QA with duplicate task titles remains outstanding.
