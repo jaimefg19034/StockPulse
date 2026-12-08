@@ -299,3 +299,8 @@ The service-oriented overview's next-action table is actionable: selecting a tas
 ## Service task blocking and status history — 8 December 2026
 
 Service tasks now require a meaningful blocking reason before they can be saved as `Bloqueada`. The reason is visible in the task workspace and in the service overview action queue, and is searchable alongside the task title and project context. Editing a task records a status-change event with the previous and new state in the browser-local activity history. Completing or reopening a task clears any stale blocking reason. This history is a local workspace aid, not an immutable or multi-user audit log. Static regression assertions have been added; the full GitHub Actions quality gate and desktop/mobile browser QA remain outstanding.
+
+
+## Linked record consistency — 8 December 2026
+
+Project and customer names are denormalized into service tasks, invoices and direct-cost entries for readable tables and exports. Editing a project now propagates its current title and customer identity to linked tasks, service invoices and project costs using the stable project ID. Renaming a customer updates its linked projects and child records while retaining the customer ID as the relationship key; new direct project costs also store that ID. Regression assertions cover these propagation paths. Full PR CI and browser QA with populated cross-module records remain pending.
