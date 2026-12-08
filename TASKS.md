@@ -549,3 +549,10 @@
 - [x] Add static regression assertions for all linked-record synchronization paths.
 - [ ] Run the complete PR quality gate and browser QA with a project containing multiple tasks, invoices, partial collections and costs; verify that renaming project/customer leaves every module consistent.
 - Existing records without customer IDs continue to synchronize through their stable project ID where available.
+
+
+## Exact service task navigation — 8 December 2026
+- [x] Change command-centre task links to carry the stable task ID rather than the visible title.
+- [x] Include task IDs in the workspace search so a deep link resolves to one record even when several tasks share the same title.
+- [x] Add regression assertions for ID-based navigation and exact search support.
+- [ ] Browser QA: create two tasks with identical titles in different projects and verify each command-centre link opens only its intended record.
