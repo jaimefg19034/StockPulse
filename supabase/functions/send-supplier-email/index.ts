@@ -59,7 +59,7 @@ Deno.serve(async req=>{
   // The shared engine validates authorization, the versioned action contract,
   // risk metadata and replay prerequisites before any provider side effect.
   const idempotencyKey=buildExecutionIdempotencyKey(task.id,"send_supplier_email");
-  const requestHash=await sha256([supplierEmail,subject,emailText].join("\n"));
+  const requestHash=await sha256(JSON.stringify({organization_id,task_id,action_type:"send_supplier_email",version:1,recipient:supplierEmail,subject,text:emailText}));
   const executionPlan=prepareAutomationExecution({
    actionType:"send_supplier_email",taskType:task.task_type,role:membership.role,
    taskStatus:task.status,hasApprovedDecision:Boolean(approval?.id),
