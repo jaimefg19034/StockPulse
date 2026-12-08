@@ -56,8 +56,10 @@ Deno.serve(async req=>{
   if(approvalError)throw approvalError;
   const supplierEmail=String(task.evidence?.supplier_email||"").trim();
   const supplierName=String(task.evidence?.supplier_name||"supplier");
-  const emailText=String(body.text||task.proposed_action?.body||"").trim();
-  const subject=String(body.subject||task.proposed_action?.subject||task.title).trim();
+  // The approved proposal is the source of truth. Never let the browser
+  // replace recipient, subject or body after a manager has approved the task.
+  const emailText=String(task.proposed_action?.body||"").trim();
+  const subject=String(task.proposed_action?.subject||task.title||"").trim();
 
   // The shared engine validates authorization, the versioned action contract,
   // risk metadata and replay prerequisites before any provider side effect.
