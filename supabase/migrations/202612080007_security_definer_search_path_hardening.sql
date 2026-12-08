@@ -8,7 +8,7 @@ alter function public.decide_automation_task(uuid, uuid, text, text)
   set search_path = pg_catalog, public, auth, pg_temp;
 alter function public.claim_automation_action_execution(uuid, uuid, uuid, text, text, text)
   set search_path = pg_catalog, public, auth, pg_temp;
-alter function public.reconcile_automation_action_execution(uuid, uuid, uuid, text, text, text)
+alter function public.reconcile_automation_action_execution(uuid, uuid, text, text, text)
   set search_path = pg_catalog, public, auth, pg_temp;
 alter function public.reserve_automation_run_usage(uuid, uuid, integer)
   set search_path = pg_catalog, public, auth, pg_temp;
