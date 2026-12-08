@@ -270,7 +270,7 @@ state.cashMovements.push({id:"C5",linkedType:"sale",linkedId:"S1",amount:30,stat
 assert.equal(context.openFinancialBalances().some(x=>x.type==="sale"),false,"fully collected sales must disappear from outstanding balances");
 console.log("STOCKPULSE receivables/payables tests passed: partial settlement, pending reservations and fully settled records.");
 
-const serviceSource = fs.readFileSync("prototype/stockpulse/services.js", "utf8");
+
 const economicsStart = serviceSource.indexOf("function projectEconomicsSummary(");
 const economicsEnd = serviceSource.indexOf("\nfunction render()", economicsStart);
 assert.ok(economicsStart >= 0 && economicsEnd > economicsStart, "project economics helper should be present and independently testable");
