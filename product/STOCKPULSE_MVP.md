@@ -237,3 +237,12 @@ A membership-checked `get_organization_entitlements` RPC returns plan, subscript
 Multi-company is deliberately disabled for all plans. It must not be presented as a Scale feature until parent/child organization ownership, cross-company roles, consolidated billing and strict tenant isolation are designed and tested. The RPC is connected to the classic SaaS billing panel, which displays server-returned capabilities and warehouse usage. The display is unavailable until migration 008 is applied.
 
 Migration 007 hardens all 20 audited SECURITY DEFINER function signatures, including the two new functions introduced by migration 008. Both migrations remain unapplied to Supabase. GitHub static/regression checks do not replace running the SQL against a disposable Supabase project and testing actual RLS, triggers, concurrency and downgrade behavior.
+
+
+## Organization command center — 8 December 2026
+
+Migration `202612080009_command_center_summary.sql` adds a read-only, organization-scoped RPC for the overview dashboard. It checks authentication and organization membership before aggregating active products, stockouts, low stock, open/overdue purchase orders, open/high-priority automation tasks, the last 30 days of automation runs, ambiguous executions and the latest eight activity events. It exposes no cross-tenant data and performs no writes.
+
+The success-rate denominator is explicitly limited to finished runs (`succeeded + partial + failed`); queued and running runs are excluded. The displayed numerator counts fully succeeded runs, so partial runs are not silently presented as full successes. The browser refreshes the command center when the organization changes and after automation decisions, automation runs, reconciliations and approved email execution.
+
+The RPC is read-only and membership-checked, but its migration has not been applied to Supabase. Actual SQL execution, RLS behavior, tenant-isolation testing and runtime rendering still require a disposable Supabase environment. The dashboard should show a clear unavailable state until migration 009 exists.
