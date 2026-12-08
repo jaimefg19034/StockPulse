@@ -6,6 +6,7 @@ const config = read("supabase/config.toml");
 const deployment = read("docs/STOCKPULSE_SUPABASE_DEPLOYMENT.md");
 const readme = read("README.md");
 const workflow = read(".github/workflows/stockpulse-quality.yml");
+const securityBaseline = read("supabase/tests/security_baseline.sql");
 const migrations = readdirSync("supabase/migrations").filter(name => name.endsWith(".sql")).sort();
 
 const functionContracts = {
@@ -42,6 +43,11 @@ assert.doesNotMatch(browserClient, /SUPABASE_SERVICE_ROLE_KEY|service_role/i, "s
 assert.equal(migrations.length, 20, "the connected project's documented baseline currently contains 20 migrations");
 assert.match(deployment, /27 public tables, all with RLS enabled/i);
 assert.match(deployment, /26 active SECURITY DEFINER functions/i);
+assert.match(securityBaseline, /select plan\(11\)/);
+assert.match(securityBaseline, /has_function_privilege\('anon'/);
+assert.match(securityBaseline, /has_function_privilege\('authenticated'/);
+assert.match(securityBaseline, /RLS is enabled on every public base table/);
+assert.match(securityBaseline, /Six internal control-plane tables/);
 assert.match(deployment, /authenticated[^\n]*21 application tables/i);
 assert.match(deployment, /six internal[^\n]*no direct browser grants/i);
 assert.ok(deployment.includes("`anon` has no grants"), "anon must not receive public-table grants");
