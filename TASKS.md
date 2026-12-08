@@ -430,6 +430,10 @@
 - [x] Add membership-checked `get_organization_entitlements` RPC and serialize warehouse-capacity checks using the organization row lock.
 - [x] Keep multi-company disabled on every plan until cross-organization ownership, billing and data-isolation semantics are implemented.
 - [x] Extend the SECURITY DEFINER search-path audit to 20 distinct function signatures and add CI regression tests for feature entitlements.
-- [ ] Run the new CI against current branch head; previous successful CI #456 predates feature-entitlement migration 008.
+- [x] Correct the literal escaped newline in migration 008 and add a regression assertion so the SQL file cannot silently retain it.
+- [x] Add migration 009 with a tenant-scoped read-only command-center RPC aggregating inventory, purchasing, automation and recent activity.
+- [x] Add the cloud command-center panel to the overview, with manual refresh and refresh hooks after automation decisions, runs and email execution.
+- [x] Extend the SECURITY DEFINER audit to 21 signatures and add command-center SQL/UI regression coverage.
+- [ ] Run CI against the latest branch head and inspect both jobs before considering this block validated.
 - [ ] Apply migrations 007–008 to a disposable Supabase test project; validate actual SQL execution, trigger concurrency, downgrade behavior, RLS and direct PostgREST bypass attempts.
 - [x] Connect the entitlement RPC to the classic SaaS billing panel; render server-returned feature flags and warehouse usage, and remove the unsupported multi-company claim from the Scale card.
