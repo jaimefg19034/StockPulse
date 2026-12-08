@@ -24,7 +24,7 @@ Deno.serve(async req=>{
  let organizationId:string|null=null;
  try{
   const url=Deno.env.get("SUPABASE_URL")!,anon=Deno.env.get("SUPABASE_ANON_KEY")!,service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if(!token)throw new Error("Authentication required");
   const auth=createClient(url,anon,{global:{headers:{Authorization:"Bearer "+token}}});
   const {data:{user},error:authError}=await auth.auth.getUser();
@@ -35,7 +35,7 @@ Deno.serve(async req=>{
   organizationId=String(body.organization_id||"");
   const email=String(body.email||"").trim().toLowerCase();
   const role=String(body.role||"viewer");
-  if(!organizationId||!/^\\S+@\\S+\\.\\S+$/.test(email))throw new Error("Organization and valid email are required");
+  if(!organizationId||!/^\S+@\S+\.\S+$/.test(email))throw new Error("Organization and valid email are required");
   if(!["viewer","operator","manager","admin"].includes(role))throw new Error("Invalid role");
 
   const {data:membership,error:memberError}=await admin.from("organization_members")
