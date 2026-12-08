@@ -284,3 +284,8 @@ Baseline de seguridad reproducible:
 - Se incorpora `supabase/tests/security_baseline.sql` con 11 aserciones pgTAP para RLS, grants del Data API, permisos anon/authenticated, identidad del caller y search_path de SECURITY DEFINER.
 - La suite se ejecuta en el stack local con `supabase test db`; no se instala pgTAP ni se modifica el proyecto Supabase conectado para este test.
 - El runbook usa Supabase CLI v3 y exige indicar el proyecto remoto explícitamente al desplegar funciones.
+
+
+## Decision queue prioritization — 8 December 2026
+
+The local command centre combines inventory, supplier, purchase-order and service-operation exceptions in one compact action queue. Signals are ranked first by severity, then by overdue age, proximity to an upcoming due date and bounded business impact (such as units pending or receivable size). Deterministic tie-breaks keep the order stable. Date-driven signals require a valid ISO calendar date; malformed imported dates are ignored rather than shown as overdue. The panel retains its top-four layout and explicitly reports how many total signals exist and how many are currently visible. This is a transparent rules-based ranking, not an AI prediction or an automatic action. CI #573 validates six simultaneous service signals, overdue-age ordering, top-four rendering and invalid-date handling: https://github.com/jaimefg19034/StockPulse/actions/runs/48165647486.
