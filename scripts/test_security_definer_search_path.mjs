@@ -4,6 +4,9 @@ import { readFileSync } from "node:fs";
 const migration = readFileSync(
   "supabase/migrations/202612080007_security_definer_search_path_hardening.sql",
   "utf8",
+) + readFileSync(
+  "supabase/migrations/202612080008_plan_feature_entitlements.sql",
+  "utf8",
 );
 const sourceFiles = [
   "supabase/migrations/202612070001_stockpulse_saas_core.sql",
