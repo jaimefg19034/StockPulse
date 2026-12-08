@@ -61,6 +61,8 @@ for script_path in external_scripts:
         raise SystemExit("Missing external script: " + str(script_path))
     subprocess.run(["node", "--check", str(script_path)], check=True)
 
+automation_dedupe = ROOT / "supabase" / "functions" / "run-automations" / "dedupe.mjs"
+automation_dedupe_test = ROOT / "scripts" / "test_automation_task_dedupe.mjs"
 automation_module = ROOT / "supabase" / "functions" / "run-automations" / "service-rules.mjs"
 automation_test = ROOT / "scripts" / "test_service_automation.mjs"
 execution_policy = ROOT / "supabase" / "functions" / "send-supplier-email" / "execution-policy.mjs"
@@ -74,7 +76,7 @@ reconciliation_test = ROOT / "scripts" / "test_automation_reconciliation.mjs"
 origin_policy = ROOT / "supabase" / "functions" / "_shared" / "automation-origin.mjs"
 origin_policy_test = ROOT / "scripts" / "test_automation_origin.mjs"
 seat_entitlements_test = ROOT / "scripts" / "test_organization_seat_entitlements.mjs"
-for module_path in (automation_module, automation_test, execution_policy, execution_test, action_registry, action_registry_test, execution_engine, execution_engine_test, reconciliation_module, reconciliation_test, origin_policy, origin_policy_test, seat_entitlements_test):
+for module_path in (automation_dedupe, automation_dedupe_test, automation_module, automation_test, execution_policy, execution_test, action_registry, action_registry_test, execution_engine, execution_engine_test, reconciliation_module, reconciliation_test, origin_policy, origin_policy_test, seat_entitlements_test):
     if not module_path.exists():
         raise SystemExit("Missing automation module/test: " + str(module_path))
     subprocess.run(["node", "--check", str(module_path)], check=True)
