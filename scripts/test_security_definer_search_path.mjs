@@ -19,6 +19,9 @@ const migration = readFileSync(
 ) + readFileSync(
   "supabase/migrations/202612080013_reharden_replaced_privileged_rpcs.sql",
   "utf8",
+) + readFileSync(
+  "supabase/migrations/202612080016_member_permission_audit_reader.sql",
+  "utf8",
 );
 const sourceFiles = [
   "supabase/migrations/202612070001_stockpulse_saas_core.sql",
@@ -36,6 +39,7 @@ const sourceFiles = [
   "supabase/migrations/202612080010_member_permissions.sql",
   "supabase/migrations/202612080011_member_permission_rpc_enforcement.sql",
   "supabase/migrations/202612080012_analytics_permission_defaults.sql",
+  "supabase/migrations/202612080016_member_permission_audit_reader.sql",
 ];
 
 assert.match(
@@ -63,8 +67,8 @@ for (const path of sourceFiles) {
 }
 assert.equal(
   privilegedFunctions.size,
-  25,
-  "expected all 25 active SECURITY DEFINER function signatures after onboarding overload replacement",
+  26,
+  "expected all 26 active SECURITY DEFINER function signatures after onboarding overload replacement",
 );
 
 for (const [identity, { name, argumentTypes }] of privilegedFunctions) {
@@ -75,4 +79,4 @@ for (const [identity, { name, argumentTypes }] of privilegedFunctions) {
   );
   assert.match(migration, statement, `missing hardened search_path for public.${identity}`);
 }
-console.log("All 25 active SECURITY DEFINER function signatures are hardened.");
+console.log("All 26 active SECURITY DEFINER function signatures are hardened.");
