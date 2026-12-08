@@ -221,6 +221,6 @@ assert.equal(economics.collected,400,"only confirmed service invoice movements c
 assert.equal(economics.pending,150,"pending collections remain reserved and separate");
 assert.equal(economics.costs,350,"only direct expenses linked to the project count as project costs");
 assert.equal(economics.unpaid,600,"unpaid balance subtracts confirmed collections only");
-assert.equal(economics.remainingReceivable,450,"remaining receivable subtracts pending reservations without treating them as cash");
+assert.equal(economics.remainingReceivable,600,"remaining receivable subtracts confirmed collections only; pending reservations remain unpaid until confirmed");
 assert.equal(economics.billedContribution,650,"billed contribution is invoice total less linked direct costs, not statutory profit");
 console.log("STOCKPULSE project economics tests passed: expected value, issued invoices, confirmed/pending collections, direct costs and remaining receivables.");
