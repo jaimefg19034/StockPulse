@@ -67,7 +67,9 @@ execution_policy = ROOT / "supabase" / "functions" / "send-supplier-email" / "ex
 execution_test = ROOT / "scripts" / "test_automation_execution.mjs"
 action_registry = ROOT / "supabase" / "functions" / "_shared" / "automation-actions.mjs"
 action_registry_test = ROOT / "scripts" / "test_automation_action_registry.mjs"
-for module_path in (automation_module, automation_test, execution_policy, execution_test, action_registry, action_registry_test):
+execution_engine = ROOT / "supabase" / "functions" / "_shared" / "automation-execution.mjs"
+execution_engine_test = ROOT / "scripts" / "test_automation_execution_engine.mjs"
+for module_path in (automation_module, automation_test, execution_policy, execution_test, action_registry, action_registry_test, execution_engine, execution_engine_test):
     if not module_path.exists():
         raise SystemExit("Missing automation module/test: " + str(module_path))
     subprocess.run(["node", "--check", str(module_path)], check=True)
@@ -128,7 +130,7 @@ for marker in (
     'status:"succeeded"',
     "will not be sent again automatically",
     "No se pudo confirmar el resultado del proveedor",
-    "classifyProviderOutcome", "isExecutionRetryBlocked", "evaluateAutomationAction", "automation_task_decisions",
+    "classifyProviderOutcome", "isExecutionRetryBlocked", "prepareAutomationExecution", "automation_task_decisions",
 ):
     if marker not in email_source:
         raise SystemExit("Missing safe email execution marker: " + marker)
