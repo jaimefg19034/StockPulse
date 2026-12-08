@@ -40,7 +40,7 @@ function renderServiceOverview(){
  const kpis=[["PROYECTOS ACTIVOS",active.length,"En propuesta, planificación o ejecución"],["TAREAS PENDIENTES",openTasks.length,lateTasks.length+" vencidas"],["FACTURAS VENCIDAS",lateInvoices.length,"Con saldo todavía no cobrado"],["POR COBRAR",money(receivable),"Resta cobros confirmados; no reservas"]];
  document.getElementById("svcOverviewKpis").innerHTML=kpis.map(x=>'<div class="metric"><div class="label">'+x[0]+'</div><div class="value">'+x[1]+'</div><div class="foot">'+x[2]+'</div></div>').join("");
  const actions=[
-  ...lateTasks.map(t=>({title:t.title,type:"Tarea vencida",owner:t.owner||t.projectTitle,due:t.dueDate,status:t.status,late:true,taskId:String(t.id)})),
+  ...lateTasks.map(t=>({title:t.title,type:t.status==="Bloqueada"?"Tarea bloqueada":"Tarea vencida",owner:t.owner||t.projectTitle,due:t.dueDate,status:t.status,late:true,blockedReason:t.status==="Bloqueada"?(t.blockedReason||"Motivo no registrado"):"",taskId:String(t.id)})),
   ...openTasks.filter(t=>t.status==="Bloqueada"&&!lateTasks.includes(t)).map(t=>({title:t.title,type:"Tarea bloqueada",owner:t.owner||t.projectTitle,due:t.dueDate||"Sin fecha",status:"Bloqueada",late:true,blockedReason:t.blockedReason||"Motivo no registrado",taskId:String(t.id)})),
   ...lateInvoices.map(i=>({title:i.invoiceNumber+" · "+i.projectTitle,type:"Factura vencida",owner:i.customerName,due:i.dueDate,status:"Pendiente de cobro",late:true,invoiceId:String(i.id)})),
   ...openTasks.filter(t=>t.dueDate&&t.dueDate>=today()).map(t=>({title:t.title,type:"Tarea",owner:t.owner||t.projectTitle,due:t.dueDate,status:t.status,late:false,taskId:String(t.id)})),
