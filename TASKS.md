@@ -488,5 +488,10 @@
 - [x] Añadir regresión automatizada y actualizar matriz de aceptación, README y runbook.
 - [x] CI #548 superada en `4ec5f294937513a9443ef332e131b440b87d8e53`: static quality, suites de regresión, contrato de despliegue, Deno y build React.
 - [ ] Completar matriz Auth de cinco roles y dos organizaciones, pruebas de concurrencia y QA manual de navegador antes de producción.
+- [x] Auditar el recorrido completo del RPC: `purchasing.receive` autoriza la recepción, pero la contabilización de unidades aceptadas llama a `apply_stock_movement()` y requiere también `inventory.manage`; el operador tiene ambos permisos por defecto.
+- [x] Aclarar la matriz: retirar `inventory.manage` bloquea la contabilización del stock aunque se mantenga `purchasing.receive`; no se ha relajado el límite de inventario.
+- [x] Ampliar el baseline pgTAP de 11 a 14 aserciones: el RPC de recepción no es ejecutable por anon, sí por authenticated con validación interna, y no se permiten escrituras directas al ledger de recepciones.
+- [x] CI #555 superada en `2250d0eb8a63551fbc29c77c4c196f15cc290cee`: static-quality (incluidas las regresiones de permisos y contrato de despliegue), Deno type-check y React build. Run: https://github.com/jaimefg19034/StockPulse/actions/runs/48162525162.
+- [ ] Ejecutar integración rollback-only del RPC completo y pruebas concurrentes sobre la misma línea y líneas distintas del mismo pedido.
 - [ ] Ejecutar integración rollback-only de `receive_purchase_order_line()` con `purchasing.receive=true` y `inventory.manage=true`, y comprobar rechazo/rollback cuando se revoque `inventory.manage`; verificar receipt, stock movement, balance, idempotencia y ausencia de efectos parciales.
 - [ ] Probar concurrencia de recepción: dos transacciones sobre la misma línea y sobre líneas distintas del mismo pedido; verificar límite de cantidad, ledger idempotente y estado final del pedido. Revisar explícitamente el bloqueo de la fila `purchase_orders` frente a actualizaciones concurrentes.
