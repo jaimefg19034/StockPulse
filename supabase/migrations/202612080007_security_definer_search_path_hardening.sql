@@ -44,8 +44,3 @@ alter function public.release_organization_member_seat(uuid, uuid)
 alter function public.get_organization_seat_usage(uuid)
   set search_path = pg_catalog, public, auth, pg_temp;
 
--- Plan feature entitlement RPC and trigger guard added in migration 008.
-alter function public.get_organization_entitlements(uuid)
-  set search_path = pg_catalog, public, auth, pg_temp;
-alter function public.enforce_plan_feature_limits()
-  set search_path = pg_catalog, public, auth, pg_temp;
