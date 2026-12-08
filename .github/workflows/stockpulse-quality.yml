@@ -38,6 +38,7 @@ on:
       - "scripts/test_command_center_summary.mjs"
       - "scripts/test_member_permissions.mjs"
       - "scripts/test_edge_function_deployment.mjs"
+      - "scripts/test_automation_task_dedupe.mjs"
       - "docs/STOCKPULSE_SUPABASE_DEPLOYMENT.md"
       - "README.md"
       - "supabase/**"
