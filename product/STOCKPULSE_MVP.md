@@ -226,3 +226,14 @@ A membership-checked `get_organization_seat_usage` RPC returns current members, 
 The same exact-origin policy is now shared by the cloud automation, invitation, checkout and billing-portal endpoints. Browser origins are accepted only when they match the normalized origin of `APP_BASE_URL`; browser requests are rejected if the setting is missing or mismatched. Requests without an Origin header remain available for server-to-server use. The automation endpoint also handles OPTIONS preflight requests explicitly.
 
 Migration `202612080006_organization_seat_entitlements.sql` has been added but has not been applied to Supabase. GitHub regression checks verify the migration safeguards and invitation sequence; live concurrent invitation tests still require a Supabase test project.
+
+
+## Server-authoritative plan feature entitlements — 8 December 2026
+
+Migration `202612080008_plan_feature_entitlements.sql` adds provisional, server-owned feature allowances to the plan catalogue. Current engineering defaults: Trial and Starter support one warehouse; Growth supports up to five; Scale supports up to fifty. Demand Intelligence is enabled for Growth and Scale. Advanced integration connections are enabled for Scale only. These values are internal implementation defaults and must be validated against actual support, infrastructure and unit costs before pricing or marketing claims.
+
+A membership-checked `get_organization_entitlements` RPC returns plan, subscription status, feature flags, limits and current usage. Database triggers protect warehouse creation/capacity, sales-history writes and integration-connection creation/updates, so direct PostgREST writes cannot bypass the client UI. Warehouse capacity checks serialize on the organization row to avoid concurrent inserts exceeding the plan cap. Existing records are preserved after downgrade, while new premium usage is blocked.
+
+Multi-company is deliberately disabled for all plans. It must not be presented as a Scale feature until parent/child organization ownership, cross-company roles, consolidated billing and strict tenant isolation are designed and tested. The RPC is implemented but has not yet been connected to the plan UI.
+
+Migration 007 hardens all 20 audited SECURITY DEFINER function signatures, including the two new functions introduced by migration 008. Both migrations remain unapplied to Supabase. GitHub static/regression checks do not replace running the SQL against a disposable Supabase project and testing actual RLS, triggers, concurrency and downgrade behavior.
