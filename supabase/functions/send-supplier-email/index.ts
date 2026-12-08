@@ -1,3 +1,4 @@
+import { buildExecutionIdempotencyKey, classifyProviderOutcome, isExecutionRetryBlocked } from "./execution-policy.mjs";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors=(origin:string)=>({
@@ -59,7 +60,7 @@ Deno.serve(async req=>{
 
   // A deterministic key prevents a second send even if the browser retries or
   // the provider response is lost after accepting the first request.
-  const idempotencyKey=task.id+":send_supplier_email:v1";
+  const idempotencyKey=buildExecutionIdempotencyKey(task.id,"send_supplier_email");
   const requestHash=await sha256([supplierEmail,subject,emailText].join("\n"));
   const {data:execution,error:executionError}=await admin.from("automation_action_executions")
    .insert({
@@ -73,6 +74,7 @@ Deno.serve(async req=>{
      .select("id,status,provider_reference,error_summary,started_at")
      .eq("organization_id",organization_id).eq("idempotency_key",idempotencyKey).maybeSingle();
     if(priorError)throw priorError;
+    if(!prior||!isExecutionRetryBlocked(prior.status))throw new Error("An existing execution record requires manual review");
     return json({
      error:"This action already has an execution record and will not be sent again automatically.",
      execution_id:prior?.id||null,execution_status:prior?.status||"unknown",
@@ -104,7 +106,7 @@ Deno.serve(async req=>{
   }catch(sendError){
    const message=sendError instanceof Error?sendError.message:"Network failure while contacting email provider";
    await admin.from("automation_action_executions").update({
-    status:"unknown",error_summary:message.slice(0,1000),finished_at:new Date().toISOString()
+    status:classifyProviderOutcome({networkError:true}),error_summary:message.slice(0,1000),finished_at:new Date().toISOString()
    }).eq("id",execution.id);
    await admin.from("activity_events").insert({
     organization_id,actor_id:user.id,event_type:"automation_action_unknown",
@@ -124,7 +126,7 @@ Deno.serve(async req=>{
   if(!response.ok){
    const message=String(providerResult?.message||"Email provider rejected the message").slice(0,1000);
    await admin.from("automation_action_executions").update({
-    status:"failed",error_summary:message,finished_at:new Date().toISOString()
+    status:classifyProviderOutcome({httpOk:false}),error_summary:message,finished_at:new Date().toISOString()
    }).eq("id",execution.id);
    await admin.from("automation_tasks").update({status:"failed"}).eq("organization_id",organization_id).eq("id",task_id);
    await admin.from("activity_events").insert({
@@ -139,7 +141,7 @@ Deno.serve(async req=>{
   const providerReference=String(providerResult?.id||"");
   const finishedAt=new Date().toISOString();
   const {error:executionUpdateError}=await admin.from("automation_action_executions").update({
-   status:"succeeded",provider_reference:providerReference||null,finished_at:finishedAt
+   status:classifyProviderOutcome({httpOk:true}),provider_reference:providerReference||null,finished_at:finishedAt
   }).eq("id",execution.id);
   if(executionUpdateError){
    // The provider accepted the email. The unique execution key still prevents
