@@ -200,7 +200,7 @@ assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-service-t
 assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-service-project="PR-1"'),"overdue project milestones should link to their exact project");
 assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-service-invoice="SI-1"'),"overdue service invoices should link to their exact invoice");
 assert.ok(commandNodes.commandDecisionList.innerHTML.includes("€800"),"service receivable signal should subtract confirmed collections but not pending reservations");
-assert.ok(html.includes('else if(action.dataset.aiServiceTask){showView("serviceops")'),"service task action should open service operations and filter the exact task");
+assert.ok(html.includes('else if(action.dataset.aiServiceTask){showView("serviceops")')&&html.includes('field.value=task?.title||action.dataset.aiServiceTask'),"service task action should open service operations and search by the exact task title");
 assert.ok(html.includes('else if(action.dataset.aiServiceInvoice){showView("serviceops")'),"service invoice action should open service operations and filter the exact invoice");
 assert.ok(fs.readFileSync("prototype/stockpulse/services.js","utf8").includes('id="svcInvoiceSearch"'),"service invoice search should exist for exact deep links");
 state.serviceTasks=originalServiceTasks;state.serviceEngagements=originalServiceEngagements;state.serviceInvoices=originalServiceInvoices;
