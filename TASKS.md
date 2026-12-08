@@ -350,7 +350,7 @@
 - [x] Añadir pruebas deterministas para vencimientos, proyectos cerrados, cobros parciales, reservas, anulaciones, deduplicación y controles de activación.
 - [x] Añadir las pruebas al quality gate de GitHub Actions y validar sintaxis del módulo y test.
 - [x] Unificar cuentas por cobrar: solo movimientos confirmados reducen el saldo abierto; reservas pendientes aparecen en una columna independiente y no bloquean registrar el cobro real.
-- [ ] Ejecutar CI y Deno type-check; revisar resultados antes de integrar.
+- [x] Ejecutar CI, regresiones de servicios, comprobaciones estáticas, Deno type-check y build React; resultados correctos en el commit `1d8fa4739f3073388483a94ee65014a3dd1e42c7`.
 - [ ] QA manual con snapshots reales anonimizados, zona horaria, facturas con notas de crédito/ajustes y cambio de organización.
 - [ ] Diseñar la ejecución real de acciones aprobadas como un flujo separado, idempotente y auditable; la aprobación actual no ejecuta acciones.
 
