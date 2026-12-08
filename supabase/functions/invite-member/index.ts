@@ -89,9 +89,14 @@ Deno.serve(async req=>{
   return json({ok:true,email,role,plan_key:seat.plan_key||null,members_limit:seat.members_limit||null},200,headers);
  }catch(e){
   if(admin&&organizationId&&reservationId){
-   await admin.rpc("release_organization_member_seat",{
-    _organization_id:organizationId,_reservation_id:reservationId
-   }).catch(()=>{});
+   try{
+    const cleanup=await admin.rpc("release_organization_member_seat",{
+     _organization_id:organizationId,_reservation_id:reservationId
+    });
+    if(cleanup.error)console.error("Could not release failed invitation seat reservation",cleanup.error);
+   }catch(cleanupError){
+    console.error("Could not release failed invitation seat reservation",cleanupError);
+   }
   }
   const message=e instanceof Error?e.message:"Unexpected error";
   const status=/member limit reached|already a member/i.test(message)?409:400;
