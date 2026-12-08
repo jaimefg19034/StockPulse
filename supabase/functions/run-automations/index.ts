@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildServiceAutomationTasks } from "./service-rules.mjs";
+import { evaluateAutomationUsageReservation } from "../_shared/automation-entitlements.mjs";
 const allowedOrigin=Deno.env.get("APP_BASE_URL")||"*";
 const corsHeaders={"Access-Control-Allow-Origin":allowedOrigin,"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
 const json=(body:unknown,status=200)=>Response.json(body,{status,headers:corsHeaders});
@@ -61,9 +62,11 @@ Deno.serve(async req=>{
    }
    const serviceResult=buildServiceAutomationTasks({organizationId:orgId,runId:activeRun.id,day,payload,exists,enabled});
    tasks.push(...serviceResult.tasks);scanned+=serviceResult.scanned;
+   const {data:usageReservation,error:usageError}=await db.rpc("reserve_automation_run_usage",{_organization_id:orgId,_run_id:activeRun.id,_task_count:tasks.length});if(usageError)throw usageError;
+   const usageDecision=evaluateAutomationUsageReservation(usageReservation);if(!usageDecision.allowed)throw new Error(usageDecision.reason);
    let created=0;if(tasks.length){const {data:inserted,error:ie}=await db.from("automation_tasks").upsert(tasks,{onConflict:"organization_id,idempotency_key",ignoreDuplicates:true}).select("id");if(ie)throw ie;created=inserted?.length||0}
    const {error:ue}=await db.from("automation_runs").update({status:"succeeded",finished_at:new Date().toISOString(),scanned_count:scanned,created_task_count:created}).eq("organization_id",orgId).eq("id",activeRun.id);if(ue)throw ue;currentRun=null;
-   summary.push({organization_id:orgId,scanned,created,enabled});
+   summary.push({organization_id:orgId,scanned,created,enabled,usage:usageDecision.usage});
   }
   return json({ok:true,organizations:summary.length,summary});
  }catch(e){if(currentOrg&&currentRun)await db.from("automation_runs").update({status:"failed",finished_at:new Date().toISOString(),error_summary:String(e instanceof Error?e.message:e).slice(0,500)}).eq("organization_id",currentOrg).eq("id",currentRun);console.error("STOCKPULSE automation scheduler:",e);return json({error:e instanceof Error?e.message:"Unexpected error"},500)}
