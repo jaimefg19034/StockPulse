@@ -179,3 +179,12 @@ Cloud automation actions are registered in a shared, fail-closed catalogue at `s
 The supplier-email Edge Function now uses this registry and additionally requires a persisted `approved` decision in `automation_task_decisions`, not merely a task status string, before calling the external email provider. The action registry is a policy boundary, not a workflow engine: it does not claim that other action types are executable, and it does not grant capabilities to the browser. New actions must add explicit tests and a provider-specific recovery strategy.
 
 Current email action policy: external communication, explicit human approval, owner/admin/manager/operator execution, deterministic idempotency key, no automatic retry, and manual reconciliation when the provider outcome is ambiguous. A dry-run mode is not advertised as available until it can guarantee that no provider side effect occurs.
+
+
+## Shared execution planner — 8 December 2026
+
+A shared side-effect-free planner now lives at `supabase/functions/_shared/automation-execution.mjs`. Edge Functions must use it to validate a registered action, supported task type, execution role, approved task state, persisted approval, idempotency key, request fingerprint and versioned payload contract before dispatching a provider request. The planner does not perform I/O or claim that an action succeeded.
+
+The supplier-email function has been routed through this planner. It validates recipient, subject and message size before claiming the execution ledger entry. A dry-run is denied because the current Resend integration has no provider-safe simulation contract. Existing ledger entries remain blocked from automatic replay; a provider-specific reconciliation process is required before retries can be introduced.
+
+The current registry contains only the supplier email action. This is intentional: new action types are not considered executable until their handler, schema, permissions, audit events, idempotency and recovery procedure exist together.
