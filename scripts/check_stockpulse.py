@@ -73,7 +73,8 @@ reconciliation_module = ROOT / "supabase" / "functions" / "_shared" / "automatio
 reconciliation_test = ROOT / "scripts" / "test_automation_reconciliation.mjs"
 origin_policy = ROOT / "supabase" / "functions" / "_shared" / "automation-origin.mjs"
 origin_policy_test = ROOT / "scripts" / "test_automation_origin.mjs"
-for module_path in (automation_module, automation_test, execution_policy, execution_test, action_registry, action_registry_test, execution_engine, execution_engine_test, reconciliation_module, reconciliation_test, origin_policy, origin_policy_test):
+seat_entitlements_test = ROOT / "scripts" / "test_organization_seat_entitlements.mjs"
+for module_path in (automation_module, automation_test, execution_policy, execution_test, action_registry, action_registry_test, execution_engine, execution_engine_test, reconciliation_module, reconciliation_test, origin_policy, origin_policy_test, seat_entitlements_test):
     if not module_path.exists():
         raise SystemExit("Missing automation module/test: " + str(module_path))
     subprocess.run(["node", "--check", str(module_path)], check=True)
@@ -183,6 +184,31 @@ usage_summary_sql = usage_summary_migration.read_text(encoding="utf-8")
 for marker in ("create or replace function public.get_automation_usage_summary", "public.is_org_member", "automation_plan_limits", "organization_automation_usage", "grant execute on function public.get_automation_usage_summary(uuid) to authenticated"):
     if marker not in usage_summary_sql:
         raise SystemExit("Missing organization usage summary security marker: " + marker)
+
+seat_migration = migration_dir / "202612080006_organization_seat_entitlements.sql"
+if not seat_migration.exists():
+    raise SystemExit("Missing organization seat entitlements migration")
+seat_sql = seat_migration.read_text(encoding="utf-8")
+for marker in (
+    "add column if not exists max_members",
+    "create table public.organization_member_seat_reservations",
+    "create or replace function public.reserve_organization_member_seat",
+    "create or replace function public.release_organization_member_seat",
+    "create or replace function public.get_organization_seat_usage",
+    "Organization member limit reached",
+    "for update",
+    "to service_role",
+):
+    if marker not in seat_sql:
+        raise SystemExit("Missing organization seat entitlement safeguard: " + marker)
+
+invite_function = ROOT / "supabase" / "functions" / "invite-member" / "index.ts"
+invite_source = invite_function.read_text(encoding="utf-8")
+for marker in ('evaluateAutomationOrigin', 'reserve_organization_member_seat', 'release_organization_member_seat', 'inviteUserByEmail', 'already a member'):
+    if marker not in invite_source:
+        raise SystemExit("Missing seat-limited invitation safeguard: " + marker)
+if '.from("organization_members").upsert' in invite_source:
+    raise SystemExit("Invitation endpoint must not overwrite an existing member role")
 
 entitlements_migration = migration_dir / "202612080004_server_authoritative_automation_entitlements.sql"
 if not entitlements_migration.exists():
