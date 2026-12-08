@@ -141,13 +141,14 @@ const MEMBER_PERMISSION_ITEMS=[
  ["Automatizaciones","automation.approve","Aprobar recomendaciones"],
  ["Automatizaciones","automation.manage","Configurar reglas"],
  ["Analítica","analytics.read","Consultar analítica"],
+ ["Analítica","analytics.manage","Importar y gestionar datos analíticos"],
  ["Espacio de trabajo","workspace.read","Consultar la copia cloud"],
  ["Espacio de trabajo","workspace.write","Sincronizar cambios"]
 ];
 const MEMBER_PERMISSION_CEILINGS={
  viewer:["inventory.read","purchasing.read","automation.read","analytics.read","workspace.read"],
- operator:["inventory.read","inventory.manage","purchasing.read","purchasing.create","purchasing.receive","automation.read","automation.run","workspace.read","workspace.write"],
- manager:["inventory.read","inventory.manage","purchasing.read","purchasing.create","purchasing.manage","purchasing.receive","purchasing.approve","automation.read","automation.run","automation.approve","automation.manage","analytics.read","workspace.read","workspace.write"]
+ operator:["inventory.read","inventory.manage","purchasing.read","purchasing.create","purchasing.receive","automation.read","automation.run","analytics.read","analytics.manage","workspace.read","workspace.write"],
+ manager:["inventory.read","inventory.manage","purchasing.read","purchasing.create","purchasing.manage","purchasing.receive","purchasing.approve","automation.read","automation.run","automation.approve","automation.manage","analytics.read","analytics.manage","workspace.read","workspace.write"]
 };
 async function refreshMemberPermissionEditor(members){
  const panel=$("saasPermissionPanel"),select=$("saasPermissionMember"),editor=$("saasPermissionEditor");
