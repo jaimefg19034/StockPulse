@@ -26,6 +26,7 @@ Create one warehouse, supplier, product, purchase order and automation task in e
 | A operator | Insert movement referencing Organization B product | Deny |
 | A operator | Insert receipt row directly | Deny (must use RPC) |
 | A operator | Call receive_purchase_order_line() for an approved Organization A line | Allow; only accepted units enter stock |
+| A operator without `purchasing.manage` | Complete receipt of an approved Organization A order with `purchasing.receive` | Allow; receipt-driven status transition uses receiving permission only |
 | A operator | Insert receipt referencing Organization B purchase line | Deny |
 | A member | Read Organization A activity events | Allow |
 | A member | Update/delete activity event | Deny |
