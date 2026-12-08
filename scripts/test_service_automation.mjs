@@ -19,4 +19,6 @@ assert.ok(result.tasks.every(task=>task.idempotency_key.startsWith(day+":")));
 const deduped=buildServiceAutomationTasks({organizationId:"org-1",runId:"run-2",day,payload,exists:(_type,key)=>key==="service-task:t-late"||key==="service-invoice:i-partial"});
 assert.equal(deduped.tasks.some(task=>task.evidence.task_id==="t-late"),false);assert.equal(deduped.tasks.some(task=>task.evidence.invoice_id==="i-partial"),false);
 assert.equal(buildServiceAutomationTasks({organizationId:"org-1",runId:"run-3",day,payload:{}}).tasks.length,0);
-const disabled=buildServiceAutomationTasks({organizationId:"org-1",runId:"run-4",day,payload,enabled:{serviceTasks:false,serviceDeadlines:false,serviceReceivables:false}});\nassert.equal(disabled.tasks.length,0,"each service automation category can be disabled independently");\nconsole.log("Service automation regression tests passed.");
+const disabled=buildServiceAutomationTasks({organizationId:"org-1",runId:"run-4",day,payload,enabled:{serviceTasks:false,serviceDeadlines:false,serviceReceivables:false}});
+assert.equal(disabled.tasks.length,0,"each service automation category can be disabled independently");
+console.log("Service automation regression tests passed.");
