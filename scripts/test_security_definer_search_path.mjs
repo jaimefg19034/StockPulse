@@ -6,6 +6,10 @@ const migration = readFileSync(
   "utf8",
 );
 const sourceFiles = [
+  "supabase/migrations/202612070001_stockpulse_saas_core.sql",
+  "supabase/migrations/202612070002_cloud_workspace_and_members.sql",
+  "supabase/migrations/202612070003_snapshot_concurrency_control.sql",
+  "supabase/migrations/202612070004_organization_business_profiles.sql",
   "supabase/migrations/202612080001_automation_approval_and_execution_ledger.sql",
   "supabase/migrations/202612080002_atomic_automation_execution_claim.sql",
   "supabase/migrations/202612080003_automation_execution_reconciliation.sql",
@@ -20,21 +24,32 @@ assert.match(
   "client roles and PUBLIC must not be able to create shadow objects in public",
 );
 
-const privilegedFunctions = new Set();
+const privilegedFunctions = new Map();
 for (const path of sourceFiles) {
   const sql = readFileSync(path, "utf8");
-  const declarations = [...sql.matchAll(/create\s+or\s+replace\s+function\s+public\.([a-z0-9_]+)\s*\(([\s\S]*?)\)\s*returns[\s\S]*?\$\$;/gi)];
+  const declarations = [...sql.matchAll(/create\s+(?:or\s+replace\s+)?function\s+public\.([a-z0-9_]+)\s*\(([\s\S]*?)\)\s*returns[\s\S]*?\$\$;/gi)];
   for (const match of declarations) {
-    if (/security\s+definer/i.test(match[0])) privilegedFunctions.add(match[1]);
+    if (!/security\s+definer/i.test(match[0])) continue;
+    const argumentTypes = match[2].trim().split(",").filter(Boolean).map((argument) => {
+      const tokens = argument.trim().split(/\s+/);
+      return tokens[1];
+    });
+    const identity = `${match[1]}(${argumentTypes.join(",")})`;
+    privilegedFunctions.set(identity, { name: match[1], argumentTypes });
   }
 }
-assert.equal(privilegedFunctions.size, 8, "expected the eight privileged RPCs to be covered");
+assert.equal(
+  privilegedFunctions.size,
+  18,
+  "expected all 18 distinct SECURITY DEFINER function signatures, including overloads",
+);
 
-for (const name of privilegedFunctions) {
+for (const [identity, { name, argumentTypes }] of privilegedFunctions) {
+  const signature = argumentTypes.map((type) => type.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*,\\s*");
   const statement = new RegExp(
-    `alter\\s+function\\s+public\\.${name}\\s*\\([\\s\\S]*?\\)\\s+set\\s+search_path\\s*=\\s*pg_catalog\\s*,\\s*public\\s*,\\s*auth\\s*,\\s*pg_temp\\s*;`,
+    `alter\\s+function\\s+public\\.${name}\\s*\\(\\s*${signature}\\s*\\)\\s+set\\s+search_path\\s*=\\s*pg_catalog\\s*,\\s*public\\s*,\\s*auth\\s*,\\s*pg_temp\\s*;`,
     "i",
   );
-  assert.match(migration, statement, `missing hardened search_path for public.${name}`);
+  assert.match(migration, statement, `missing hardened search_path for public.${identity}`);
 }
-console.log("Security-definer search_path hardening checks passed.");
+console.log("All 18 SECURITY DEFINER function signatures are hardened.");
