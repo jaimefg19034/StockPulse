@@ -1,6 +1,6 @@
 begin;
 
-select plan(11);
+select plan(14);
 
 select ok(
   not exists (
@@ -98,6 +98,23 @@ select is(
      and not has_table_privilege('authenticated', c.oid, 'SELECT')),
   6,
   'Six internal control-plane tables are not directly readable by authenticated'
+);
+
+select ok(
+  not has_function_privilege('anon', 'public.receive_purchase_order_line(uuid,uuid,numeric,numeric,text,text)', 'EXECUTE'),
+  'anon cannot execute the purchase receipt RPC'
+);
+
+select ok(
+  has_function_privilege('authenticated', 'public.receive_purchase_order_line(uuid,uuid,numeric,numeric,text,text)', 'EXECUTE'),
+  'authenticated callers use the guarded purchase receipt RPC'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.purchase_order_receipts', 'INSERT')
+    and not has_table_privilege('authenticated', 'public.purchase_order_receipts', 'UPDATE')
+    and not has_table_privilege('authenticated', 'public.purchase_order_receipts', 'DELETE'),
+  'authenticated users cannot bypass the receipt RPC with direct table writes'
 );
 
 select finish();
