@@ -52,7 +52,8 @@ using (public.has_org_role(organization_id, array['owner','admin','manager']::pu
 
 -- All client-side task state changes must pass through this audited transition.
 -- Service-role Edge Functions remain able to create and execute automation tasks.
-revoke update, delete on public.automation_tasks from authenticated;
+revoke insert, update, delete on public.automation_tasks from authenticated;
+grant select on public.automation_tasks to authenticated;
 
 create or replace function public.decide_automation_task(
   _organization_id uuid,
