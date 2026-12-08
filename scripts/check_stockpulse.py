@@ -147,7 +147,7 @@ for marker in (
     "Only an owner or admin can reconcile an external execution",
     "prior_status in ('claimed','unknown')",
     "confirmed_sent",
-    "confirmed_not_sent",
+    "confirmed_not_sent", "Execution is too recent to reconcile",
     "may_dispatch_provider",
 ):
     if marker not in reconciliation_sql and marker != "may_dispatch_provider":
