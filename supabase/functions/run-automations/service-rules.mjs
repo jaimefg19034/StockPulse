@@ -9,7 +9,8 @@ const validDay = value => {
 };
 const addDays = (day, amount) => { const date = new Date(day + "T00:00:00.000Z"); date.setUTCDate(date.getUTCDate() + amount); return date.toISOString().slice(0, 10); };
 const dueAt = day => day ? day + "T23:59:59.999Z" : null;
-export function buildServiceAutomationTasks({ organizationId, runId, day, payload, exists = () => false, enabled = {} }) {
+const neverExists = (_type, _key) => false;
+export function buildServiceAutomationTasks({ organizationId, runId, day, payload, exists = neverExists, enabled = {} }) {
   const tasks = [];
   const projects = Array.isArray(payload?.serviceEngagements) ? payload.serviceEngagements : [];
   const serviceTasks = Array.isArray(payload?.serviceTasks) ? payload.serviceTasks : [];
