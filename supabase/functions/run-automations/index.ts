@@ -28,7 +28,7 @@ Deno.serve(async req=>{
    const {data:snapshot,error:snapErr}=await db.from("workspace_snapshots").select("payload").eq("organization_id",orgId).maybeSingle();if(snapErr)throw snapErr;
    if(!snapshot?.payload){await db.from("automation_runs").update({status:"failed",finished_at:new Date().toISOString(),error_summary:"No cloud workspace snapshot"}).eq("organization_id",orgId).eq("id",activeRun.id);currentRun=null;summary.push({organization_id:orgId,skipped:"no cloud workspace snapshot"});continue}
    const payload=snapshot.payload,products=Array.isArray(payload.products)?payload.products:[],suppliers=Array.isArray(payload.suppliers)?payload.suppliers:[],orders=Array.isArray(payload.purchaseOrders)?payload.purchaseOrders:[],settings=payload.automationSettings||{};
-   const enabled={replenishment:settings.replenishment!==false,lateOrders:settings.lateOrders!==false,supplierRisk:settings.supplierRisk!==false,excessStock:settings.excessStock!==false,dataQuality:settings.dataQuality!==false};
+   const enabled={replenishment:settings.replenishment!==false,lateOrders:settings.lateOrders!==false,supplierRisk:settings.supplierRisk!==false,excessStock:settings.excessStock!==false,dataQuality:settings.dataQuality!==false,serviceTasks:settings.serviceTasks!==false,serviceReceivables:settings.serviceReceivables!==false,serviceDeadlines:settings.serviceDeadlines!==false};
    const supplierByName=new Map<string,any>(suppliers.map((s:any):[string,any]=>[String(s.name||"").trim().toLowerCase(),s]));
    const dedupeSince=new Date(Date.now()-7*86400000).toISOString();
    const {data:openTasks,error:taskErr}=await db.from("automation_tasks").select("task_type,evidence,status,created_at").eq("organization_id",orgId).gte("created_at",dedupeSince).limit(500);if(taskErr)throw taskErr;
@@ -59,7 +59,7 @@ Deno.serve(async req=>{
      tasks.push({organization_id:orgId,run_id:activeRun.id,task_type:"late_order_followup",entity_type:"purchase_order",entity_id:null,title:"Seguimiento de entrega · "+String(order.orderRef||"Pedido"),evidence:{local_key:localKey,order_reference:order.orderRef,sku:order.sku,product_name:order.productName,supplier_name:order.supplier,supplier_email:email,expected_date:expectedDate,units_outstanding:remaining},proposed_action:{action:"draft_supplier_followup",approval_required:true,subject:"Seguimiento de entrega · "+String(order.orderRef||"Pedido"),body:"Hola,\n\nEstamos revisando el estado del pedido "+String(order.orderRef||"")+" previsto para el "+expectedDate+". ¿Podéis confirmarnos la nueva fecha estimada de entrega y si existe alguna incidencia?\n\nGracias."},priority:"high",status:"pending",idempotency_key:day+":late:"+localKey});
     }
    }
-   const serviceResult=buildServiceAutomationTasks({organizationId:orgId,runId:activeRun.id,day,payload,exists});
+   const serviceResult=buildServiceAutomationTasks({organizationId:orgId,runId:activeRun.id,day,payload,exists,enabled});
    tasks.push(...serviceResult.tasks);scanned+=serviceResult.scanned;
    let created=0;if(tasks.length){const {data:inserted,error:ie}=await db.from("automation_tasks").upsert(tasks,{onConflict:"organization_id,idempotency_key",ignoreDuplicates:true}).select("id");if(ie)throw ie;created=inserted?.length||0}
    const {error:ue}=await db.from("automation_runs").update({status:"succeeded",finished_at:new Date().toISOString(),scanned_count:scanned,created_task_count:created}).eq("organization_id",orgId).eq("id",activeRun.id);if(ue)throw ue;currentRun=null;
