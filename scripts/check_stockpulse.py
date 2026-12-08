@@ -165,7 +165,7 @@ for marker in (
     'status:"succeeded"',
     "will not be sent again automatically",
     "No se pudo confirmar el resultado del proveedor",
-    "classifyProviderOutcome", "isExecutionRetryBlocked", "prepareAutomationExecution", "automation_task_decisions", "claim_automation_action_execution",
+    "classifyProviderOutcome", "isExecutionRetryBlocked", "prepareAutomationExecution", "automation_task_decisions", "claim_automation_action_execution", "without a message reference",
 ):
     if marker not in email_source:
         raise SystemExit("Missing safe email execution marker: " + marker)
