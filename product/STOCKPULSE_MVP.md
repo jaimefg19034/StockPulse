@@ -170,3 +170,12 @@ Cada recomendación se guarda como tarea cloud con evidencia, prioridad, vencimi
 
 
 El centro de automatizaciones local también incluye tres reglas visibles y configurables desde el catálogo existente: tareas de servicio vencidas, hitos de proyecto próximos/vencidos y facturas de servicio próximas/vencidas. Las reglas generan señales en la cola local con contexto y recomendación; no actualizan el estado del proyecto, no cambian vencimientos, no registran cobros y no contactan con clientes. Sus controles se guardan dentro de `automationSettings`; al subir una copia de trabajo a cloud, el motor programado utiliza esos mismos ajustes. La cola local y la cola cloud son superficies distintas: una analiza el estado local al pulsar «Analizar operaciones» y la otra analiza la última copia cloud cuando se ejecuta la Edge Function.
+
+
+## Central automation action governance — 8 December 2026
+
+Cloud automation actions are registered in a shared, fail-closed catalogue at `supabase/functions/_shared/automation-actions.mjs`. Each entry declares a version, compatible task types, execution roles, approval roles, risk class, external side-effect boundary, provider, idempotency requirement, retry policy and dry-run support. An unregistered action is denied by default.
+
+The supplier-email Edge Function now uses this registry and additionally requires a persisted `approved` decision in `automation_task_decisions`, not merely a task status string, before calling the external email provider. The action registry is a policy boundary, not a workflow engine: it does not claim that other action types are executable, and it does not grant capabilities to the browser. New actions must add explicit tests and a provider-specific recovery strategy.
+
+Current email action policy: external communication, explicit human approval, owner/admin/manager/operator execution, deterministic idempotency key, no automatic retry, and manual reconciliation when the provider outcome is ambiguous. A dry-run mode is not advertised as available until it can guarantee that no provider side effect occurs.
