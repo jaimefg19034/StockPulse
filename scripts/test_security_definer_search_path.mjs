@@ -6,6 +6,8 @@ const migration = readFileSync(
   "utf8",
 ) + readFileSync(
   "supabase/migrations/202612080008_plan_feature_entitlements.sql",
+  "utf8",
+) + readFileSync(
   "supabase/migrations/202612080009_command_center_summary.sql",
   "utf8",
 );
@@ -21,6 +23,7 @@ const sourceFiles = [
   "supabase/migrations/202612080005_automation_usage_summary_rpc.sql",
   "supabase/migrations/202612080006_organization_seat_entitlements.sql",
   "supabase/migrations/202612080008_plan_feature_entitlements.sql",
+  "supabase/migrations/202612080009_command_center_summary.sql",
 ];
 
 assert.match(
