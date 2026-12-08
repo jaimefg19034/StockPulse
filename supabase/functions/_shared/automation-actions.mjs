@@ -35,6 +35,9 @@ export function listAutomationActions() {
   }));
 }
 
+/**
+ * @param {{actionType?: string, taskType?: string, role?: string, taskStatus?: string, hasApprovedDecision?: boolean}} [input]
+ */
 export function evaluateAutomationAction({
   actionType,
   taskType,
