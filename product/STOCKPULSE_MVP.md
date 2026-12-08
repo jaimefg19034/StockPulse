@@ -278,3 +278,9 @@ Robustez del scheduler y exposición Data API — 8 de diciembre de 2026:
 - Las tareas pending, approved e in_progress permanecen deduplicadas hasta resolverse; tareas cerradas mantienen siete días de enfriamiento antes de poder generar una nueva recomendación.
 - El proyecto Supabase aplica grants explícitos para el Data API: 21 tablas de aplicación accesibles según RLS, seis tablas internas sin acceso directo desde el navegador y ninguna tabla pública concedida a anon. Las 27 tablas mantienen RLS.
 - README y runbook de despliegue reflejan el estado real de la base conectada. Las funciones Edge continúan sin desplegar y Stripe/Resend siguen desactivados.
+
+
+Baseline de seguridad reproducible:
+- Se incorpora `supabase/tests/security_baseline.sql` con 11 aserciones pgTAP para RLS, grants del Data API, permisos anon/authenticated, identidad del caller y search_path de SECURITY DEFINER.
+- La suite se ejecuta en el stack local con `supabase test db`; no se instala pgTAP ni se modifica el proyecto Supabase conectado para este test.
+- El runbook usa Supabase CLI v3 y exige indicar el proyecto remoto explícitamente al desplegar funciones.
