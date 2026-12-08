@@ -188,6 +188,18 @@ assert.equal((commandNodes.commandDecisionList.innerHTML.match(/Entrega de compr
 assert.ok(commandNodes.commandDecisionList.innerHTML.includes("12 unidades pendientes en 2 líneas"),"overdue order signal should aggregate outstanding units across lines");
 assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-order="PO-LATE-1"'),"overdue order action should carry its order reference for direct navigation");
 assert.ok(html.includes('else if(action.dataset.aiOrder){showView("orders")'),"command centre overdue-order action should open the purchasing workspace");
+state.serviceTasks=[{id:"ST-1",title:"Entregar propuesta",projectId:"PR-1",projectTitle:"Implantación ERP",customerName:"ACME",owner:"Ana",priority:"Urgente",status:"Por hacer",dueDate:yesterday}];
+state.serviceEngagements=[{id:"PR-1",title:"Implantación ERP",customerName:"ACME",owner:"Ana",status:"En curso",dueDate:yesterday},{id:"PR-2",title:"Auditoría",customerName:"Beta",status:"Planificado",dueDate:today}];
+state.serviceInvoices=[{id:"SI-1",invoiceNumber:"FS-001",projectTitle:"Implantación ERP",customerName:"ACME",amount:1000,dueDate:yesterday,status:"Emitida"},{id:"SI-2",invoiceNumber:"FS-002",projectTitle:"Auditoría",customerName:"Beta",amount:300,dueDate:today,status:"Emitida"}];
+state.cashMovements=[{linkedType:"service_invoice",linkedId:"SI-1",amount:200,status:"Confirmado"},{linkedType:"service_invoice",linkedId:"SI-1",amount:100,status:"Pendiente"}];
+context.renderCommandIntelligence();
+assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-service-task="ST-1"'),"overdue urgent service tasks should link to their exact task");
+assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-service-project="PR-1"'),"overdue project milestones should link to their exact project");
+assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-service-invoice="SI-1"'),"overdue service invoices should link to their exact invoice");
+assert.ok(commandNodes.commandDecisionList.innerHTML.includes("800,00")||commandNodes.commandDecisionList.innerHTML.includes("800 €"),"service receivable signal should subtract confirmed collections but not pending reservations");
+assert.ok(html.includes('else if(action.dataset.aiServiceTask){showView("serviceops")'),"service task action should open service operations and filter the exact task");
+assert.ok(html.includes('else if(action.dataset.aiServiceInvoice){showView("serviceops")'),"service invoice action should open service operations and filter the exact invoice");
+assert.ok(b.includes('id="svcInvoiceSearch"')&&b.includes('field.value=action.dataset.aiServiceInvoice'),"service invoice search should support exact deep links");
 console.log("STOCKPULSE command centre tests passed: overdue purchase orders are grouped and directly actionable.");
 
 state.cashMovements=[
