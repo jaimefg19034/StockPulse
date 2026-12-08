@@ -470,7 +470,7 @@
 - [x] Añadir la suite de deduplicación al static gate y GitHub Actions.
 - [x] Verificar en PostgreSQL los permisos reales del Data API tras el cambio de Supabase de octubre de 2026: 21 tablas de aplicación con grants para authenticated, seis tablas internas sin grants directos y cero grants de tablas públicas a anon.
 - [x] Actualizar README y runbook de despliegue para reflejar el proyecto conectado, 20 migraciones aplicadas + migración 017 pendiente y las restricciones actuales; ya no describen falsamente que Supabase no existe.
-- [ ] Aplicar y verificar en Supabase conectado la migración 017 de transición de recepción; comprobar operator sin purchasing.manage puede completar recepciones aprobadas.
+- [x] Aplicar y verificar en Supabase conectado la migración 017 de transición de recepción; comprobar que `operator` tiene `purchasing.receive=true` y `purchasing.manage=false`, y que el trigger activo enruta los cambios de recepción a `purchasing.receive`.
 - [ ] Completar pruebas de concurrencia y matriz Auth real antes de invitar empresas.
 
 
