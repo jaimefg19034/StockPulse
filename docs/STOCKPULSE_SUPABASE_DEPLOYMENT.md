@@ -8,6 +8,7 @@ This runbook describes the current connected environment and the steps remaining
 - PostgreSQL 17.12.
 - 20 ordered migrations applied and recorded.
 - 27 public tables, all with RLS enabled; 107 policies, including 52 restrictive member-permission policies.
+- Explicit Data API grants: `authenticated` has the intended privileges on 21 application tables; six internal quota/usage/permission-reservation tables have no direct browser grants; `anon` has no grants on public tables.
 - 26 active SECURITY DEFINER functions have the pinned search path `pg_catalog, public, auth, pg_temp`.
 - Member permission controls and permission audit reader are installed.
 - The database is intentionally empty of customer organizations, users, inventory, subscriptions and activity. It contains only four plan-limit seed rows.
@@ -49,7 +50,7 @@ The connected project has these 20 migrations applied:
 
 For a **new empty project only**, apply each file exactly once in the order above. Verify the migration history and table/RLS counts before continuing. Do not use the list as a script to rerun against the connected project.
 
-The schema covers tenant organizations and memberships, inventory/purchasing ledgers, cloud snapshots, automation runs/tasks/approvals/executions/reconciliation, server-side plan limits and usage, seat reservations, feature entitlements, the command-centre summary, individual member permission overrides, audit history and hardened privileged RPCs. The 20 migration files are the source of truth; review their SQL before applying them to any other environment.
+The schema covers tenant organizations and memberships, inventory/purchasing ledgers, cloud snapshots, automation runs/tasks/approvals/executions/reconciliation, server-side plan limits and usage, seat reservations, feature entitlements, the command-centre summary, individual member permission overrides, audit history and hardened privileged RPCs. All 27 public tables have RLS enabled. The connected project explicitly grants Data API access to the 21 application tables that require it; internal quota, usage and permission-control tables remain ungranted to browser roles, and anon has no public-table grants. This matters because Supabase changed new-project Data API exposure defaults in October 2026. The 20 migration files are the source of truth; review their SQL before applying them to any other environment.
 
 ## 3. Configure local client connection
 
