@@ -1,4 +1,10 @@
 -- STOCKPULSE controlled automation decisions and execution ledger.
+-- automation_tasks has a global UUID primary key, but these ledgers deliberately
+-- use organization-scoped composite foreign keys to prevent cross-tenant links.
+-- Add the referenced candidate key before creating those foreign keys.
+alter table public.automation_tasks
+  add constraint automation_tasks_organization_id_id_key unique (organization_id, id);
+
 -- Additive migration: the browser can read audit history but cannot directly
 -- mutate automation task state or write execution records.
 create table public.automation_task_decisions (
