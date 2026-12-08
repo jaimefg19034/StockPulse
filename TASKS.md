@@ -406,5 +406,23 @@
 - [ ] Aplicar migraciones 001–003 en Supabase de pruebas y validar funciones, permisos y RLS reales.
 - [ ] Probar reconciliación con dos organizaciones y roles owner/admin/manager/operator/viewer.
 - [ ] Simular timeout antes/después de aceptación del proveedor y comprobar que la reconciliación requiere evidencia externa.
-- [ ] Crear interfaz administrativa para revisar ejecuciones ambiguas y lanzar la RPC con evidencia; la RPC ya existe, pero todavía no hay una consola UI para ella.
+- [x] Crear interfaz administrativa para revisar ejecuciones ambiguas y lanzar la RPC con evidencia; solo owner/admin pueden reconciliar desde la consola.
 - [ ] QA manual de navegador y revisión de auditoría en datos de prueba.
+
+
+## Plan entitlements, organization seats and endpoint hardening — 8 December 2026
+- [x] Add server-owned monthly automation-run, generated-task, per-run task and external-action allowances for Trial, Starter, Growth and Scale.
+- [x] Reserve monthly usage transactionally under an organization lock before inserting generated tasks; retries cannot expand a prior reservation.
+- [x] Enforce external-action allowance in the same transaction that claims the approved email execution and moves the task to in-progress.
+- [x] Add a read-only membership-checked usage summary RPC and display live plan consumption in the subscriptions panel.
+- [x] Add provisional organization seat caps: Trial 2, Starter 3, Growth 10, Scale 30.
+- [x] Reserve an invitation seat before calling Supabase Auth; serialize competing invites by organization, reject duplicate in-progress invitations and release reservations after membership insertion.
+- [x] Prevent the invitation endpoint from upserting an existing membership or overwriting an existing member's role; reject an email already in the organization.
+- [x] Add a read-only seat-usage RPC and display members used / limit plus pending invitations; disable invitations if capacity cannot be verified or is exhausted.
+- [x] Share exact-origin validation across cloud automation, invitations, checkout and billing-portal endpoints; reject browser origins unless they match APP_BASE_URL and handle OPTIONS preflight.
+- [x] Add regression coverage for origin policy and seat reservation/invitation flow; include both in static checks and GitHub Actions.
+- [x] Run CI #447 on `84c299131b47e29afde856ce1fb81f5f9db729ba`: static checks, all regression suites, Deno type-check and React build passed.
+- [ ] Apply migrations 004–006 to a Supabase test project and run concurrent quota/invitation tests, cross-tenant checks and subscription state transitions.
+- [ ] Configure APP_BASE_URL to the exact production/preview frontend origin before enabling browser requests to these Edge Functions.
+- [ ] Validate the provisional member caps and automation allowances against real plan costs and packaging before publishing pricing.
+- [ ] Decide whether feature entitlements (demand intelligence, multi-warehouse, advanced integrations and multi-company) should be enforced in the backend before enabling those plan cards.
