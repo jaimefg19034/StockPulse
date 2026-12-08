@@ -1,5 +1,5 @@
 import { buildExecutionIdempotencyKey, classifyProviderOutcome, isExecutionRetryBlocked } from "./execution-policy.mjs";
-import { evaluateAutomationAction } from "../_shared/automation-actions.mjs";
+import { prepareAutomationExecution } from "../_shared/automation-execution.mjs";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors=(origin:string)=>({
@@ -58,18 +58,24 @@ Deno.serve(async req=>{
   if(!authorization.allowed)throw new Error(authorization.reason);
 
   const supplierEmail=String(task.evidence?.supplier_email||"").trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supplierEmail))
-   throw new Error("The supplier email is missing or invalid in the approved task evidence");
   const supplierName=String(task.evidence?.supplier_name||"supplier");
   const emailText=String(body.text||task.proposed_action?.body||"").trim();
   const subject=String(body.subject||task.proposed_action?.subject||task.title).trim();
-  if(emailText.length<10||emailText.length>8000||subject.length<3||subject.length>180)
-   throw new Error("Invalid email subject or body");
 
-  // A deterministic key prevents a second send even if the browser retries or
-  // the provider response is lost after accepting the first request.
+  // The shared engine validates authorization, the versioned action contract,
+  // risk metadata and replay prerequisites before any provider side effect.
   const idempotencyKey=buildExecutionIdempotencyKey(task.id,"send_supplier_email");
   const requestHash=await sha256([supplierEmail,subject,emailText].join("\n"));
+  const executionPlan=prepareAutomationExecution({
+   actionType:"send_supplier_email",taskType:task.task_type,role:membership.role,
+   taskStatus:task.status,hasApprovedDecision:Boolean(approval?.id),
+   idempotencyKey,requestHash,
+   payload:{recipient:supplierEmail,subject,text:emailText}
+  });
+  if(!executionPlan.allowed)throw new Error(executionPlan.reason||"Automation execution was denied");
+  const recipient=executionPlan.payload.recipient;
+  const approvedSubject=executionPlan.payload.subject;
+  const approvedText=executionPlan.payload.text;
   const {data:execution,error:executionError}=await admin.from("automation_action_executions")
    .insert({
     organization_id,task_id,actor_id:user.id,action_type:"send_supplier_email",
@@ -109,7 +115,7 @@ Deno.serve(async req=>{
    response=await fetch("https://api.resend.com/emails",{
     method:"POST",
     headers:{"Authorization":"Bearer "+resend,"Content-Type":"application/json"},
-    body:JSON.stringify({from,to:[supplierEmail],subject,text:emailText})
+    body:JSON.stringify({from,to:[recipient],subject:approvedSubject,text:approvedText})
    });
   }catch(sendError){
    const message=sendError instanceof Error?sendError.message:"Network failure while contacting email provider";
