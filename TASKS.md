@@ -488,3 +488,5 @@
 - [x] Añadir regresión automatizada y actualizar matriz de aceptación, README y runbook.
 - [x] CI #548 superada en `4ec5f294937513a9443ef332e131b440b87d8e53`: static quality, suites de regresión, contrato de despliegue, Deno y build React.
 - [ ] Completar matriz Auth de cinco roles y dos organizaciones, pruebas de concurrencia y QA manual de navegador antes de producción.
+- [ ] Ejecutar integración rollback-only de `receive_purchase_order_line()` con `purchasing.receive=true` y `inventory.manage=true`, y comprobar rechazo/rollback cuando se revoque `inventory.manage`; verificar receipt, stock movement, balance, idempotencia y ausencia de efectos parciales.
+- [ ] Probar concurrencia de recepción: dos transacciones sobre la misma línea y sobre líneas distintas del mismo pedido; verificar límite de cantidad, ledger idempotente y estado final del pedido. Revisar explícitamente el bloqueo de la fila `purchase_orders` frente a actualizaciones concurrentes.
