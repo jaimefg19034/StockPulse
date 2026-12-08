@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { buildServiceAutomationTasks } from "./service-rules.js";
+import { buildServiceAutomationTasks } from "./service-rules.mjs";
 const allowedOrigin=Deno.env.get("APP_BASE_URL")||"*";
 const corsHeaders={"Access-Control-Allow-Origin":allowedOrigin,"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
 const json=(body:unknown,status=200)=>Response.json(body,{status,headers:corsHeaders});
