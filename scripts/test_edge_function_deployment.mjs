@@ -44,7 +44,7 @@ assert.match(deployment, /27 public tables, all with RLS enabled/i);
 assert.match(deployment, /26 active SECURITY DEFINER functions/i);
 assert.match(deployment, /authenticated[^\n]*21 application tables/i);
 assert.match(deployment, /six internal[^\n]*no direct browser grants/i);
-assert.match(deployment, /anon has no grants/i);
+assert.ok(deployment.includes("`anon` has no grants"), "anon must not receive public-table grants");
 for (const migration of migrations) {
   assert.ok(deployment.includes(migration), `deployment runbook must list migration ${migration}`);
 }
