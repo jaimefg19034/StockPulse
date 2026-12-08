@@ -189,6 +189,7 @@ assert.equal((commandNodes.commandDecisionList.innerHTML.match(/Entrega de compr
 assert.ok(commandNodes.commandDecisionList.innerHTML.includes("12 unidades pendientes en 2 líneas"),"overdue order signal should aggregate outstanding units across lines");
 assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-order="PO-LATE-1"'),"overdue order action should carry its order reference for direct navigation");
 assert.ok(html.includes('else if(action.dataset.aiOrder){showView("orders")'),"command centre overdue-order action should open the purchasing workspace");
+const originalServiceTasks=state.serviceTasks,originalServiceEngagements=state.serviceEngagements,originalServiceInvoices=state.serviceInvoices;
 state.products=[];state.suppliers=[];state.purchaseOrders=[];
 state.serviceTasks=[{id:"ST-1",title:"Entregar propuesta",projectId:"PR-1",projectTitle:"Implantación ERP",customerName:"ACME",owner:"Ana",priority:"Urgente",status:"Por hacer",dueDate:yesterday}];
 state.serviceEngagements=[{id:"PR-1",title:"Implantación ERP",customerName:"ACME",owner:"Ana",status:"En curso",dueDate:yesterday},{id:"PR-2",title:"Auditoría",customerName:"Beta",status:"Planificado",dueDate:today}];
@@ -202,7 +203,8 @@ assert.ok(commandNodes.commandDecisionList.innerHTML.includes("€800"),"service
 assert.ok(html.includes('else if(action.dataset.aiServiceTask){showView("serviceops")'),"service task action should open service operations and filter the exact task");
 assert.ok(html.includes('else if(action.dataset.aiServiceInvoice){showView("serviceops")'),"service invoice action should open service operations and filter the exact invoice");
 assert.ok(fs.readFileSync("prototype/stockpulse/services.js","utf8").includes('id="svcInvoiceSearch"'),"service invoice search should exist for exact deep links");
-console.log("STOCKPULSE command centre tests passed: overdue purchase orders are grouped and directly actionable.");
+state.serviceTasks=originalServiceTasks;state.serviceEngagements=originalServiceEngagements;state.serviceInvoices=originalServiceInvoices;
+console.log("STOCKPULSE command centre tests passed: overdue purchase orders and service exceptions are grouped and directly actionable.");
 
 state.cashMovements=[
  {id:"C1",linkedType:"sale",linkedId:"S1",amount:20,status:"Confirmado"},
