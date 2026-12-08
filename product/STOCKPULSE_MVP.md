@@ -213,3 +213,16 @@ The new migration is `202612080004_server_authoritative_automation_entitlements.
 
 
 The subscriptions panel now requests a read-only usage summary from `get_automation_usage_summary` and displays the organization's current plan, billing period, reserved runs, generated-task allowance, external-action allowance and per-run task cap. The RPC checks organization membership server-side; the browser only renders the returned counters and cannot change the limits. The panel clearly reports when the subscription state blocks automation or when the summary migration is not yet installed.
+
+
+## Organization seats and invitation controls — 8 December 2026
+
+The plan catalogue now includes a provisional maximum-member allowance: Trial 2, Starter 3, Growth 10 and Scale 30. These numbers mirror the current proposed commercial cards for Starter/Growth/Scale and remain subject to product and cost validation. They are enforced by the server, not by a client-side display.
+
+The invitation Edge Function reserves a seat before creating an Auth invitation. A Postgres transaction locks the organization row, resolves the current subscription plan, counts active members and pending reservations, and rejects invitations when the allowance is full. Reservations are unique per organization/email and expire after 30 minutes if the invitation process is interrupted. A second simultaneous invitation for the same email is rejected rather than reusing the first request's reservation. On success, the member row is inserted (not upserted), then the reservation is released. Existing organization members are rejected, preventing the invitation endpoint from silently overwriting a member's role or even demoting an owner.
+
+A membership-checked `get_organization_seat_usage` RPC returns current members, pending invitations, the plan limit and available seats. The Team & Permissions panel displays `used / limit`, pending invitations and disables the Invite button if the server cannot verify capacity or no seats remain.
+
+The same exact-origin policy is now shared by the cloud automation, invitation, checkout and billing-portal endpoints. Browser origins are accepted only when they match the normalized origin of `APP_BASE_URL`; browser requests are rejected if the setting is missing or mismatched. Requests without an Origin header remain available for server-to-server use. The automation endpoint also handles OPTIONS preflight requests explicitly.
+
+Migration `202612080006_organization_seat_entitlements.sql` has been added but has not been applied to Supabase. GitHub regression checks verify the migration safeguards and invitation sequence; live concurrent invitation tests still require a Supabase test project.
