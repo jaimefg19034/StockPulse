@@ -163,6 +163,7 @@ async function refreshMemberPermissionEditor(members){
  select.innerHTML=editable.map(m=>'<option value="'+safe(m.user_id)+'">'+safe(m.user_id===user.id?(user.email||"Tu usuario"):"Usuario "+m.user_id.slice(0,8))+" · "+safe(m.role)+'</option>').join("");
  if(editable.some(m=>m.user_id===prior))select.value=prior;
  await loadMemberPermissionEditor();
+ await refreshMemberPermissionAudit();
 }
 async function loadMemberPermissionEditor(){
  const select=$("saasPermissionMember"),editor=$("saasPermissionEditor"),noteEl=$("saasPermissionNote");
@@ -180,6 +181,19 @@ async function loadMemberPermissionEditor(){
   return '<label class="saas-permission-item"><span><strong>'+safe(item.label)+'</strong><small>'+safe(item.key)+(canAssign?"":" · Fuera del límite del rol")+'</small></span><input type="checkbox" data-member-permission="'+safe(item.key)+'" '+(enabled?"checked ":"")+(canAssign?"":"disabled")+'></label>';
  }).join("")+'</div>').join("");
  if(noteEl)noteEl.textContent="Permisos efectivos de "+(member.user_id===user.id?(user.email||"tu usuario"):"usuario "+member.user_id.slice(0,8))+". Los cambios se guardan en servidor y quedan auditados.";
+}
+async function refreshMemberPermissionAudit(){
+ const box=$("saasPermissionAudit");if(!box)return;
+ if(!active()||!["owner","admin"].includes(role)){box.innerHTML='<div class="saas-empty">Historial reservado a owner y admin.</div>';return}
+ const {data,error}=await client.rpc("get_organization_permission_events",{_organization_id:activeOrg.id,_limit:30});
+ if(error){box.innerHTML='<div class="saas-empty">'+safe(error.message)+'</div>';return}
+ const rows=Array.isArray(data)?data:[];
+ box.innerHTML=rows.map(e=>{
+  const label=e.event_type==="permission_reset"?"Restablecido al valor del rol":"Permiso personalizado";
+  const before=e.prior_allowed===null?"—":(e.prior_allowed?"Permitido":"Denegado");
+  const after=e.next_allowed===null?"—":(e.next_allowed?"Permitido":"Denegado");
+  return '<div class="saas-list-item"><div style="min-width:0;flex:1"><b>'+safe(e.permission_key)+'</b><small>'+safe(label)+' · '+safe(e.target_email||"Miembro")+'</small><small>'+safe(before)+' → '+safe(after)+' · Por '+safe(e.actor_email||"Administrador")+'</small></div><small>'+new Date(e.created_at).toLocaleString("es-ES")+'</small></div>';
+ }).join("")||'<div class="saas-empty">Todavía no hay cambios de permisos.</div>';
 }
 async function setMemberPermission(permissionKey,allowed){
  const memberId=$("saasPermissionMember")?.value;
