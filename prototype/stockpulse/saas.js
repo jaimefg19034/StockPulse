@@ -4,13 +4,13 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
 const CONFIG_KEY="stockpulse_supabase_config_v1",ORG_KEY="stockpulse_active_org_v1";
-let client=null,user=null,orgs=[],activeOrg=null,role=null,cloudSnapshot=null,authBusy=false,billingReady=false,creatingMetadataOrg=false;
+let client=null,user=null,orgs=[],activeOrg=null,role=null,cloudSnapshot=null,authBusy=false,billingReady=false,creatingMetadataOrg=false,seatCapacityAvailable=false;
 const safe=(v)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function note(id,msg){const el=$(id);if(el)el.textContent=msg}
 function status(text,tone=""){const el=$("saasGlobalStatus");if(el){el.textContent=text;el.className="saas-status "+tone}}
 function config(){try{return JSON.parse(localStorage.getItem(CONFIG_KEY)||"null")}catch{return null}}
 function active(){return !!client&&!!user&&!!activeOrg}
-function setButtons(){const ready=!!client&&!!user;["saasReloadOrgs","saasCreateOrg","saasRefreshTasks"].forEach(id=>{if($(id))$(id).disabled=!ready});if($("saasSaveOrgProfile"))$("saasSaveOrgProfile").disabled=!active()||!["owner","admin"].includes(role);if($("saasOrgProfileType"))$("saasOrgProfileType").disabled=!active()||!["owner","admin"].includes(role);if($("saasRunCloudAutomations"))$("saasRunCloudAutomations").disabled=!active()||!["owner","admin","manager","operator"].includes(role);$("saasLogout").disabled=!user;$("saasOrgSelect").disabled=!user;$("saasPush").disabled=!active()||!["owner","admin","manager","operator"].includes(role);$("saasPull").disabled=!active();$("saasInviteButton").disabled=!active()||!["owner","admin"].includes(role);document.querySelectorAll("[data-saas-plan]").forEach(b=>b.disabled=!active()||!["owner","admin"].includes(role));if($("saasBillingPortal"))$("saasBillingPortal").disabled=!active()||!["owner","admin"].includes(role)||!billingReady}
+function setButtons(){const ready=!!client&&!!user;["saasReloadOrgs","saasCreateOrg","saasRefreshTasks"].forEach(id=>{if($(id))$(id).disabled=!ready});if($("saasSaveOrgProfile"))$("saasSaveOrgProfile").disabled=!active()||!["owner","admin"].includes(role);if($("saasOrgProfileType"))$("saasOrgProfileType").disabled=!active()||!["owner","admin"].includes(role);if($("saasRunCloudAutomations"))$("saasRunCloudAutomations").disabled=!active()||!["owner","admin","manager","operator"].includes(role);$("saasLogout").disabled=!user;$("saasOrgSelect").disabled=!user;$("saasPush").disabled=!active()||!["owner","admin","manager","operator"].includes(role);$("saasPull").disabled=!active();$("saasInviteButton").disabled=!active()||!["owner","admin"].includes(role)||!seatCapacityAvailable;document.querySelectorAll("[data-saas-plan]").forEach(b=>b.disabled=!active()||!["owner","admin"].includes(role));if($("saasBillingPortal"))$("saasBillingPortal").disabled=!active()||!["owner","admin"].includes(role)||!billingReady}
 function setAuthUi(){note("saasAuthSummary",user?("Sesión activa · "+user.email):"Inicia sesión o crea la cuenta del administrador.");note("saasAuthNote",user?"Autenticación gestionada por Supabase Auth.":"Configura Supabase y accede con tu correo.");$("saasLogin").disabled=!!user;$("saasSignup").disabled=!!user;setButtons();if(user)status("USUARIO AUTENTICADO","good");else if(client)status("CLOUD CONECTADO · SIN SESIÓN","warn");else status("CLOUD SIN CONFIGURAR","warn")}
 function makeClient(c){if(!window.supabase?.createClient)throw Error("No se ha podido cargar el SDK de Supabase. Comprueba la conexión.");return window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
 async function connect(c,saveConfig=true){if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(c.url))throw Error("Introduce una Project URL válida de Supabase.");if(!c.key||c.key.length<20)throw Error("La clave pública parece incompleta.");client=makeClient(c);if(saveConfig)localStorage.setItem(CONFIG_KEY,JSON.stringify(c));const {data,error}=await client.auth.getSession();if(error)throw error;user=data.session?.user||null;client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;setAuthUi();if(user)refreshOrgs().then(ensureOrganizationFromMetadata).catch(e=>note("saasAuthNote",e.message));else{orgs=[];activeOrg=null;role=null;renderOrgSelect();applyOrganizationProfile();setButtons()}});setAuthUi();if(user){await refreshOrgs();await ensureOrganizationFromMetadata()}note("saasConnectionNote","Conexión establecida. Sesión persistente activada; el acceso a datos se controla con RLS.");return true}
@@ -33,7 +33,41 @@ async function ensureOrganizationFromMetadata(){
   finally{creatingMetadataOrg=false}
  }
 }
-async function refreshMembers(){const box=$("saasMembers");if(!box)return;if(!activeOrg){box.innerHTML='<div class="saas-empty">Crea o selecciona una organización.</div>';$("saasMemberCount").textContent="0 MIEMBROS";return}const {data,error}=await client.from("organization_members").select("user_id,role,created_at").eq("organization_id",activeOrg.id).order("created_at");if(error){box.innerHTML='<div class="saas-empty">'+safe(error.message)+"</div>";await refreshAutomationAudit();return}$("saasMemberCount").textContent=(data||[]).length+" MIEMBROS";box.innerHTML=(data||[]).map(m=>{const canEdit=["owner","admin"].includes(role)&&m.user_id!==user.id&&m.role!=="owner";return '<div class="saas-list-item"><div><b>'+safe(m.user_id===user.id?(user.email||"Tu usuario"):"Usuario "+m.user_id.slice(0,8))+'</b><small>Desde '+new Date(m.created_at).toLocaleDateString("es-ES")+'</small></div><div class="saas-row" style="flex:0 0 auto"><span class="saas-status '+(m.role==="owner"?"good":"")+'">'+safe(m.role.toUpperCase())+"</span>"+(canEdit?'<select data-member-role="'+safe(m.user_id)+'"><option value="viewer" '+(m.role==="viewer"?"selected":"")+'>Viewer</option><option value="operator" '+(m.role==="operator"?"selected":"")+'>Operator</option><option value="manager" '+(m.role==="manager"?"selected":"")+'>Manager</option><option value="admin" '+(m.role==="admin"?"selected":"")+'>Admin</option></select>':"")+"</div></div>"}).join("")||'<div class="saas-empty">Todavía no hay miembros.</div>'}
+async function refreshMembers(){
+ const box=$("saasMembers");if(!box)return;
+ const inviteButton=$("saasInviteButton");
+ seatCapacityAvailable=false;
+ if(!activeOrg){
+  box.innerHTML='<div class="saas-empty">Crea o selecciona una organización.</div>';
+  $("saasMemberCount").textContent="0 MIEMBROS";
+  if(inviteButton)inviteButton.disabled=true;
+  return;
+ }
+ const {data,error}=await client.from("organization_members").select("user_id,role,created_at").eq("organization_id",activeOrg.id).order("created_at");
+ if(error){
+  box.innerHTML='<div class="saas-empty">'+safe(error.message)+"</div>";
+  if(inviteButton)inviteButton.disabled=true;
+  await refreshAutomationAudit();return;
+ }
+ const {data:seat,error:seatError}=await client.rpc("get_organization_seat_usage",{_organization_id:activeOrg.id});
+ const members=data||[];
+ if(seatError){
+  $("saasMemberCount").textContent=members.length+" MIEMBROS · LÍMITES SIN CONFIGURAR";
+  if(inviteButton)inviteButton.disabled=true;
+ }else{
+  const used=Number(seat?.members_used??members.length);
+  const limit=Number(seat?.members_limit??0);
+  const pending=Number(seat?.pending_invitations??0);
+  const available=Number(seat?.available_seats??0);
+  seatCapacityAvailable=available>0;
+  $("saasMemberCount").textContent=used+" / "+limit+" MIEMBROS"+(pending?" · "+pending+" INVITACIONES PENDIENTES":"");
+  if(inviteButton)inviteButton.disabled=!active()||!["owner","admin"].includes(role)||!seatCapacityAvailable;
+ }
+ box.innerHTML=members.map(m=>{
+  const canEdit=["owner","admin"].includes(role)&&m.user_id!==user.id&&m.role!=="owner";
+  return '<div class="saas-list-item"><div><b>'+safe(m.user_id===user.id?(user.email||"Tu usuario"):"Usuario "+m.user_id.slice(0,8))+'</b><small>Desde '+new Date(m.created_at).toLocaleDateString("es-ES")+'</small></div><div class="saas-row" style="flex:0 0 auto"><span class="saas-status '+(m.role==="owner"?"good":"")+'">'+safe(m.role.toUpperCase())+"</span>"+(canEdit?'<select data-member-role="'+safe(m.user_id)+'"><option value="viewer" '+(m.role==="viewer"?"selected":"")+'>Viewer</option><option value="operator" '+(m.role==="operator"?"selected":"")+'>Operator</option><option value="manager" '+(m.role==="manager"?"selected":"")+'>Manager</option><option value="admin" '+(m.role==="admin"?"selected":"")+'>Admin</option></select>':"")+"</div></div>";
+ }).join("")||'<div class="saas-empty">Todavía no hay miembros.</div>';
+}
 async function refreshSnapshotMeta(){cloudSnapshot=null;$("saasLastSync").textContent="—";$("saasCloudVersion").textContent="—";if(!active())return;const {data,error}=await client.from("workspace_snapshots").select("version,updated_at,updated_by").eq("organization_id",activeOrg.id).maybeSingle();if(error){note("saasSyncNote","No se pudo consultar la copia cloud: "+error.message);return}cloudSnapshot=data;if(data){$("saasLastSync").textContent=new Date(data.updated_at).toLocaleString("es-ES");$("saasCloudVersion").textContent="v"+data.version}else{$("saasLastSync").textContent="Sin copia";$("saasCloudVersion").textContent="—"}}
 async function login(email,password){const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;user=data.user;await refreshOrgs();await ensureOrganizationFromMetadata();setAuthUi()}
 async function signup(email,password,companyName,businessType){if(String(companyName||"").trim().length<2)throw Error("Escribe el nombre de tu empresa.");if(!["services","professional_services","technology_software","retail","ecommerce","wholesale_distribution","manufacturing","hospitality","construction","healthcare_wellness","other"].includes(businessType))throw Error("Selecciona el tipo de empresa.");const {data,error}=await client.auth.signUp({email,password,options:{data:{stockpulse_company_name:String(companyName).trim(),stockpulse_business_type:businessType}}});if(error)throw error;if(data.session){user=data.user;await refreshOrgs();await ensureOrganizationFromMetadata();setAuthUi();note("saasAuthNote","Cuenta y espacio empresarial creados correctamente.")}else note("saasAuthNote","Cuenta creada. Confirma tu correo y después inicia sesión: StockPulse recuperará los datos de empresa y terminará de crear tu espacio.")}
