@@ -55,7 +55,7 @@ for (const migration of migrations) {
   assert.ok(deployment.includes(migration), `deployment runbook must list migration ${migration}`);
 }
 assert.match(readme, /Supabase project is provisioned and active/i);
-assert.match(readme, /20 migrations/i);
+assert.match(readme, /21 migrations/i);
 assert.match(readme, /Edge Functions[^.]*not deployed/i);
 assert.ok(deployment.includes("--remote=<project-ref>"), "Edge Function deploy commands must target an explicit project ref");
 assert.ok(deployment.includes("CLI v3"), "deployment runbook must document CLI v3 target semantics");
