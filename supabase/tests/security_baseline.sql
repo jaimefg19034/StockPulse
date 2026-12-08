@@ -1,6 +1,6 @@
 begin;
 
-select plan(9);
+select plan(11);
 
 select ok(
   not exists (
@@ -79,6 +79,25 @@ select is(
   (select count(distinct table_name)::integer from information_schema.role_table_grants where table_schema = 'public' and grantee = 'authenticated'),
   21,
   'Authenticated has explicit Data API grants on the 21 application tables'
+);
+
+select ok(
+  not exists (
+    select 1 from information_schema.role_table_grants
+    where table_schema = 'public' and grantee = 'anon'
+  ),
+  'anon has no direct grants on public tables'
+);
+
+select is(
+  (select count(*)::integer
+   from pg_class c
+   join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public'
+     and c.relkind = 'r'
+     and not has_table_privilege('authenticated', c.oid, 'SELECT')),
+  6,
+  'Six internal control-plane tables are not directly readable by authenticated'
 );
 
 select finish();
