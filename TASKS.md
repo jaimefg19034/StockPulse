@@ -422,6 +422,7 @@
 - [x] Share exact-origin validation across cloud automation, invitations, checkout and billing-portal endpoints; reject browser origins unless they match APP_BASE_URL and handle OPTIONS preflight.
 - [x] Add regression coverage for origin policy and seat reservation/invitation flow; include both in static checks and GitHub Actions.
 - [x] Run CI #447 on `84c299131b47e29afde856ce1fb81f5f9db729ba`: static checks, all regression suites, Deno type-check and React build passed.
+- [x] Re-run CI #449 after the invitation conflict-status correction on `57879661d9b27c13794b00fa6f30affb8fa5a2b9`: static checks, all regression suites, Deno type-check and React build passed.
 - [ ] Apply migrations 004–006 to a Supabase test project and run concurrent quota/invitation tests, cross-tenant checks and subscription state transitions.
 - [ ] Configure APP_BASE_URL to the exact production/preview frontend origin before enabling browser requests to these Edge Functions.
 - [ ] Validate the provisional member caps and automation allowances against real plan costs and packaging before publishing pricing.
