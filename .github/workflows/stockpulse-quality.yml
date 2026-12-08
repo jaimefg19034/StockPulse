@@ -30,6 +30,7 @@ on:
       - "scripts/test_organization_seat_entitlements.mjs"
       - "scripts/test_security_definer_search_path.mjs"
       - "scripts/test_plan_feature_entitlements.mjs"
+      - "scripts/test_command_center_summary.mjs"
       - "supabase/**"
       - ".github/workflows/stockpulse-quality.yml"
 
