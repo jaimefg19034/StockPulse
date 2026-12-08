@@ -103,7 +103,7 @@ if '||"*"' in cloud_source or "evaluateAutomationOrigin" not in cloud_source or 
     raise SystemExit("Cloud automation endpoint must use exact-origin checks and handle CORS preflight")
 if "automation-origin.mjs" not in cloud_source:
     raise SystemExit("Cloud automation endpoint must import the shared origin policy")
-required_cloud = ["dataQuality", "data_quality", "dedupeSince", "complete_product_data", "n(supplier?.lead)", "buildServiceAutomationTasks", "serviceTasks", "serviceReceivables", "serviceDeadlines"]
+required_cloud = ["dataQuality", "data_quality", "dedupeSince", "buildAutomationTaskDedupeIndex", "hasAutomationTaskDuplicate", ".range(offset,offset+499)", "complete_product_data", "n(supplier?.lead)", "buildServiceAutomationTasks", "serviceTasks", "serviceReceivables", "serviceDeadlines"]
 missing_cloud = [item for item in required_cloud if item not in cloud_source]
 if missing_cloud:
     raise SystemExit("Missing cloud automation safeguards: " + ", ".join(missing_cloud))
