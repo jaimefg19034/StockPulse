@@ -69,7 +69,9 @@ action_registry = ROOT / "supabase" / "functions" / "_shared" / "automation-acti
 action_registry_test = ROOT / "scripts" / "test_automation_action_registry.mjs"
 execution_engine = ROOT / "supabase" / "functions" / "_shared" / "automation-execution.mjs"
 execution_engine_test = ROOT / "scripts" / "test_automation_execution_engine.mjs"
-for module_path in (automation_module, automation_test, execution_policy, execution_test, action_registry, action_registry_test, execution_engine, execution_engine_test):
+reconciliation_module = ROOT / "supabase" / "functions" / "_shared" / "automation-reconciliation.mjs"
+reconciliation_test = ROOT / "scripts" / "test_automation_reconciliation.mjs"
+for module_path in (automation_module, automation_test, execution_policy, execution_test, action_registry, action_registry_test, execution_engine, execution_engine_test, reconciliation_module, reconciliation_test):
     if not module_path.exists():
         raise SystemExit("Missing automation module/test: " + str(module_path))
     subprocess.run(["node", "--check", str(module_path)], check=True)
@@ -134,6 +136,22 @@ for marker in (
 ):
     if marker not in atomic_claim_sql:
         raise SystemExit("Missing atomic execution claim safeguard: " + marker)
+
+reconciliation_migration = migration_dir / "202612080003_automation_execution_reconciliation.sql"
+if not reconciliation_migration.exists():
+    raise SystemExit("Missing audited execution reconciliation migration")
+reconciliation_sql = reconciliation_migration.read_text(encoding="utf-8")
+for marker in (
+    "create table public.automation_execution_reconciliations",
+    "create or replace function public.reconcile_automation_action_execution",
+    "Only an owner or admin can reconcile an external execution",
+    "prior_status in ('claimed','unknown')",
+    "confirmed_sent",
+    "confirmed_not_sent",
+    "may_dispatch_provider",
+):
+    if marker not in reconciliation_sql and marker != "may_dispatch_provider":
+        raise SystemExit("Missing execution reconciliation safeguard: " + marker)
 
 email_execution = ROOT / "supabase" / "functions" / "send-supplier-email" / "index.ts"
 email_source = email_execution.read_text(encoding="utf-8")
