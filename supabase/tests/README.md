@@ -161,6 +161,6 @@ supabase start
 supabase test db
 ```
 
-This pgTAP suite checks the current 26-function SECURITY DEFINER inventory, pinned search paths, no anon execution, caller-identity checks for authenticated RPCs, RLS on all 27 public tables, explicit authenticated grants on 21 application tables, and no direct browser access to the six internal control-plane tables. It is a regression baseline for this schema version; update the expected counts when a reviewed migration intentionally changes the inventory.
+This pgTAP suite checks the current 26-function SECURITY DEFINER inventory, pinned search paths, no anon execution, caller-identity checks for authenticated RPCs, RLS on all 27 public tables, explicit authenticated grants on 21 application tables, no direct browser access to the six internal control-plane tables, and the purchase-receipt RPC boundary (authenticated RPC execution, no anon execution, and no direct receipt-table writes). It is a regression baseline for this schema version; update the expected counts when a reviewed migration intentionally changes the inventory.
 
 Supabase CLI v3 runs database commands against the local stack by default. Do not append `--remote` when running this local test suite against the connected development database; remote testing requires a separate deliberate review and hosted-mutation confirmation.
