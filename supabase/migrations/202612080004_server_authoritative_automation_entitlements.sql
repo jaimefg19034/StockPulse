@@ -105,6 +105,11 @@ begin
   select * into v_existing from public.automation_usage_reservations
   where organization_id = _organization_id and run_id = _run_id;
   if found then
+    -- A retry may discover fewer candidates after a previous successful insert,
+    -- but it must never expand a previously reserved run's task volume.
+    if _task_count > v_existing.task_count then
+      raise exception 'A retry cannot increase the task volume of an existing usage reservation';
+    end if;
     return jsonb_build_object('ok', true, 'already_reserved', true,
       'runs_used', v_usage.automation_runs_reserved,
       'tasks_used', v_usage.generated_tasks_reserved);
