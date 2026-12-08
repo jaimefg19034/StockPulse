@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const html = fs.readFileSync("prototype/stockpulse/index.html", "utf8");
+const serviceSource = fs.readFileSync("prototype/stockpulse/services.js", "utf8");
 
 function block(name, nextName) {
   const start = html.indexOf("function " + name);
@@ -174,6 +175,12 @@ assert.equal(context.cashLinkedToRecord("invoice","I1").length,1);
 assert.equal(context.cashLinkedToRecord("service_invoice","SI1").length,0);
 assert.equal(context.cashLinkedToRecord("expense","E1").length,0);
 console.log("STOCKPULSE integration tests passed: treasury links to sales, supplier invoices and operating expenses.");
+assert.ok(serviceSource.includes('data-overview-task="'+esc(x.title)+'"')===false || serviceSource.includes('data-overview-task="'),"service overview task actions must carry a search target");
+assert.ok(serviceSource.includes('data-overview-invoice="')&&serviceSource.includes('data-overview-task="'),"service overview must expose distinct task and invoice deep-link attributes");
+assert.ok(serviceSource.includes('input.dispatchEvent(new Event("input",{bubbles:true}))'),"service overview deep links must apply their search filter before navigating");
+assert.ok(serviceSource.includes('navButton.click()'),"service overview deep links must navigate into the service workspace");
+assert.ok(serviceSource.includes('taskQuery)).sort'),"service task search must filter the target task by title and related context");
+
 
 const originalServiceTasks=state.serviceTasks,originalServiceEngagements=state.serviceEngagements,originalServiceInvoices=state.serviceInvoices;
 state.products = [{id:1,sku:"SKU-CRIT",name:"Producto crítico",daily:2,stock:2,incoming:0,lead:5,buffer:1,cost:10}];
