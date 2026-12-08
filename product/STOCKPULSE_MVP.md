@@ -188,3 +188,12 @@ A shared side-effect-free planner now lives at `supabase/functions/_shared/autom
 The supplier-email function has been routed through this planner. It validates recipient, subject and message size before claiming the execution ledger entry. A dry-run is denied because the current Resend integration has no provider-safe simulation contract. Existing ledger entries remain blocked from automatic replay; a provider-specific reconciliation process is required before retries can be introduced.
 
 The current registry contains only the supplier email action. This is intentional: new action types are not considered executable until their handler, schema, permissions, audit events, idempotency and recovery procedure exist together.
+
+
+## Aprobación inmutable y reconciliación de ejecuciones — 8 de diciembre de 2026
+
+El envío de correo utiliza exclusivamente el destinatario, asunto y cuerpo almacenados en la propuesta aprobada de la tarea. El navegador no puede sustituir el contenido después de la aprobación. Antes del efecto externo, una RPC transaccional bloquea la tarea, comprueba pertenencia y rol, verifica el tipo y el estado aprobado, exige una decisión persistida e inserta la reserva idempotente. Dos solicitudes concurrentes no pueden reclamar el mismo envío.
+
+Las ejecuciones cuyo resultado queda ambiguo o interrumpido permanecen bloqueadas. La reconciliación es una operación administrativa separada: solo owner/admin pueden ejecutarla, debe aportar evidencia y, para confirmar que el correo se envió, una referencia del proveedor. La RPC bloquea ejecución y tarea, escribe un registro append-only y un evento de auditoría, y cierra los estados de forma transaccional. Si se confirma el envío, la ejecución queda `succeeded` y la tarea `completed`; si se confirma que no se envió, ambas quedan `failed`. La reconciliación nunca llama al proveedor ni reactiva el envío original. No se ofrece todavía una consola UI para esta operación.
+
+La migración `202612080003_automation_execution_reconciliation.sql` y las migraciones anteriores están en la rama de desarrollo, pero no se han aplicado en Supabase. GitHub Actions valida las políticas puras, los tests de regresión, el tipado de Edge Functions y el build React; esto no sustituye pruebas de RLS, RPC, concurrencia ni proveedor en un proyecto Supabase de pruebas.
