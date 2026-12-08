@@ -135,7 +135,7 @@ These are required acceptance tests; they are not a claim that the live Supabase
 
 ## Current connected development-project verification — 8 December 2026
 
-The Supabase project `jwadsnhuoiqrrmesmsth` is active on PostgreSQL 17.12 and has 20 applied migrations; migration 017 is a pending repository change and is not yet reflected in the connected schema. The current database has 27 public tables with RLS enabled. It contains no customer organizations, Auth users or operational records; only four plan-limit seed rows remain.
+The Supabase project `jwadsnhuoiqrrmesmsth` is active on PostgreSQL 17.12 and has the 21 migrations listed in `docs/STOCKPULSE_SUPABASE_DEPLOYMENT.md`. The current database has 27 public tables with RLS enabled. It contains no customer organizations, Auth users or operational records; only four plan-limit seed rows remain.
 
 The following smoke tests have been executed against the connected database using synthetic users and fixtures inside transactions that were rolled back:
 
