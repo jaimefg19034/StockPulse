@@ -18,9 +18,7 @@ for (const marker of [
   "for update",
   "interval '30 minutes'",
   "Organization member limit reached",
-  "Only service_role",
 ]) {
-  if (marker === "Only service_role") continue; // privileges are asserted explicitly below
   assert.ok(migration.includes(marker), "Missing seat entitlement safeguard: " + marker);
 }
 assert.match(migration, /grant execute on function public\.reserve_organization_member_seat\(uuid,text\) to service_role/);
