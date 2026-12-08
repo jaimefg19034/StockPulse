@@ -54,6 +54,7 @@ async function refreshMembers(){
  const inviteButton=$("saasInviteButton");
  seatCapacityAvailable=false;
  if(!activeOrg){
+  const permissionPanel=$("saasPermissionPanel");if(permissionPanel)permissionPanel.hidden=true;orgMembersCache=[];
   box.innerHTML='<div class="saas-empty">Crea o selecciona una organización.</div>';
   $("saasMemberCount").textContent="0 MIEMBROS";
   if(inviteButton)inviteButton.disabled=true;
@@ -61,6 +62,7 @@ async function refreshMembers(){
  }
  const {data,error}=await client.from("organization_members").select("user_id,role,created_at").eq("organization_id",activeOrg.id).order("created_at");
  if(error){
+  const permissionPanel=$("saasPermissionPanel");if(permissionPanel)permissionPanel.hidden=true;orgMembersCache=[];
   box.innerHTML='<div class="saas-empty">'+safe(error.message)+"</div>";
   if(inviteButton)inviteButton.disabled=true;
   await refreshAutomationAudit();return;
