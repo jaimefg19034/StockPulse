@@ -19,5 +19,8 @@ assert.match(html,/id="saasCommandCenter"/);
 assert.match(app,/async function refreshCommandCenter\(\)/);
 assert.match(app,/client\.rpc\("get_organization_command_center"/);
 assert.match(app,/await refreshCommandCenter\(\)/);
+assert.match(app,/await refreshCommandCenter\(\);note\("saasSyncNote"/);
+assert.match(app,/then\(refreshCommandCenter\)/);
+assert.match(app,/saasCommandRefresh/);
 assert.match(workflow,/test_command_center_summary\.mjs/);
 console.log("Command center summary regression checks passed.");
