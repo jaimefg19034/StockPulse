@@ -36,6 +36,8 @@ Create one warehouse, supplier, product, purchase order and automation task in e
 
 - An operator with `purchasing.receive` but without `purchasing.manage` can pass the receipt-driven purchase-order status transition. The complete receive RPC also posts accepted units through `apply_stock_movement()`, which separately requires `inventory.manage`; therefore full receipt requires both permissions under the current design.
 - A purchase order must not increase on-hand stock.
+- Concurrent receipts against the same purchase-order line must serialize, never exceed the ordered quantity, and never post accepted stock twice.
+- Concurrent receipts against different lines of the same purchase order must leave the aggregate order status consistent with all committed accepted quantities; test order-row locking and status recomputation.
 - A purchase order cannot be received before manager approval.
 - Only accepted receipt quantity increases on-hand stock, atomically with the receipt and movement ledger.
 - Direct client writes to inventory_balances, stock_movements and purchase_order_receipts are denied.
