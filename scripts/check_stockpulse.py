@@ -107,6 +107,7 @@ if not execution_migration.exists():
     raise SystemExit("Missing audited automation approval/execution migration")
 execution_sql = execution_migration.read_text(encoding="utf-8")
 for marker in (
+    "add constraint automation_tasks_organization_id_id_key unique (organization_id, id)",
     "create table public.automation_task_decisions",
     "create table public.automation_action_executions",
     "unique (organization_id, idempotency_key)",
