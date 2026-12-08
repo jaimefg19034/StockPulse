@@ -203,6 +203,25 @@ assert.ok(commandNodes.commandDecisionList.innerHTML.includes("€800"),"service
 assert.ok(html.includes('else if(action.dataset.aiServiceTask){showView("serviceops")')&&html.includes('field.value=task?.title||action.dataset.aiServiceTask'),"service task action should open service operations and search by the exact task title");
 assert.ok(html.includes('else if(action.dataset.aiServiceInvoice){showView("serviceops")'),"service invoice action should open service operations and filter the exact invoice");
 assert.ok(fs.readFileSync("prototype/stockpulse/services.js","utf8").includes('id="svcInvoiceSearch"'),"service invoice search should exist for exact deep links");
+// More than four simultaneous signals must be ranked by severity and overdue age, with the hidden remainder disclosed.
+const fortyDaysAgo=new Date();fortyDaysAgo.setDate(fortyDaysAgo.getDate()-40);
+const oldDueDate=key(fortyDaysAgo);
+state.serviceTasks=[
+ {id:"ST-OLD",title:"Incidencia más antigua",priority:"Normal",status:"Por hacer",dueDate:oldDueDate},
+ {id:"ST-2",title:"Incidencia 2",priority:"Normal",status:"Por hacer",dueDate:yesterday},
+ {id:"ST-3",title:"Incidencia 3",priority:"Normal",status:"Por hacer",dueDate:yesterday},
+ {id:"ST-4",title:"Incidencia 4",priority:"Normal",status:"Por hacer",dueDate:yesterday},
+ {id:"ST-5",title:"Incidencia 5",priority:"Normal",status:"Por hacer",dueDate:yesterday},
+ {id:"ST-6",title:"Incidencia 6",priority:"Normal",status:"Por hacer",dueDate:yesterday},
+ {id:"ST-INVALID",title:"Fecha inválida",priority:"Urgente",status:"Por hacer",dueDate:"no-es-fecha"}
+];
+state.serviceEngagements=[];state.serviceInvoices=[];state.cashMovements=[];
+context.renderCommandIntelligence();
+assert.equal(commandNodes.commandSignalCount.textContent,"06","the total signal count must include items beyond the visible four");
+assert.ok(commandNodes.commandSignalBasis.textContent.includes("mostrando 4 de 6"),"the command centre must disclose how many signals are visible and how many exist");
+assert.equal((commandNodes.commandDecisionList.innerHTML.match(/class="command-item"/g)||[]).length,4,"the decision queue should keep a compact top-four view");
+assert.ok(commandNodes.commandDecisionList.innerHTML.indexOf('data-ai-service-task="ST-OLD"')<commandNodes.commandDecisionList.innerHTML.indexOf('data-ai-service-task="ST-2"'),"older overdue work should rank ahead of newer signals with the same severity");
+assert.ok(!commandNodes.commandDecisionList.innerHTML.includes("ST-INVALID"),"invalid due dates must not create operational alerts");
 state.serviceTasks=originalServiceTasks;state.serviceEngagements=originalServiceEngagements;state.serviceInvoices=originalServiceInvoices;
 console.log("STOCKPULSE command centre tests passed: overdue purchase orders and service exceptions are grouped and directly actionable.");
 
