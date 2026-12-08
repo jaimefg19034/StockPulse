@@ -79,24 +79,31 @@ Set secrets in the connected Supabase project only after the final frontend orig
 | `RESEND_API_KEY` | Supplier email | Resend API key |
 | `FROM_EMAIL` | Supplier email | Sender address on a verified domain |
 
-Supabase injects the project URL and keys into Edge Function environments in standard deployments; explicitly verify the available names in the deployed runtime before adding duplicate secrets. The runbook lists the names the code reads so the deployment can be audited.
+Supabase injects the project URL and keys into Edge Function environments in standard deployments; explicitly verify the available names in the deployed runtime before adding duplicate secrets. The runbook lists the names the code reads so the deployment can be audited. CLI v3 requires explicit `--remote` on database commands and explicit hosted-mutation confirmation in unattended scripts (`--yes`); never run a database command against the linked project by accident.
 
 **Safe first deployment:** configure only the platform-provided Supabase values and `APP_BASE_URL`, then deploy/test `invite-member` and manual `run-automations`. Do not deploy the email or Stripe flows until their provider secrets, test-mode accounts, verified sender/domain and test price IDs are configured. A missing provider secret must not be replaced with a fake value.
 
 ## 5. Deploy functions
 
-Install Supabase CLI and link the project, then deploy:
+Install Supabase CLI, inspect the installed version/help, and link the exact project before deploying. Supabase CLI v3 is now the default release: local database commands target the local stack unless `--remote` is passed, and hosted mutations ask for confirmation. Edge Function deploy commands are remote-only, but still pass the explicit project ref to avoid ambiguity. See the [CLI v3 migration guide](https://supabase.com/docs/guides/local-development/cli/migrating-to-v3) and [deploy documentation](https://supabase.com/docs/guides/functions/deploy).
+
+```bash
+supabase --version
+supabase functions deploy --help
+```
+
+Then deploy:
 
 ```bash
 supabase login
 supabase link --project-ref <project-ref>
 supabase secrets set SUPABASE_URL=... SUPABASE_ANON_KEY=... SUPABASE_SERVICE_ROLE_KEY=... APP_BASE_URL=...
-supabase functions deploy invite-member
-supabase functions deploy create-checkout-session
-supabase functions deploy create-portal-session
-supabase functions deploy send-supplier-email
-supabase functions deploy stripe-webhook --no-verify-jwt
-supabase functions deploy run-automations --no-verify-jwt
+supabase functions deploy invite-member --remote=<project-ref>
+supabase functions deploy create-checkout-session --remote=<project-ref>
+supabase functions deploy create-portal-session --remote=<project-ref>
+supabase functions deploy send-supplier-email --remote=<project-ref>
+supabase functions deploy stripe-webhook --no-verify-jwt --remote=<project-ref>
+supabase functions deploy run-automations --no-verify-jwt --remote=<project-ref>
 ```
 
 Set the additional Stripe/Resend/cron secrets before testing those features. `run-automations` has gateway JWT verification disabled because it supports both a server-to-server cron secret and a manually authenticated user route; the function itself validates the user JWT and `automation.run` permission. `stripe-webhook` has gateway JWT verification disabled only because Stripe authenticates requests with its signed webhook payload; the function verifies `stripe-signature` cryptographically. All other listed functions retain gateway JWT verification. Confirm function logs contain no secrets.
