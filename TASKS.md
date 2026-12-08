@@ -369,3 +369,14 @@
 - [x] Contabilizar proyectos, tareas y facturas de servicios dentro del total de registros analizados.
 - [x] Ampliar el quality gate estático para exigir la presencia de las reglas locales y cloud de servicios.
 - [ ] Verificar en navegador que los interruptores se guardan, que el escaneo local respeta los tres controles y que la subida de snapshot transmite los mismos ajustes al motor cloud.
+
+
+## Central action governance — 2026-12-08
+- [x] Add a shared, fail-closed registry for automation action types, version, supported task types, allowed execution roles, approval policy, risk class, side-effect boundary, provider, idempotency requirement and retry policy.
+- [x] Require the supplier-email executor to resolve its action through the registry rather than relying on a function-local role/task allowlist.
+- [x] Require a persisted approved decision record as well as the approved task status before sending an external email.
+- [x] Add regression coverage for unknown actions, unsupported task types, role denial, missing approval, pending tasks and external-side-effect policy.
+- [x] Include the registry test in the GitHub Actions quality gate and static syntax checks.
+- [ ] Extend the registry only when a new action has a reviewed input/output contract, permission matrix, approval policy, idempotency strategy, audit event and recovery procedure.
+- [ ] Add database-backed integration tests for concurrent decisions, cross-organization access and RLS after the migration is applied to a real Supabase test project.
+- [ ] Add a reconciliation console for claimed/unknown executions; do not unlock or retry ambiguous external side effects automatically.
