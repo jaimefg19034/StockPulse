@@ -51,6 +51,8 @@ for (const migration of migrations) {
 assert.match(readme, /Supabase project is provisioned and active/i);
 assert.match(readme, /20 migrations/i);
 assert.match(readme, /Edge Functions[^.]*not deployed/i);
+assert.ok(deployment.includes("--remote=<project-ref>"), "Edge Function deploy commands must target an explicit project ref");
+assert.ok(deployment.includes("CLI v3"), "deployment runbook must document CLI v3 target semantics");
 assert.ok(workflow.includes("node scripts/test_edge_function_deployment.mjs"), "deployment contract test must run in CI");
 
 console.log(`Edge Function deployment contract passed: ${Object.keys(functionContracts).length} functions, ${migrations.length} migrations, secrets/config and browser-key boundaries.`);
