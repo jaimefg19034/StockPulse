@@ -442,12 +442,13 @@
 
 ## Integración Supabase y permisos granulares — 8 de diciembre de 2026
 - [x] Conectar el proyecto Supabase activo `jwadsnhuoiqrrmesmsth` y verificar PostgreSQL 17.12.
-- [x] Aplicar y registrar las migraciones STOCKPULSE `202612070001`–`202612070004` y `202612080001`–`202612080015` (19 migraciones en total).
+- [x] Aplicar y registrar las migraciones STOCKPULSE `202612070001`–`202612070004` y `202612080001`–`202612080016` (20 migraciones en total).
 - [x] Crear 27 tablas públicas con RLS habilitado; revisar las 107 políticas existentes y añadir 52 políticas restrictivas para permisos efectivos por miembro.
 - [x] Añadir catálogo de permisos, techos por rol, defaults, overrides individuales, RPC de lectura/escritura y ledger de auditoría.
 - [x] Proteger funciones SECURITY DEFINER de escritura con 18 triggers de permiso y validaciones explícitas en movimientos de stock, aprobación/recepción de compras, decisiones de automatización y ejecución de emails.
 - [x] Exigir `automation.run` en la Edge Function manual de análisis y en el RPC atómico de claim de acciones externas.
-- [x] Integrar el editor de permisos individuales en Team & Permissions; los cambios se guardan mediante RPC y no con escrituras directas desde el navegador.
+- [x] Integrar el editor de permisos individuales y el historial de cambios en Team & Permissions; los cambios se guardan mediante RPC y no con escrituras directas desde el navegador.
+- [x] Añadir RPC de lectura del historial de permisos limitado a owner/admin, con email de actor y miembro afectado.
 - [x] Corregir la firma real de `create_organization(text,text,text)` en el hardening de search_path y mantener sincronizada la migración fuente en GitHub.
 - [x] Endurecer el search_path de las 25 funciones SECURITY DEFINER activas a `pg_catalog, public, auth, pg_temp`.
 - [x] Añadir índices para las 23 claves foráneas que carecían de cobertura; el linter de rendimiento ya no reporta foreign keys sin índice.
