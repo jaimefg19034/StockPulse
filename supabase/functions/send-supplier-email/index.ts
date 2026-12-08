@@ -51,12 +51,6 @@ Deno.serve(async req=>{
    .select("id,decision").eq("organization_id",organization_id).eq("task_id",task_id)
    .eq("decision","approved").maybeSingle();
   if(approvalError)throw approvalError;
-  const authorization=evaluateAutomationAction({
-   actionType:"send_supplier_email",taskType:task.task_type,role:membership.role,
-   taskStatus:task.status,hasApprovedDecision:Boolean(approval?.id)
-  });
-  if(!authorization.allowed)throw new Error(authorization.reason);
-
   const supplierEmail=String(task.evidence?.supplier_email||"").trim();
   const supplierName=String(task.evidence?.supplier_name||"supplier");
   const emailText=String(body.text||task.proposed_action?.body||"").trim();
