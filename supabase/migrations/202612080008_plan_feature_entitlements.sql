@@ -95,6 +95,10 @@ begin
   v_org_id := coalesce(new.organization_id, old.organization_id);
   if v_org_id is null then raise exception 'Organization is required'; end if;
 
+  -- Serialize capacity checks with organization creation and other seat/usage reservations.
+  perform 1 from public.organizations where id = v_org_id for update;
+  if not found then raise exception 'Organization not found'; end if;
+
   select * into v_subscription
   from public.organization_subscriptions
   where organization_id = v_org_id;
@@ -147,7 +151,7 @@ for each row execute function public.enforce_plan_feature_limits();
 
 drop trigger if exists enforce_advanced_integrations_plan on public.integration_connections;
 create trigger enforce_advanced_integrations_plan
-before insert or update of organization_id on public.integration_connections
+before insert or update on public.integration_connections
 for each row execute function public.enforce_plan_feature_limits();
 
 revoke all on function public.get_organization_entitlements(uuid) from public, anon;
