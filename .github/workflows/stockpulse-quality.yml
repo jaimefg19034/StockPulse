@@ -43,6 +43,8 @@ jobs:
         run: python scripts/check_stockpulse.py
       - name: Run connected business logic regression tests
         run: node scripts/test_stockpulse_logic.js
+      - name: Run service automation regression tests
+        run: node scripts/test_service_automation.mjs
       - name: Type-check Supabase Edge Functions
         run: deno check --no-lock supabase/functions/invite-member/index.ts supabase/functions/create-checkout-session/index.ts supabase/functions/create-portal-session/index.ts supabase/functions/send-supplier-email/index.ts supabase/functions/stripe-webhook/index.ts supabase/functions/run-automations/index.ts
 
