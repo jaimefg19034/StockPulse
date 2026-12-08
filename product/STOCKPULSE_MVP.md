@@ -197,3 +197,16 @@ El envío de correo utiliza exclusivamente el destinatario, asunto y cuerpo alma
 Las ejecuciones cuyo resultado queda ambiguo o interrumpido permanecen bloqueadas. La reconciliación es una operación administrativa separada: solo owner/admin pueden ejecutarla, debe aportar evidencia y, para confirmar que el correo se envió, una referencia del proveedor. La RPC bloquea ejecución y tarea, escribe un registro append-only y un evento de auditoría, y cierra los estados de forma transaccional. Si se confirma el envío, la ejecución queda `succeeded` y la tarea `completed`; si se confirma que no se envió, ambas quedan `failed`. La reconciliación nunca llama al proveedor ni reactiva el envío original. No se ofrece todavía una consola UI para esta operación.
 
 La migración `202612080003_automation_execution_reconciliation.sql` y las migraciones anteriores están en la rama de desarrollo, pero no se han aplicado en Supabase. GitHub Actions valida las políticas puras, los tests de regresión, el tipado de Edge Functions y el build React; esto no sustituye pruebas de RLS, RPC, concurrencia ni proveedor en un proyecto Supabase de pruebas.
+
+
+## Server-authoritative automation plans and usage — 8 December 2026
+
+The organization subscription's server-side `plan_key` is now connected to automation entitlements. A new plan-limit catalogue defines provisional internal defaults for trial, Starter, Growth and Scale. These numbers are validation defaults only; they are not published prices, final packaging or a commercial promise. The database is the source of truth, and browser-supplied plan values are not accepted by the quota functions.
+
+The scheduler reserves one monthly automation run and its candidate task volume through a transaction before inserting generated tasks. Postgres serializes reservations on the organization row and enforces monthly run count, monthly generated-task count and maximum candidate tasks per run. A repeated reservation for the same run is idempotent. A denied reservation prevents the candidate tasks from being inserted.
+
+The external supplier-email claim now checks the organization's subscription status and monthly external-action allowance in the same transaction that reserves the idempotency key and moves the approved task to `in_progress`. This prevents concurrent executions from exceeding the configured external-action cap. Organizations without a subscription row use the trial policy; subscriptions outside `active` or `trialing` are blocked. An unknown plan key or missing policy fails closed.
+
+Current provisional defaults (internal testing only): Trial 25 runs / 100 generated tasks / 25 tasks per run / 5 external actions; Starter 250 / 1,500 / 100 / 100; Growth 1,500 / 10,000 / 500 / 1,000; Scale 10,000 / 100,000 / 5,000 / 10,000. These limits need product, cost and customer validation before they are exposed in pricing pages. User seats, storage, integrations and AI usage are not yet metered by this migration.
+
+The new migration is `202612080004_server_authoritative_automation_entitlements.sql`. It has not been applied to Supabase. GitHub Actions checks the migration's security markers and tests the Edge Function's handling of reservation responses; live database concurrency, billing-state transitions and quota reset behavior still require a dedicated Supabase test project.
