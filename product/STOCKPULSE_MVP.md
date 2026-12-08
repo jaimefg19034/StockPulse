@@ -246,3 +246,6 @@ Migration `202612080009_command_center_summary.sql` adds a read-only, organizati
 The success-rate denominator is explicitly limited to finished runs (`succeeded + partial + failed`); queued and running runs are excluded. The displayed numerator counts fully succeeded runs, so partial runs are not silently presented as full successes. The browser refreshes the command center when the organization changes and after automation decisions, automation runs, reconciliations and approved email execution.
 
 The RPC is read-only and membership-checked, but its migration has not been applied to Supabase. Actual SQL execution, RLS behavior, tenant-isolation testing and runtime rendering still require a disposable Supabase environment. The dashboard should show a clear unavailable state until migration 009 exists.
+
+
+Migration 008 had a malformed literal newline in its multi-company comment/assignment during development. This was corrected in the branch and the plan-entitlement regression test now rejects that escaped-newline pattern. The current CI run includes the corrected migration.
