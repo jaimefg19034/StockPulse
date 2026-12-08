@@ -249,3 +249,17 @@ The RPC is read-only and membership-checked, but its migration has not been appl
 
 
 Migration 008 had a malformed literal newline in its multi-company comment/assignment during development. This was corrected in the branch and the plan-entitlement regression test now rejects that escaped-newline pattern. The current CI run includes the corrected migration.
+
+
+## Supabase operativo y permisos granulares — 8 de diciembre de 2026
+El proyecto Supabase conectado ya contiene el esquema STOCKPULSE: 19 migraciones aplicadas, 27 tablas públicas con RLS, catálogo de límites de plan, ledger de decisiones/ejecuciones, centro de mando, cuotas, reservas de miembros y auditoría de permisos. Las tablas de uso, cuotas y reservas internas no conceden acceso directo a los roles del navegador.
+
+El acceso de cada miembro se calcula a partir de su rol y de overrides individuales. Los overrides se limitan al techo del rol: un viewer no puede recibir permisos de escritura, un operator no puede aprobar automatizaciones ni administrar el equipo, y los permisos de administración, facturación, equipo e integraciones no se delegan desde el editor granular. Owner/admin pueden consultar y ajustar los permisos delegables de miembros no administrativos. Cada cambio registra actor, miembro afectado, permiso, valor anterior/nuevo y fecha.
+
+Las políticas restrictivas RLS se combinan con las políticas históricas de rol, de modo que estas últimas ya no amplían por sí solas el acceso. Además, 18 triggers y comprobaciones en RPCs SECURITY DEFINER protegen las rutas de escritura que podrían saltarse RLS. El análisis manual de automatizaciones y el claim de emails aprobados comprueban `automation.run` también en servidor.
+
+Verificación realizada con fixtures sintéticos dentro de transacciones revertidas: un viewer consulta un producto de su organización pero no ve el de otra organización; no obtiene permiso de escritura; y un operator al que el owner/admin le revoca `inventory.manage` no puede ejecutar `apply_stock_movement`. No quedan usuarios, organizaciones ni datos de prueba persistidos.
+
+Las 25 funciones SECURITY DEFINER activas tienen search_path fijado a `pg_catalog, public, auth, pg_temp`. Se añadieron índices para las 23 claves foráneas que carecían de cobertura. El linter ya no informa claves foráneas sin índice; conserva avisos por funciones SECURITY DEFINER expuestas a authenticated, correspondientes a RPCs deliberados que contienen controles internos, y por índices todavía no utilizados porque la base está vacía.
+
+Pendiente antes de un piloto: pruebas completas con usuarios Auth reales y dos organizaciones, concurrencia de cuotas/invitaciones/claims, configurar el origen exacto `APP_BASE_URL`, completar secretos de proveedores y desplegar/probar Edge Functions. No se han enviado emails, iniciado pagos, desplegado funciones ni realizado un deploy de frontend.
