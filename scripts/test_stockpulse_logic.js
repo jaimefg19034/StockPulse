@@ -16,12 +16,13 @@ const source = [
   block("effectiveDailyDemand(p)", "calc(p)"),
   block("calc(p)", "renderScenario()"),
   block("businessPulseData()", "renderBusinessPulse()"),
+  block("renderCommandIntelligence()", "renderSupplyPulse()"),
   block("customerDirectoryRows()", "renderCustomers()"),
   block("purchaseInvoiceSummary(order,invoices)", "registerPurchaseInvoice(id)"),
   block("effectiveExpensePaymentStatus(expense,movements)", "financeSummary(sales,expenses,fromDate,toDate)"),
   block("financeSummary(sales,expenses,fromDate,toDate)", "openExpense(id)"),
   block("cashLinkRecords()", "openCashMovement(id,prelinkedType,prelinkedId)")
-].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.effectiveExpensePaymentStatus=effectiveExpensePaymentStatus;this.financeSummary=financeSummary;this.cashflowSummary=cashflowSummary;this.cashLinkRecords=cashLinkRecords;this.cashLinkSettledAmount=cashLinkSettledAmount;this.cashLinkedToRecord=cashLinkedToRecord;this.cashLinkPaidAmount=cashLinkPaidAmount;this.cashLinkPendingAmount=cashLinkPendingAmount;this.openFinancialBalances=openFinancialBalances;";
+].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.effectiveExpensePaymentStatus=effectiveExpensePaymentStatus;this.financeSummary=financeSummary;this.cashflowSummary=cashflowSummary;this.cashLinkRecords=cashLinkRecords;this.cashLinkSettledAmount=cashLinkSettledAmount;this.cashLinkedToRecord=cashLinkedToRecord;this.cashLinkPaidAmount=cashLinkPaidAmount;this.cashLinkPendingAmount=cashLinkPendingAmount;this.openFinancialBalances=openFinancialBalances;this.renderCommandIntelligence=renderCommandIntelligence;";
 
 const key = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today = key(new Date());
@@ -35,12 +36,22 @@ const state = {
   salesOrders:[],
   salesHistory:[]
 };
+const commandNodes = {
+  commandDecisionList: {innerHTML:""},
+  commandSignalCount: {textContent:""},
+  commandSignalBasis: {textContent:""}
+};
 const context = {
   state,
   parseSalesDate: value => key(new Date(value)),
   isoToday: () => today,
   orderOutstanding: order => Math.max(0,Number(order.quantity||0)-Number(order.acceptedQty||0)),
-  salesOrdersActive: () => state.salesOrders
+  salesOrdersActive: () => state.salesOrders,
+  calc: product => ({status:product.testStatus||"healthy",cover:product.testCover||4,lead:product.lead||5,point:10}),
+  num: (value,digits=1) => Number(value||0).toFixed(digits),
+  money: value => "€"+Number(value||0).toFixed(0),
+  escapeHTML: value => String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])),
+  document: {getElementById:id=>commandNodes[id]||null}
 };
 vm.createContext(context);
 vm.runInContext(source, context);
@@ -162,6 +173,23 @@ assert.equal(context.cashLinkedToRecord("invoice","I1").length,1);
 assert.equal(context.cashLinkedToRecord("service_invoice","SI1").length,0);
 assert.equal(context.cashLinkedToRecord("expense","E1").length,0);
 console.log("STOCKPULSE integration tests passed: treasury links to sales, supplier invoices and operating expenses.");
+
+state.products = [{id:1,sku:"SKU-CRIT",name:"Producto crítico",lead:5,testStatus:"critical",testCover:2}];
+state.suppliers = [];
+state.purchaseOrders = [
+  {id:"PO-L1",orderRef:"PO-LATE-1",supplier:"Proveedor Uno",sku:"SKU-A",quantity:10,acceptedQty:2,expectedDate:yesterday},
+  {id:"PO-L2",orderRef:"PO-LATE-1",supplier:"Proveedor Uno",sku:"SKU-B",quantity:5,acceptedQty:1,expectedDate:yesterday},
+  {id:"PO-DONE",orderRef:"PO-DONE",supplier:"Proveedor Dos",quantity:8,acceptedQty:8,expectedDate:yesterday},
+  {id:"PO-ONTIME",orderRef:"PO-ONTIME",supplier:"Proveedor Tres",quantity:4,acceptedQty:0,expectedDate:today}
+];
+context.renderCommandIntelligence();
+assert.equal(commandNodes.commandSignalCount.textContent,"02","command centre should include one stock signal and one grouped overdue purchase order");
+assert.equal((commandNodes.commandDecisionList.innerHTML.match(/Entrega de compra atrasada/g)||[]).length,1,"multiple overdue lines from one purchase order must produce one decision");
+assert.ok(commandNodes.commandDecisionList.innerHTML.includes("7.0 unidades pendientes en 2 líneas"),"overdue order signal should aggregate outstanding units across lines");
+assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-order="PO-LATE-1"'),"overdue order action should carry its order reference for direct navigation");
+assert.ok(html.includes('else if(action.dataset.aiOrder){showView("orders")'),"command centre overdue-order action should open the purchasing workspace");
+console.log("STOCKPULSE command centre tests passed: overdue purchase orders are grouped and directly actionable.");
+
 state.cashMovements=[
  {id:"C1",linkedType:"sale",linkedId:"S1",amount:20,status:"Confirmado"},
  {id:"C2",linkedType:"sale",linkedId:"S1",amount:5,status:"Pendiente"},
