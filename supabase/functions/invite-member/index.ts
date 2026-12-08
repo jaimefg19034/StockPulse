@@ -61,7 +61,7 @@ Deno.serve(async req=>{
    for(let page=1;page<=10&&!invited;page++){
     const {data,error}=await admin.auth.admin.listUsers({page,perPage:200});
     if(error)throw error;
-    invited=data.users.find(u=>u.email?.toLowerCase()===email)||null;
+    invited=data.users.find((u:any)=>u.email?.toLowerCase()===email)||null;
     if(data.users.length<200)break;
    }
    if(!invited)throw new Error("Existing account found but could not be resolved. Ask the user to contact the organization owner.");
