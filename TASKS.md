@@ -488,6 +488,13 @@
 - [x] Añadir regresión automatizada y actualizar matriz de aceptación, README y runbook.
 - [x] CI #548 superada en `4ec5f294937513a9443ef332e131b440b87d8e53`: static quality, suites de regresión, contrato de despliegue, Deno y build React.
 - [ ] Completar matriz Auth de cinco roles y dos organizaciones, pruebas de concurrencia y QA manual de navegador antes de producción.
+
+## Product workflow — command-centre action queue — 8 December 2026
+- [x] Add overdue purchase orders to the local command-centre decision queue, grouped by order reference so multi-SKU orders appear once with total outstanding units and oldest promised date.
+- [x] Add direct action from the decision queue to the purchasing workspace, pre-filtered to the selected order reference.
+- [x] Add regression coverage for mixed order lines, fully received orders, on-time orders, aggregate outstanding quantity and direct navigation.
+- [x] CI #560 passed: https://github.com/jaimefg19034/StockPulse/actions/runs/48163688604 (static quality, all regression suites, Deno type-check and React build).
+- [ ] Browser QA: verify the action on desktop/mobile and with imported multi-line purchase orders.
 - [x] Auditar el recorrido completo del RPC: `purchasing.receive` autoriza la recepción, pero la contabilización de unidades aceptadas llama a `apply_stock_movement()` y requiere también `inventory.manage`; el operador tiene ambos permisos por defecto.
 - [x] Aclarar la matriz: retirar `inventory.manage` bloquea la contabilización del stock aunque se mantenga `purchasing.receive`; no se ha relajado el límite de inventario.
 - [x] Ampliar el baseline pgTAP de 11 a 14 aserciones: el RPC de recepción no es ejecutable por anon, sí por authenticated con validación interna, y no se permiten escrituras directas al ledger de recepciones.
