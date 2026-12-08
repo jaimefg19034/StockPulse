@@ -182,6 +182,7 @@ state.purchaseOrders = [
   {id:"PO-DONE",orderRef:"PO-DONE",supplier:"Proveedor Dos",quantity:8,acceptedQty:8,expectedDate:yesterday},
   {id:"PO-ONTIME",orderRef:"PO-ONTIME",supplier:"Proveedor Tres",quantity:4,acceptedQty:0,expectedDate:today}
 ];
+state.serviceTasks=[];state.serviceEngagements=[];state.serviceInvoices=[];state.cashMovements=[];
 context.renderCommandIntelligence();
 assert.equal(commandNodes.commandSignalCount.textContent,"02","command centre should include one stock signal and one grouped overdue purchase order");
 assert.equal((commandNodes.commandDecisionList.innerHTML.match(/Entrega de compra atrasada/g)||[]).length,1,"multiple overdue lines from one purchase order must produce one decision");
