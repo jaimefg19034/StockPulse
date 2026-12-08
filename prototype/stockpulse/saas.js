@@ -48,6 +48,7 @@ async function ensureOrganizationFromMetadata(){
   finally{creatingMetadataOrg=false}
  }
 }
+let orgMembersCache=[];
 async function refreshMembers(){
  const box=$("saasMembers");if(!box)return;
  const inviteButton=$("saasInviteButton");
@@ -65,7 +66,7 @@ async function refreshMembers(){
   await refreshAutomationAudit();return;
  }
  const {data:seat,error:seatError}=await client.rpc("get_organization_seat_usage",{_organization_id:activeOrg.id});
- const members=data||[];
+ const members=data||[];orgMembersCache=members;
  if(seatError){
   $("saasMemberCount").textContent=members.length+" MIEMBROS · LÍMITES SIN CONFIGURAR";
   if(inviteButton)inviteButton.disabled=true;
@@ -82,6 +83,7 @@ async function refreshMembers(){
   const canEdit=["owner","admin"].includes(role)&&m.user_id!==user.id&&m.role!=="owner";
   return '<div class="saas-list-item"><div><b>'+safe(m.user_id===user.id?(user.email||"Tu usuario"):"Usuario "+m.user_id.slice(0,8))+'</b><small>Desde '+new Date(m.created_at).toLocaleDateString("es-ES")+'</small></div><div class="saas-row" style="flex:0 0 auto"><span class="saas-status '+(m.role==="owner"?"good":"")+'">'+safe(m.role.toUpperCase())+"</span>"+(canEdit?'<select data-member-role="'+safe(m.user_id)+'"><option value="viewer" '+(m.role==="viewer"?"selected":"")+'>Viewer</option><option value="operator" '+(m.role==="operator"?"selected":"")+'>Operator</option><option value="manager" '+(m.role==="manager"?"selected":"")+'>Manager</option><option value="admin" '+(m.role==="admin"?"selected":"")+'>Admin</option></select>':"")+"</div></div>";
  }).join("")||'<div class="saas-empty">Todavía no hay miembros.</div>';
+ await refreshMemberPermissionEditor(members);
 }
 async function refreshSnapshotMeta(){cloudSnapshot=null;$("saasLastSync").textContent="—";$("saasCloudVersion").textContent="—";if(!active())return;const {data,error}=await client.from("workspace_snapshots").select("version,updated_at,updated_by").eq("organization_id",activeOrg.id).maybeSingle();if(error){note("saasSyncNote","No se pudo consultar la copia cloud: "+error.message);return}cloudSnapshot=data;if(data){$("saasLastSync").textContent=new Date(data.updated_at).toLocaleString("es-ES");$("saasCloudVersion").textContent="v"+data.version}else{$("saasLastSync").textContent="Sin copia";$("saasCloudVersion").textContent="—"}}
 async function login(email,password){const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;user=data.user;await refreshOrgs();await ensureOrganizationFromMetadata();setAuthUi()}
@@ -125,6 +127,66 @@ async function refreshPlanEntitlements(){
  el.innerHTML="<b>Capacidades reales · "+safe(String(data.plan_key||"trial").toUpperCase())+"</b><div style='margin-top:8px;line-height:2'>"+list+"</div><small>Almacenes: "+warehouseUsage+" / "+warehouseLimit+". Los límites se validan en el servidor. El permiso no significa que un conector externo ya esté desplegado; multiempresa permanece desactivado.</small>";
 }
 async function refreshBilling(){await refreshAutomationUsage();await refreshPlanEntitlements();const el=$("saasBillingStatus");if(!el)return;if(!active()||!["owner","admin"].includes(role)){billingReady=false;el.textContent="SOLO OWNER / ADMIN";el.className="saas-status";$("saasBillingPortal").disabled=true;return}const {data,error}=await client.from("organization_subscriptions").select("plan_key,status,provider_customer_id").eq("organization_id",activeOrg.id).maybeSingle();if(error){billingReady=false;el.textContent="BILLING SIN CONFIGURAR";el.className="saas-status warn";return}if(!data){billingReady=false;el.textContent="SIN SUSCRIPCIÓN";el.className="saas-status warn";$("saasBillingPortal").disabled=true;return}el.textContent=(data.plan_key||"trial").toUpperCase()+" · "+(data.status||"unknown").toUpperCase();el.className="saas-status "+(["active","trialing"].includes(data.status)?"good":"warn");billingReady=!!data.provider_customer_id;$("saasBillingPortal").disabled=!billingReady}
+
+const MEMBER_PERMISSION_ITEMS=[
+ ["Inventario","inventory.read","Consultar inventario"],
+ ["Inventario","inventory.manage","Editar productos y movimientos"],
+ ["Compras","purchasing.read","Consultar compras y proveedores"],
+ ["Compras","purchasing.create","Crear pedidos"],
+ ["Compras","purchasing.manage","Editar pedidos y proveedores"],
+ ["Compras","purchasing.receive","Registrar recepciones"],
+ ["Compras","purchasing.approve","Aprobar pedidos"],
+ ["Automatizaciones","automation.read","Consultar tareas y recomendaciones"],
+ ["Automatizaciones","automation.run","Ejecutar análisis autorizados"],
+ ["Automatizaciones","automation.approve","Aprobar recomendaciones"],
+ ["Automatizaciones","automation.manage","Configurar reglas"],
+ ["Analítica","analytics.read","Consultar analítica"],
+ ["Espacio de trabajo","workspace.read","Consultar la copia cloud"],
+ ["Espacio de trabajo","workspace.write","Sincronizar cambios"]
+];
+const MEMBER_PERMISSION_CEILINGS={
+ viewer:["inventory.read","purchasing.read","automation.read","analytics.read","workspace.read"],
+ operator:["inventory.read","inventory.manage","purchasing.read","purchasing.create","purchasing.receive","automation.read","automation.run","workspace.read","workspace.write"],
+ manager:["inventory.read","inventory.manage","purchasing.read","purchasing.create","purchasing.manage","purchasing.receive","purchasing.approve","automation.read","automation.run","automation.approve","automation.manage","analytics.read","workspace.read","workspace.write"]
+};
+async function refreshMemberPermissionEditor(members){
+ const panel=$("saasPermissionPanel"),select=$("saasPermissionMember"),editor=$("saasPermissionEditor");
+ if(!panel||!select||!editor)return;
+ if(!active()||!["owner","admin"].includes(role)){panel.hidden=true;return}
+ panel.hidden=false;
+ const editable=(members||[]).filter(m=>!["owner","admin"].includes(m.role));
+ if(!editable.length){select.innerHTML="";editor.innerHTML='<div class="saas-empty">No hay miembros con permisos delegables. Los accesos de owner y admin están protegidos.</div>';return}
+ const prior=select.value;
+ select.innerHTML=editable.map(m=>'<option value="'+safe(m.user_id)+'">'+safe(m.user_id===user.id?(user.email||"Tu usuario"):"Usuario "+m.user_id.slice(0,8))+" · "+safe(m.role)+'</option>').join("");
+ if(editable.some(m=>m.user_id===prior))select.value=prior;
+ await loadMemberPermissionEditor();
+}
+async function loadMemberPermissionEditor(){
+ const select=$("saasPermissionMember"),editor=$("saasPermissionEditor"),noteEl=$("saasPermissionNote");
+ if(!active()||!["owner","admin"].includes(role)||!select?.value)return;
+ const memberId=select.value,member=orgMembersCache.find(m=>m.user_id===memberId);
+ if(!member){editor.innerHTML='<div class="saas-empty">No se encuentra el miembro seleccionado.</div>';return}
+ editor.innerHTML='<div class="saas-empty">Cargando permisos efectivos…</div>';
+ const {data,error}=await client.rpc("get_organization_member_permissions",{_organization_id:activeOrg.id,_member_user_id:memberId});
+ if(error){editor.innerHTML='<div class="saas-empty">'+safe(error.message)+'</div>';return}
+ const ceiling=MEMBER_PERMISSION_CEILINGS[member.role]||[];
+ const groups={};
+ MEMBER_PERMISSION_ITEMS.forEach(([group,key,label])=>(groups[group]??=[]).push({key,label}));
+ editor.innerHTML=Object.entries(groups).map(([group,items])=>'<div class="saas-permission-group"><b>'+safe(group)+'</b>'+items.map(item=>{
+  const enabled=!!data?.[item.key],canAssign=ceiling.includes(item.key);
+  return '<label class="saas-permission-item"><span><strong>'+safe(item.label)+'</strong><small>'+safe(item.key)+(canAssign?"":" · Fuera del límite del rol")+'</small></span><input type="checkbox" data-member-permission="'+safe(item.key)+'" '+(enabled?"checked ":"")+(canAssign?"":"disabled")+'></label>';
+ }).join("")+'</div>').join("");
+ if(noteEl)noteEl.textContent="Permisos efectivos de "+(member.user_id===user.id?(user.email||"tu usuario"):"usuario "+member.user_id.slice(0,8))+". Los cambios se guardan en servidor y quedan auditados.";
+}
+async function setMemberPermission(permissionKey,allowed){
+ const memberId=$("saasPermissionMember")?.value;
+ if(!active()||!memberId)throw Error("Selecciona un miembro.");
+ const {data,error}=await client.rpc("set_organization_member_permission",{_organization_id:activeOrg.id,_member_user_id:memberId,_permission_key:permissionKey,_allowed:allowed});
+ if(error)throw error;
+ if(!data?.ok)throw Error("No se pudo guardar el permiso.");
+ await loadMemberPermissionEditor();
+}
+
 async function updateMemberRole(memberId,newRole){if(!["viewer","operator","manager","admin"].includes(newRole))throw Error("Rol no válido");const {error}=await client.rpc("set_organization_member_role",{_organization_id:activeOrg.id,_member_user_id:memberId,_role:newRole});if(error)throw error;await refreshMembers()}
 async function openBillingPortal(){const {data,error}=await client.functions.invoke("create-portal-session",{body:{organization_id:activeOrg.id}});if(error)throw error;if(data?.url)location.assign(data.url);else throw Error(data?.error||"Stripe no está configurado")}
 async function refreshCloudTasks(){
@@ -206,7 +268,7 @@ $("saasPush")?.addEventListener("click",()=>{if(!confirm("Subirás una copia de 
 $("saasPull")?.addEventListener("click",()=>handle(pullSnapshot(),"saasSyncNote"));
 $("saasInviteForm")?.addEventListener("submit",e=>{e.preventDefault();const email=$("saasInviteEmail").value.trim(),r=$("saasInviteRole").value;handle(invite(email,r).then(()=>$("saasInviteEmail").value=""),"saasSyncNote","Invitación enviada.")});
 document.querySelectorAll("[data-saas-plan]").forEach(b=>b.addEventListener("click",()=>handle(checkout(b.dataset.saasPlan),"saasBillingStatus")));
-$("saasRefreshTasks")?.addEventListener("click",()=>refreshCloudTasks().catch(e=>note("saasSyncNote",e.message)));$("saasRunCloudAutomations")?.addEventListener("click",()=>handle(runCloudAutomations(),"saasSyncNote","Análisis cloud completado."));$("saasMembers")?.addEventListener("change",e=>{const sel=e.target.closest("[data-member-role]");if(sel)handle(updateMemberRole(sel.dataset.memberRole,sel.value),"saasSyncNote","Rol actualizado.")});$("saasBillingPortal")?.addEventListener("click",()=>handle(openBillingPortal(),"saasBillingStatus"));$("saasCloudTasks")?.addEventListener("click",e=>{const a=e.target.closest("[data-cloud-task-approve]"),d=e.target.closest("[data-cloud-task-dismiss]"),m=e.target.closest("[data-cloud-task-send]");if(a)handle(setCloudTaskStatus(a.dataset.cloudTaskApprove,"approved"),"saasSyncNote","Tarea aprobada.");if(d)handle(setCloudTaskStatus(d.dataset.cloudTaskDismiss,"dismissed"),"saasSyncNote","Tarea descartada.");if(m)handle(sendCloudTaskEmail(m.dataset.cloudTaskSend),"saasSyncNote","Correo enviado.")});$("saasAutomationAudit")?.addEventListener("click",e=>{const sent=e.target.closest("[data-execution-reconcile-sent]"),notSent=e.target.closest("[data-execution-reconcile-not-sent]");if(sent)handle(reconcileCloudExecution(sent.dataset.executionReconcileSent,"confirmed_sent"),"saasSyncNote","Ejecución reconciliada.");if(notSent)handle(reconcileCloudExecution(notSent.dataset.executionReconcileNotSent,"confirmed_not_sent"),"saasSyncNote","Ejecución reconciliada.")});window.stockpulseSaasRefresh=()=>{setAuthUi();if(client&&user)refreshOrgs().catch(e=>note("saasAuthNote",e.message))};
+$("saasRefreshTasks")?.addEventListener("click",()=>refreshCloudTasks().catch(e=>note("saasSyncNote",e.message)));$("saasRunCloudAutomations")?.addEventListener("click",()=>handle(runCloudAutomations(),"saasSyncNote","Análisis cloud completado."));$("saasMembers")?.addEventListener("change",e=>{const sel=e.target.closest("[data-member-role]");if(sel)handle(updateMemberRole(sel.dataset.memberRole,sel.value),"saasSyncNote","Rol actualizado.")});$("saasPermissionMember")?.addEventListener("change",()=>loadMemberPermissionEditor().catch(e=>note("saasPermissionNote",e.message)));$("saasPermissionEditor")?.addEventListener("change",e=>{const control=e.target.closest("[data-member-permission]");if(control)handle(setMemberPermission(control.dataset.memberPermission,control.checked),"saasPermissionNote","Permiso actualizado.")});$("saasBillingPortal")?.addEventListener("click",()=>handle(openBillingPortal(),"saasBillingStatus"));$("saasCloudTasks")?.addEventListener("click",e=>{const a=e.target.closest("[data-cloud-task-approve]"),d=e.target.closest("[data-cloud-task-dismiss]"),m=e.target.closest("[data-cloud-task-send]");if(a)handle(setCloudTaskStatus(a.dataset.cloudTaskApprove,"approved"),"saasSyncNote","Tarea aprobada.");if(d)handle(setCloudTaskStatus(d.dataset.cloudTaskDismiss,"dismissed"),"saasSyncNote","Tarea descartada.");if(m)handle(sendCloudTaskEmail(m.dataset.cloudTaskSend),"saasSyncNote","Correo enviado.")});$("saasAutomationAudit")?.addEventListener("click",e=>{const sent=e.target.closest("[data-execution-reconcile-sent]"),notSent=e.target.closest("[data-execution-reconcile-not-sent]");if(sent)handle(reconcileCloudExecution(sent.dataset.executionReconcileSent,"confirmed_sent"),"saasSyncNote","Ejecución reconciliada.");if(notSent)handle(reconcileCloudExecution(notSent.dataset.executionReconcileNotSent,"confirmed_not_sent"),"saasSyncNote","Ejecución reconciliada.")});window.stockpulseSaasRefresh=()=>{setAuthUi();if(client&&user)refreshOrgs().catch(e=>note("saasAuthNote",e.message))};
 async function boot(){const c=config();if(c){$("saasProjectUrl").value=c.url||"";$("saasAnonKey").value=c.key||"";try{await connect(c,false)}catch(e){note("saasConnectionNote","No se pudo restaurar la conexión: "+e.message);status("REVISAR CONFIGURACIÓN","bad")}}else setAuthUi()}
 $("saasCommandRefresh")?.addEventListener("click",()=>refreshCommandCenter().catch(e=>note("saasCommandHealth",e.message)));
 boot();
