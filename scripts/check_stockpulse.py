@@ -121,6 +121,21 @@ for marker in (
     if marker not in execution_sql:
         raise SystemExit("Missing automation execution security marker: " + marker)
 
+atomic_claim_migration = migration_dir / "202612080002_atomic_automation_execution_claim.sql"
+if not atomic_claim_migration.exists():
+    raise SystemExit("Missing atomic automation execution claim migration")
+atomic_claim_sql = atomic_claim_migration.read_text(encoding="utf-8")
+for marker in (
+    "create or replace function public.claim_automation_action_execution",
+    "for update",
+    "automation_task_decisions",
+    "status = 'in_progress'",
+    "unique (organization_id, idempotency_key)",
+    "to service_role",
+):
+    if marker not in atomic_claim_sql:
+        raise SystemExit("Missing atomic execution claim safeguard: " + marker)
+
 email_execution = ROOT / "supabase" / "functions" / "send-supplier-email" / "index.ts"
 email_source = email_execution.read_text(encoding="utf-8")
 for marker in (
@@ -130,7 +145,7 @@ for marker in (
     'status:"succeeded"',
     "will not be sent again automatically",
     "No se pudo confirmar el resultado del proveedor",
-    "classifyProviderOutcome", "isExecutionRetryBlocked", "prepareAutomationExecution", "automation_task_decisions",
+    "classifyProviderOutcome", "isExecutionRetryBlocked", "prepareAutomationExecution", "automation_task_decisions", "claim_automation_action_execution",
 ):
     if marker not in email_source:
         raise SystemExit("Missing safe email execution marker: " + marker)
