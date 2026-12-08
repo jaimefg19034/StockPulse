@@ -10,6 +10,15 @@ const migration = readFileSync(
 ) + readFileSync(
   "supabase/migrations/202612080009_command_center_summary.sql",
   "utf8",
+) + readFileSync(
+  "supabase/migrations/202612080010_member_permissions.sql",
+  "utf8",
+) + readFileSync(
+  "supabase/migrations/202612080011_member_permission_rpc_enforcement.sql",
+  "utf8",
+) + readFileSync(
+  "supabase/migrations/202612080013_reharden_replaced_privileged_rpcs.sql",
+  "utf8",
 );
 const sourceFiles = [
   "supabase/migrations/202612070001_stockpulse_saas_core.sql",
