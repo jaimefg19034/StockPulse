@@ -338,3 +338,17 @@
 - [x] Preserve existing information architecture, controls, responsive breakpoints and product functionality; CSS-only visual pass.
 - [ ] Browser visual QA still required: compare overview, inventory, purchasing, suppliers/map, insights, simulator and Data Desk at desktop, tablet and mobile widths; check text contrast, scroll behavior, modal stacking, map overlays and reduced-motion mode.
 - [ ] Confirm backdrop-filter and WebGL map coexistence on target browsers; provide graceful appearance where blur is unsupported.
+
+
+## Automatización de operaciones de servicios — 8 de diciembre de 2026
+- [x] Ampliar el motor cloud para detectar tareas de servicio vencidas que sigan abiertas y pertenezcan a proyectos activos.
+- [x] Detectar hitos de proyectos vencidos y próximos dentro de una ventana de tres días.
+- [x] Detectar facturas de servicios vencidas y próximas a vencer con saldo pendiente.
+- [x] Calcular el saldo de facturas restando únicamente movimientos de cobro confirmados; mostrar las reservas pendientes por separado.
+- [x] Exigir revisión/aprobación humana para todas las recomendaciones; no modificar proyectos, facturas, tareas ni enviar mensajes automáticamente.
+- [x] Añadir controles independientes en `automationSettings`: `serviceTasks`, `serviceDeadlines` y `serviceReceivables` (activados por defecto y compatibles con snapshots antiguos).
+- [x] Añadir pruebas deterministas para vencimientos, proyectos cerrados, cobros parciales, reservas, anulaciones, deduplicación y controles de activación.
+- [x] Añadir las pruebas al quality gate de GitHub Actions y validar sintaxis del módulo y test.
+- [ ] Ejecutar CI y Deno type-check; revisar resultados antes de integrar.
+- [ ] QA manual con snapshots reales anonimizados, zona horaria, facturas con notas de crédito/ajustes y cambio de organización.
+- [ ] Diseñar la ejecución real de acciones aprobadas como un flujo separado, idempotente y auditable; la aprobación actual no ejecuta acciones.
