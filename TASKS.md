@@ -471,3 +471,10 @@
 - [x] Verificar en PostgreSQL los permisos reales del Data API tras el cambio de Supabase de octubre de 2026: 21 tablas de aplicación con grants para authenticated, seis tablas internas sin grants directos y cero grants de tablas públicas a anon.
 - [x] Actualizar README y runbook de despliegue para reflejar el proyecto conectado, las 20 migraciones y las restricciones actuales; ya no describen falsamente que Supabase no existe.
 - [ ] Completar pruebas de concurrencia y matriz Auth real antes de invitar empresas.
+
+
+## Baseline ejecutable de seguridad y CLI v3 — 8 de diciembre de 2026
+- [x] Añadir `supabase/tests/security_baseline.sql` con 11 aserciones pgTAP: grants anon/authenticated, RLS de 27 tablas, search_path y autorización de las 26 funciones SECURITY DEFINER.
+- [x] Documentar ejecución local mediante `supabase test db`; no se instala pgTAP ni se cambia el proyecto conectado solo para ejecutar la prueba.
+- [x] Actualizar runbook para Supabase CLI v3: destino remoto explícito `--remote=<project-ref>` en deploys y aviso de que las operaciones alojadas requieren confirmación.
+- [ ] Ejecutar pgTAP en un stack local con las 20 migraciones antes de cerrar el paquete de seguridad.
