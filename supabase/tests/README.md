@@ -148,3 +148,17 @@ The following smoke tests have been executed against the connected database usin
 These are targeted SQL smoke tests, not the full acceptance matrix above. The complete matrix with real Supabase Auth sessions, all five roles, two organizations, invitation lifecycle, purchase approvals/receipts, billing webhooks, concurrent quota reservations and external-provider sandbox calls remains outstanding. Do not onboard real customer data until that matrix is completed and reviewed.
 
 The Supabase linter currently reports zero critical issues and zero unindexed foreign-key findings. It retains 19 warnings for SECURITY DEFINER RPCs executable by authenticated users; all 26 SECURITY DEFINER functions have hardened search_path settings and none are executable by anon. The 19 authenticated RPCs have internal authorization checks, while seven functions remain service-role/trigger-only. Review each authenticated RPC individually before production.
+
+
+## Executable pgTAP security baseline
+
+The repository includes `supabase/tests/security_baseline.sql`. After starting a **local** Supabase stack and applying the migrations locally, run:
+
+```bash
+supabase start
+supabase test db
+```
+
+This pgTAP suite checks the current 26-function SECURITY DEFINER inventory, pinned search paths, no anon execution, caller-identity checks for authenticated RPCs, RLS on all 27 public tables, explicit authenticated grants on 21 application tables, and no direct browser access to the six internal control-plane tables. It is a regression baseline for this schema version; update the expected counts when a reviewed migration intentionally changes the inventory.
+
+Supabase CLI v3 runs database commands against the local stack by default. Do not append `--remote` when running this local test suite against the connected development database; remote testing requires a separate deliberate review and hosted-mutation confirmation.
