@@ -63,7 +63,9 @@ for script_path in external_scripts:
 
 automation_module = ROOT / "supabase" / "functions" / "run-automations" / "service-rules.mjs"
 automation_test = ROOT / "scripts" / "test_service_automation.mjs"
-for module_path in (automation_module, automation_test):
+execution_policy = ROOT / "supabase" / "functions" / "send-supplier-email" / "execution-policy.mjs"
+execution_test = ROOT / "scripts" / "test_automation_execution.mjs"
+for module_path in (automation_module, automation_test, execution_policy, execution_test):
     if not module_path.exists():
         raise SystemExit("Missing automation module/test: " + str(module_path))
     subprocess.run(["node", "--check", str(module_path)], check=True)
@@ -118,11 +120,12 @@ email_execution = ROOT / "supabase" / "functions" / "send-supplier-email" / "ind
 email_source = email_execution.read_text(encoding="utf-8")
 for marker in (
     "automation_action_executions",
-    "send_supplier_email:v1",
+    "buildExecutionIdempotencyKey",
     'status:"unknown"',
     'status:"succeeded"',
     "will not be sent again automatically",
     "No se pudo confirmar el resultado del proveedor",
+    "classifyProviderOutcome", "isExecutionRetryBlocked",
 ):
     if marker not in email_source:
         raise SystemExit("Missing safe email execution marker: " + marker)
