@@ -502,3 +502,17 @@
 - [ ] Ejecutar integración rollback-only del RPC completo y pruebas concurrentes sobre la misma línea y líneas distintas del mismo pedido.
 - [ ] Ejecutar integración rollback-only de `receive_purchase_order_line()` con `purchasing.receive=true` y `inventory.manage=true`, y comprobar rechazo/rollback cuando se revoque `inventory.manage`; verificar receipt, stock movement, balance, idempotencia y ausencia de efectos parciales.
 - [ ] Probar concurrencia de recepción: dos transacciones sobre la misma línea y sobre líneas distintas del mismo pedido; verificar límite de cantidad, ledger idempotente y estado final del pedido. Revisar explícitamente el bloqueo de la fila `purchase_orders` frente a actualizaciones concurrentes.
+
+
+## Product workflow — service exceptions in the command centre — 8 December 2026
+- [x] Surface overdue open service tasks in the main decision queue; urgent tasks receive critical priority.
+- [x] Surface overdue project milestones and milestones due within the next three days; completed/cancelled projects are excluded.
+- [x] Surface overdue service invoices and invoices due within the next three days only while an outstanding receivable remains.
+- [x] Calculate the service-invoice balance from confirmed cash movements only; pending reservations remain disclosed separately and never count as collected cash.
+- [x] Add record-specific actions for service tasks, projects and invoices; open Clientes y proyectos and filter the matching record.
+- [x] Add invoice search by invoice number, project, customer or record ID to support exact deep links.
+- [x] Extend deterministic command-centre regression tests for priority, exact identifiers, partial collection and fixture isolation.
+- [x] CI #569 passed on code head `2c4e0e910f76b6830623e4f817c48f1d04bd47e7`: static-quality (all connected regression suites, deployment contracts and Deno type-check) and React + TypeScript build succeeded. Run: https://github.com/jaimefg19034/StockPulse/actions/runs/48165032083.
+- [ ] Browser QA: verify task/project/invoice deep links with populated service data, keyboard interaction, profile visibility and narrow mobile widths.
+- [ ] Verify command-queue prioritization with more than four simultaneous critical/warning signals; current panel intentionally shows the top four.
+- No production deploy, PR merge, automatic customer reminder or provider email was performed.
