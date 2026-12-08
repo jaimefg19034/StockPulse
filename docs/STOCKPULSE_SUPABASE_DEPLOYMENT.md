@@ -142,7 +142,7 @@ Verify a sending domain with Resend and set `RESEND_API_KEY` and `FROM_EMAIL`. A
 - Excel/CSV import is available. Shopify, WooCommerce, Xero, QuickBooks, Slack and generic API connectors are roadmap items, not live integrations.
 - Forecasting is an explainable moving-average baseline with bounded trend adjustment, not a validated machine-learning model.
 - Stripe checkout and Resend email require secrets and external configuration.
-- The connected development schema has passed rollback-only SQL smoke tests for tenant isolation, viewer write denial, operator permission revocation, audit-reader authorization and role-ceiling enforcement. This is not a substitute for the complete Auth-user matrix in `supabase/tests/README.md`.
+- The connected development schema has passed rollback-only SQL smoke tests for tenant isolation, viewer write denial, operator permission revocation, audit-reader authorization, role-ceiling enforcement and the operator receipt transition. The receipt test confirmed `purchasing.receive=true` and `purchasing.manage=false`: an operator could move an approved purchase order to `partially_received`, while an unrelated order-management status change was rejected. All synthetic rows were rolled back. This is not a substitute for the complete Auth-user matrix in `supabase/tests/README.md`.
 - Test multi-tenant isolation with at least two real test organizations and all five roles before inviting real companies.
 
 
