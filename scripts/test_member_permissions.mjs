@@ -57,6 +57,14 @@ for (const marker of [
 }
 assert.match(ui,/await refreshMemberPermissionEditor\(members\)/);
 assert.match(ui,/set_organization_member_permission/);
+
+// Permission changes must reconcile the visible checkbox with the server even
+// when the RPC fails, and successful changes must refresh the audit ledger.
+const permissionMutation = ui.match(/async function setMemberPermission\(permissionKey,allowed\)\s*\{([\s\S]*?)\n\}/)?.[1] || "";
+assert.ok(permissionMutation.includes("await loadMemberPermissionEditor();"), "permission editor must reload the server-authoritative value");
+assert.ok(permissionMutation.indexOf("await loadMemberPermissionEditor();") < permissionMutation.indexOf("if(error)throw error;"), "permission editor must roll back optimistic UI state before surfacing RPC errors");
+assert.ok(permissionMutation.includes("await refreshMemberPermissionAudit();"), "permission mutation must refresh the audit panel");
+
 assert.match(html,/id="saasPermissionPanel"/);
 assert.match(html,/id="saasPermissionMember"/);
 assert.match(html,/id="saasPermissionEditor"/);
