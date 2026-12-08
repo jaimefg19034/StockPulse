@@ -46,13 +46,16 @@ for (const path of sourceFiles) {
       return tokens[1];
     });
     const identity = `${match[1]}(${argumentTypes.join(",")})`;
+    // The historical two-argument onboarding overload is replaced by the
+    // business-profile three-argument function and is not present in the live schema.
+    if (identity === "create_organization(text,text)") continue;
     privilegedFunctions.set(identity, { name: match[1], argumentTypes });
   }
 }
 assert.equal(
   privilegedFunctions.size,
-  26,
-  "expected all 26 distinct SECURITY DEFINER function signatures, including overloads",
+  25,
+  "expected all 25 active SECURITY DEFINER function signatures after onboarding overload replacement",
 );
 
 for (const [identity, { name, argumentTypes }] of privilegedFunctions) {
@@ -63,4 +66,4 @@ for (const [identity, { name, argumentTypes }] of privilegedFunctions) {
   );
   assert.match(migration, statement, `missing hardened search_path for public.${identity}`);
 }
-console.log("All 26 SECURITY DEFINER function signatures are hardened.");
+console.log("All 25 active SECURITY DEFINER function signatures are hardened.");
