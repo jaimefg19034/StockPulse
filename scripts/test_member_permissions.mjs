@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 const migration = readFileSync("supabase/migrations/202612080010_member_permissions.sql","utf8");
 const enforcement = readFileSync("supabase/migrations/202612080011_member_permission_rpc_enforcement.sql","utf8");
 const auditReader = readFileSync("supabase/migrations/202612080016_member_permission_audit_reader.sql","utf8");
+const receiptPermissionFix = readFileSync("supabase/migrations/202612080017_purchase_receipt_permission_transition.sql","utf8");
 const ui = readFileSync("prototype/stockpulse/saas.js","utf8");
 const html = readFileSync("prototype/stockpulse/index.html","utf8");
 
@@ -30,6 +31,14 @@ assert.match(migration,/create policy %I on public\.%I as restrictive/i);
 assert.match(migration,/grant execute on function public\.set_organization_member_permission\(uuid,uuid,text,boolean\) to authenticated/i);
 assert.match(migration,/grant execute on function public\.has_org_permission\(uuid,text\) to authenticated/i);
 assert.doesNotMatch(migration,/grant\s+(?:select|insert|update|delete).*organization_member_permission_overrides.*authenticated/i);
+
+// Operators have purchasing.receive by default but intentionally lack
+// purchasing.manage. Receiving a PO changes its status, so the row trigger
+// must authorize that specific transition with the receiving capability.
+assert.match(receiptPermissionFix,/create or replace function public\.enforce_member_permission_on_write\(\)/);
+assert.match(receiptPermissionFix,/old\.status in \('approved','sent','partially_received'\)[\s\S]*new\.status in \('partially_received','completed'\)[\s\S]*v_permission := 'purchasing\.receive'/);
+assert.match(receiptPermissionFix,/v_permission := 'purchasing\.manage'/);
+assert.match(receiptPermissionFix,/set search_path = pg_catalog, public, auth, pg_temp/);
 
 for (const marker of [
   "enforce_member_permission_on_write",
