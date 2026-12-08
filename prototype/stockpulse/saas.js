@@ -199,9 +199,14 @@ async function setMemberPermission(permissionKey,allowed){
  const memberId=$("saasPermissionMember")?.value;
  if(!active()||!memberId)throw Error("Selecciona un miembro.");
  const {data,error}=await client.rpc("set_organization_member_permission",{_organization_id:activeOrg.id,_member_user_id:memberId,_permission_key:permissionKey,_allowed:allowed});
+ // Always re-read the server's effective value. If the RPC is rejected (for
+ // example, a role ceiling changed concurrently), never leave a false toggle
+ // visible in the editor.
+ await loadMemberPermissionEditor();
  if(error)throw error;
  if(!data?.ok)throw Error("No se pudo guardar el permiso.");
- await loadMemberPermissionEditor();
+ // Keep the append-only audit panel in sync with the successful mutation.
+ await refreshMemberPermissionAudit();
 }
 
 async function updateMemberRole(memberId,newRole){if(!["viewer","operator","manager","admin"].includes(newRole))throw Error("Rol no válido");const {error}=await client.rpc("set_organization_member_role",{_organization_id:activeOrg.id,_member_user_id:memberId,_role:newRole});if(error)throw error;await refreshMembers()}
