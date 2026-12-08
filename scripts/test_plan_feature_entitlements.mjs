@@ -16,6 +16,7 @@ for (const feature of ["basic_automations", "demand_intelligence", "multi_wareho
 assert.match(migration, /when 'trial' then 1 when 'starter' then 1 when 'growth' then 5 when 'scale' then 50/i);
 assert.match(migration, /demand_intelligence_enabled = plan_key in \('growth','scale'\)/i);
 assert.match(migration, /advanced_integrations_enabled = plan_key = 'scale'/i);
+assert.ok(!migration.includes("implemented.\\n  multi_company_enabled"), "migration must not contain a literal escaped newline");
 assert.match(migration, /multi_company_enabled = false/i, "multi-company stays disabled until cross-organization ownership and billing exist");
 assert.match(migration, /create or replace function public\.get_organization_entitlements\(_organization_id uuid\)/i);
 assert.match(migration, /if not public\.is_org_member\(_organization_id\)/i);
