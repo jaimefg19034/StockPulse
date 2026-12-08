@@ -438,3 +438,24 @@
 - [ ] Apply migrations 007–009 to a disposable Supabase test project; validate actual SQL execution, trigger concurrency, RLS, tenant isolation and direct PostgREST bypass attempts.
 - [ ] Apply migrations 007–008 to a disposable Supabase test project; validate actual SQL execution, trigger concurrency, downgrade behavior, RLS and direct PostgREST bypass attempts.
 - [x] Connect the entitlement RPC to the classic SaaS billing panel; render server-returned feature flags and warehouse usage, and remove the unsupported multi-company claim from the Scale card.
+
+
+## Integración Supabase y permisos granulares — 8 de diciembre de 2026
+- [x] Conectar el proyecto Supabase activo `jwadsnhuoiqrrmesmsth` y verificar PostgreSQL 17.12.
+- [x] Aplicar y registrar las migraciones STOCKPULSE `202612070001`–`202612070004` y `202612080001`–`202612080015` (19 migraciones en total).
+- [x] Crear 27 tablas públicas con RLS habilitado; revisar las 107 políticas existentes y añadir 52 políticas restrictivas para permisos efectivos por miembro.
+- [x] Añadir catálogo de permisos, techos por rol, defaults, overrides individuales, RPC de lectura/escritura y ledger de auditoría.
+- [x] Proteger funciones SECURITY DEFINER de escritura con 18 triggers de permiso y validaciones explícitas en movimientos de stock, aprobación/recepción de compras, decisiones de automatización y ejecución de emails.
+- [x] Exigir `automation.run` en la Edge Function manual de análisis y en el RPC atómico de claim de acciones externas.
+- [x] Integrar el editor de permisos individuales en Team & Permissions; los cambios se guardan mediante RPC y no con escrituras directas desde el navegador.
+- [x] Corregir la firma real de `create_organization(text,text,text)` en el hardening de search_path y mantener sincronizada la migración fuente en GitHub.
+- [x] Endurecer el search_path de las 25 funciones SECURITY DEFINER activas a `pg_catalog, public, auth, pg_temp`.
+- [x] Añadir índices para las 23 claves foráneas que carecían de cobertura; el linter de rendimiento ya no reporta foreign keys sin índice.
+- [x] Ejecutar pruebas transaccionales con fixtures sintéticos revertidos: viewer solo ve su organización, viewer no tiene escritura de inventario y un operator cuyo permiso se revoca no puede llamar a `apply_stock_movement`.
+- [x] Confirmar que no quedan usuarios, organizaciones, productos ni fixtures de prueba persistidos; solo los cuatro registros del catálogo de límites de plan.
+- [ ] Ejecutar pruebas completas con usuarios Auth reales de prueba para owner/admin/manager/operator/viewer en dos organizaciones y verificar todas las rutas de escritura, invitaciones y aprobaciones.
+- [ ] Ejecutar pruebas de concurrencia de cuotas, reservas de asiento, decisiones y claims contra la base real.
+- [ ] Configurar `APP_BASE_URL` con el origen definitivo del frontend y los secretos necesarios antes de desplegar Edge Functions.
+- [ ] Desplegar y probar Edge Functions con proveedores sandbox; no se han enviado emails ni iniciado cobros reales.
+- [ ] Revisar los 18 avisos del linter por funciones SECURITY DEFINER ejecutables por authenticated: son RPCs intencionadamente expuestos y protegidos por comprobaciones internas, pero deben revisarse individualmente antes de producción.
+- [ ] Ejecutar CI de GitHub sobre el HEAD final después de incorporar las migraciones 010–015 y la interfaz de permisos.
