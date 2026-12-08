@@ -130,3 +130,21 @@ These are required acceptance tests; they are not a claim that the live Supabase
 - Dashboard KPIs count active projects, unfinished tasks, overdue invoices with unpaid balances and receivables after confirmed collections only.
 - Pending treasury collections do not reduce receivables or count as settled cash; overdue task and invoice actions appear before later-due items.
 - Dashboard actions link to the service module; no background reminder, authenticated assignment or server-side permission is implied.
+
+
+## Current connected development-project verification — 8 December 2026
+
+The Supabase project `jwadsnhuoiqrrmesmsth` is active on PostgreSQL 17.12 and has the 20 migrations listed in `docs/STOCKPULSE_SUPABASE_DEPLOYMENT.md`. The current database has 27 public tables with RLS enabled. It contains no customer organizations, Auth users or operational records; only four plan-limit seed rows remain.
+
+The following smoke tests have been executed against the connected database using synthetic users and fixtures inside transactions that were rolled back:
+
+- A viewer can read a product in their own organization but cannot see a product in a second organization.
+- A viewer cannot write inventory.
+- An operator with `inventory.manage` revoked cannot update products and cannot call `apply_stock_movement`.
+- A viewer cannot read the permission audit ledger.
+- An admin cannot grant a viewer a permission above the viewer role ceiling.
+- The permission audit reader returns actor/target information for owner/admin access.
+
+These are targeted SQL smoke tests, not the full acceptance matrix above. The complete matrix with real Supabase Auth sessions, all five roles, two organizations, invitation lifecycle, purchase approvals/receipts, billing webhooks, concurrent quota reservations and external-provider sandbox calls remains outstanding. Do not onboard real customer data until that matrix is completed and reviewed.
+
+The Supabase linter currently reports zero critical issues and zero unindexed foreign-key findings. It retains 18 warnings for SECURITY DEFINER RPCs executable by authenticated users; each is an intentionally exposed application RPC with internal authorization checks and a hardened search_path, but each warning still requires individual review before production.
