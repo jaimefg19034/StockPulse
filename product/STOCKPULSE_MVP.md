@@ -271,3 +271,10 @@ Verificación adicional de permisos y CI — 8 de diciembre de 2026:
 - Supabase linter: cero incidencias críticas y cero claves foráneas sin índice. Persisten 18 avisos de SECURITY DEFINER expuestas a authenticated; son RPCs de aplicación con comprobaciones internas, pero deben revisarse individualmente antes de producción.
 - GitHub Actions CI #511 pasó en el code head `f88eedc61ee887f2049b12f65db63fc32a8bc21c`: static checks, pruebas de negocio y automatizaciones, regresión de permisos, auditoría de 26 SECURITY DEFINER, Deno type-check y build React + TypeScript. https://github.com/jaimefg19034/StockPulse/actions/runs/48146320415
 - Las Edge Functions siguen sin desplegarse: faltan el origen definitivo del frontend y secretos de proveedores. No se han enviado correos ni procesado pagos.
+
+
+Robustez del scheduler y exposición Data API — 8 de diciembre de 2026:
+- La deduplicación del scheduler ahora consulta tareas activas sin límite temporal y tareas recientes de siete días; paginación en bloques de 500 evita que el límite de filas deje fuera tareas abiertas antiguas.
+- Las tareas pending, approved e in_progress permanecen deduplicadas hasta resolverse; tareas cerradas mantienen siete días de enfriamiento antes de poder generar una nueva recomendación.
+- El proyecto Supabase aplica grants explícitos para el Data API: 21 tablas de aplicación accesibles según RLS, seis tablas internas sin acceso directo desde el navegador y ninguna tabla pública concedida a anon. Las 27 tablas mantienen RLS.
+- README y runbook de despliegue reflejan el estado real de la base conectada. Las funciones Edge continúan sin desplegar y Stripe/Resend siguen desactivados.
