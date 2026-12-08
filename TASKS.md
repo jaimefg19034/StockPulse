@@ -393,3 +393,18 @@
 - [ ] Add provider-specific reconciliation before considering any retry of failed/unknown external communication.
 - [ ] Add transactional/concurrency integration tests against Supabase (including simultaneous dispatch attempts).
 - [ ] Expand action contracts only alongside concrete server-side handlers; registry entries alone never make an action executable.
+
+
+## Integridad del payload aprobado y reconciliación de ejecuciones — 8 de diciembre de 2026
+- [x] El ejecutor de correo obtiene destinatario, asunto y cuerpo exclusivamente de la propuesta persistida en la tarea aprobada; ignora cualquier override enviado por el navegador.
+- [x] Añadir política pura de reconciliación: solo admite ejecuciones `claimed` o `unknown`, exige evidencia y exige referencia del proveedor para confirmar un envío.
+- [x] Añadir ledger append-only de reconciliaciones con organización, ejecución, actor, estado anterior, resultado, evidencia, referencia del proveedor y fecha.
+- [x] Añadir RPC transaccional owner/admin que bloquea ejecución y tarea, registra la reconciliación, actualiza ambos estados y crea el evento de actividad.
+- [x] Una confirmación de envío cierra la tarea como completada; una confirmación de no envío la cierra como fallida. Ninguna desbloquea el envío ni vuelve a llamar al proveedor.
+- [x] Añadir pruebas deterministas de reconciliación y guardas estáticas para impedir overrides del payload aprobado.
+- [x] Ejecutar CI completo en `a4f12dbf56df3bb98ad0ad46ff7c70a0e86af6d9`: checks estáticos, todas las suites de regresión, Deno type-check y build React correctos.
+- [ ] Aplicar migraciones 001–003 en Supabase de pruebas y validar funciones, permisos y RLS reales.
+- [ ] Probar reconciliación con dos organizaciones y roles owner/admin/manager/operator/viewer.
+- [ ] Simular timeout antes/después de aceptación del proveedor y comprobar que la reconciliación requiere evidencia externa.
+- [ ] Crear interfaz administrativa para revisar ejecuciones ambiguas y lanzar la RPC con evidencia; la RPC ya existe, pero todavía no hay una consola UI para ella.
+- [ ] QA manual de navegador y revisión de auditoría en datos de prueba.
