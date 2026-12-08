@@ -260,7 +260,7 @@ Las políticas restrictivas RLS se combinan con las políticas históricas de ro
 
 Verificación realizada con fixtures sintéticos dentro de transacciones revertidas: un viewer consulta un producto de su organización pero no ve el de otra organización; no obtiene permiso de escritura; y un operator al que el owner/admin le revoca `inventory.manage` no puede ejecutar `apply_stock_movement`. No quedan usuarios, organizaciones ni datos de prueba persistidos.
 
-Las 25 funciones SECURITY DEFINER activas tienen search_path fijado a `pg_catalog, public, auth, pg_temp`. Se añadieron índices para las 23 claves foráneas que carecían de cobertura. El linter ya no informa claves foráneas sin índice; conserva avisos por funciones SECURITY DEFINER expuestas a authenticated, correspondientes a RPCs deliberados que contienen controles internos, y por índices todavía no utilizados porque la base está vacía.
+Las 26 funciones SECURITY DEFINER activas tienen search_path fijado a `pg_catalog, public, auth, pg_temp`. Se añadieron índices para las 23 claves foráneas que carecían de cobertura. El linter ya no informa claves foráneas sin índice; conserva avisos por funciones SECURITY DEFINER expuestas a authenticated, correspondientes a RPCs deliberados que contienen controles internos, y por índices todavía no utilizados porque la base está vacía.
 
 Pendiente antes de un piloto: pruebas completas con usuarios Auth reales y dos organizaciones, concurrencia de cuotas/invitaciones/claims, configurar el origen exacto `APP_BASE_URL`, completar secretos de proveedores y desplegar/probar Edge Functions. No se han enviado emails, iniciado pagos, desplegado funciones ni realizado un deploy de frontend.
 
