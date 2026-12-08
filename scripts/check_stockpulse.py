@@ -210,6 +210,14 @@ for marker in ('evaluateAutomationOrigin', 'reserve_organization_member_seat', '
 if '.from("organization_members").upsert' in invite_source:
     raise SystemExit("Invitation endpoint must not overwrite an existing member role")
 
+for endpoint in ("create-checkout-session", "create-portal-session"):
+    endpoint_path = ROOT / "supabase" / "functions" / endpoint / "index.ts"
+    endpoint_source = endpoint_path.read_text(encoding="utf-8")
+    if "evaluateAutomationOrigin" not in endpoint_source or 'req.method==="OPTIONS"' not in endpoint_source:
+        raise SystemExit("Billing endpoint must use the shared exact-origin policy: " + endpoint)
+if "seatCapacityAvailable" not in browser_scripts or "get_organization_seat_usage" not in browser_scripts:
+    raise SystemExit("Team UI must display and enforce server-authoritative seat availability")
+
 entitlements_migration = migration_dir / "202612080004_server_authoritative_automation_entitlements.sql"
 if not entitlements_migration.exists():
     raise SystemExit("Missing server-authoritative automation entitlements migration")
