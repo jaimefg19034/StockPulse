@@ -145,6 +145,21 @@ Deno.serve(async req=>{
 
   const providerReference=String(providerResult?.id||"");
   const finishedAt=new Date().toISOString();
+  if(!providerReference){
+   await admin.from("automation_action_executions").update({
+    status:"unknown",error_summary:"Provider returned a success response without a message reference",finished_at:finishedAt
+   }).eq("id",executionId);
+   await admin.from("activity_events").insert({
+    organization_id,actor_id:user.id,event_type:"automation_action_unknown",
+    entity_type:"automation_task",entity_id:task_id,
+    summary:"Provider accepted the request but returned no message reference",
+    metadata:{execution_id:executionId,action_type:"send_supplier_email"}
+   });
+   return json({
+    error:"El proveedor respondió correctamente, pero no devolvió una referencia verificable. La ejecución queda bloqueada para revisión manual.",
+    execution_id:executionId,execution_status:"unknown"
+   },502,headers);
+  }
   const {error:executionUpdateError}=await admin.from("automation_action_executions").update({
    status:classifyProviderOutcome({httpOk:true}),provider_reference:providerReference||null,finished_at:finishedAt
   }).eq("id",executionId);
