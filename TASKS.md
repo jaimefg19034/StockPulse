@@ -434,6 +434,7 @@
 - [x] Add migration 009 with a tenant-scoped read-only command-center RPC aggregating inventory, purchasing, automation and recent activity.
 - [x] Add the cloud command-center panel to the overview, with manual refresh and refresh hooks after automation decisions, runs and email execution.
 - [x] Extend the SECURITY DEFINER audit to 21 signatures and add command-center SQL/UI regression coverage.
-- [ ] Run CI against the latest branch head and inspect both jobs before considering this block validated.
+- [x] Run CI #480 on code head `1401d7b972a6a89ec822815f21aa3545195c3788`: static quality (all regression suites and Deno type-check) and React + TypeScript build passed.
+- [ ] Apply migrations 007–009 to a disposable Supabase test project; validate actual SQL execution, trigger concurrency, RLS, tenant isolation and direct PostgREST bypass attempts.
 - [ ] Apply migrations 007–008 to a disposable Supabase test project; validate actual SQL execution, trigger concurrency, downgrade behavior, RLS and direct PostgREST bypass attempts.
 - [x] Connect the entitlement RPC to the classic SaaS billing panel; render server-returned feature flags and warehouse usage, and remove the unsupported multi-company claim from the Scale card.
