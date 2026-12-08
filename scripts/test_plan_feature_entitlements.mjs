@@ -21,6 +21,7 @@ assert.match(migration, /create or replace function public\.enforce_plan_feature
 assert.match(migration, /before insert or update of organization_id on public\.warehouses/i);
 assert.match(migration, /before insert or update of organization_id on public\.sales_history/i);
 assert.match(migration, /before insert or update of organization_id on public\.integration_connections/i);
+assert.match(migration, /perform 1 from public\\.organizations where id = v_org_id for update/i, "warehouse cap checks must serialize per organization");
 assert.match(migration, /Warehouse limit reached/i);
 assert.match(migration, /Demand intelligence is not included/i);
 assert.match(migration, /Advanced integrations are not included/i);
