@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+
+const migration = readFileSync("supabase/migrations/202612080010_member_permissions.sql","utf8");
+const ui = readFileSync("prototype/stockpulse/saas.js","utf8");
+const html = readFileSync("prototype/stockpulse/index.html","utf8");
+
+for (const marker of [
+  "organization_member_permission_overrides",
+  "organization_permission_events",
+  "role_can_hold_permission",
+  "role_default_permission",
+  "has_org_permission_for_user",
+  "has_org_permission(_organization_id uuid,_permission text)",
+  "get_organization_member_permissions",
+  "set_organization_member_permission",
+  "as restrictive",
+  "reset_to_role_default",
+  "Administrative member permissions cannot be overridden",
+  "This permission exceeds the target member role ceiling",
+  "revoke all on public.organization_member_permission_overrides",
+]) {
+  assert.ok(migration.includes(marker), "missing permission-system safeguard: " + marker);
+}
+assert.match(migration,/foreign key\s*\(organization_id,user_id\)\s*references public\.organization_members/i);
+assert.match(migration,/create policy %I on public\.%I as restrictive/i);
+assert.match(migration,/grant execute on function public\.set_organization_member_permission\(uuid,uuid,text,boolean\) to authenticated/i);
+assert.match(migration,/grant execute on function public\.has_org_permission\(uuid,text\) to authenticated/i);
+assert.doesNotMatch(migration,/grant\s+(?:select|insert|update|delete).*organization_member_permission_overrides.*authenticated/i);
+
+for (const marker of [
+  "saasPermissionPanel",
+  "saasPermissionMember",
+  "saasPermissionEditor",
+  "get_organization_member_permissions",
+  "set_organization_member_permission",
+  "MEMBER_PERMISSION_CEILINGS",
+  "data-member-permission",
+  "refreshMemberPermissionEditor",
+]) {
+  assert.ok(ui.includes(marker) || html.includes(marker), "missing member permission UI integration: " + marker);
+}
+assert.match(ui,/await refreshMemberPermissionEditor\(members\)/);
+assert.match(ui,/set_organization_member_permission/);
+assert.match(html,/id="saasPermissionPanel"/);
+assert.match(html,/id="saasPermissionMember"/);
+assert.match(html,/id="saasPermissionEditor"/);
+execFileSync("node",["--check","prototype/stockpulse/saas.js"],{stdio:"inherit"});
+console.log("Granular member permissions schema, RLS policy guards and SaaS UI checks passed.");
