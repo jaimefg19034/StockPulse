@@ -514,5 +514,9 @@
 - [x] Extend deterministic command-centre regression tests for priority, exact identifiers, partial collection and fixture isolation.
 - [x] CI #569 passed on code head `2c4e0e910f76b6830623e4f817c48f1d04bd47e7`: static-quality (all connected regression suites, deployment contracts and Deno type-check) and React + TypeScript build succeeded. Run: https://github.com/jaimefg19034/StockPulse/actions/runs/48165032083.
 - [ ] Browser QA: verify task/project/invoice deep links with populated service data, keyboard interaction, profile visibility and narrow mobile widths.
-- [ ] Verify command-queue prioritization with more than four simultaneous critical/warning signals; current panel intentionally shows the top four.
+- [x] Rank signals by severity first, then overdue age, due-date proximity and bounded business impact; use deterministic tie-breaks.
+- [x] Validate ISO calendar dates before generating date-driven signals, preventing malformed imported dates from appearing as overdue.
+- [x] Keep the compact top-four queue but disclose the total signal count and visible subset in the summary.
+- [x] Add regression coverage for six simultaneous service signals, oldest-first ordering within the same severity, top-four rendering and invalid dates.
+- [x] CI #573 passed on head `00c2bea5f5cf369f78e63e566dbd19f6007f08a7`: static checks, all connected regression suites, deployment contracts, Deno type-check and React + TypeScript build. Run: https://github.com/jaimefg19034/StockPulse/actions/runs/48165647486.
 - No production deploy, PR merge, automatic customer reminder or provider email was performed.
