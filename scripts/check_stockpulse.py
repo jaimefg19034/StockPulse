@@ -155,6 +155,9 @@ for marker in (
 
 email_execution = ROOT / "supabase" / "functions" / "send-supplier-email" / "index.ts"
 email_source = email_execution.read_text(encoding="utf-8")
+if "const emailText=String(task.proposed_action?.body||" not in email_source or "body.text" in email_source or "body.subject" in email_source:
+    raise SystemExit("Supplier email must use the immutable server-side approved proposal")
+
 for marker in (
     "automation_action_executions",
     "buildExecutionIdempotencyKey",
