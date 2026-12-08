@@ -426,4 +426,10 @@
 - [ ] Apply migrations 004–006 to a Supabase test project and run concurrent quota/invitation tests, cross-tenant checks and subscription state transitions.
 - [ ] Configure APP_BASE_URL to the exact production/preview frontend origin before enabling browser requests to these Edge Functions.
 - [ ] Validate the provisional member caps and automation allowances against real plan costs and packaging before publishing pricing.
-- [ ] Decide whether feature entitlements (demand intelligence, multi-warehouse, advanced integrations and multi-company) should be enforced in the backend before enabling those plan cards.
+- [x] Add server-side feature entitlements for Demand Intelligence (Growth/Scale), multi-warehouse capacity (Growth 5 / Scale 50), and advanced integrations (Scale); enforce with Postgres triggers so direct API writes cannot bypass the UI.
+- [x] Add membership-checked `get_organization_entitlements` RPC and serialize warehouse-capacity checks using the organization row lock.
+- [x] Keep multi-company disabled on every plan until cross-organization ownership, billing and data-isolation semantics are implemented.
+- [x] Extend the SECURITY DEFINER search-path audit to 20 distinct function signatures and add CI regression tests for feature entitlements.
+- [ ] Run the new CI against current branch head; previous successful CI #456 predates feature-entitlement migration 008.
+- [ ] Apply migrations 007–008 to a disposable Supabase test project; validate actual SQL execution, trigger concurrency, downgrade behavior, RLS and direct PostgREST bypass attempts.
+- [ ] Connect the entitlement RPC to the SaaS billing/plan UI; do not show unsupported features as available.
