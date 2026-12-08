@@ -1,12 +1,24 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildServiceAutomationTasks } from "./service-rules.mjs";
 import { evaluateAutomationUsageReservation } from "../_shared/automation-entitlements.mjs";
-const allowedOrigin=Deno.env.get("APP_BASE_URL")||"*";
-const corsHeaders={"Access-Control-Allow-Origin":allowedOrigin,"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
-const json=(body:unknown,status=200)=>Response.json(body,{status,headers:corsHeaders});
+import { evaluateAutomationOrigin } from "../_shared/automation-origin.mjs";
+const corsHeaders=(origin:string|null):Record<string,string>=>({
+ ...(origin?{"Access-Control-Allow-Origin":origin}:{}),
+ "Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type, x-cron-secret",
+ "Access-Control-Allow-Methods":"POST, OPTIONS",
+ "Vary":"Origin"
+});
+const json=(body:unknown,status=200,headers:Record<string,string>={})=>Response.json(body,{status,headers});
 const n=(v:unknown)=>Number.isFinite(Number(v))?Number(v):0;
 Deno.serve(async req=>{
- if(req.method!=="POST")return new Response("Method not allowed",{status:405});
+ const originPolicy=evaluateAutomationOrigin(req.headers.get("origin"),Deno.env.get("APP_BASE_URL"));
+ const headers=corsHeaders(originPolicy.corsOrigin);
+ if(req.method==="OPTIONS"){
+  if(!originPolicy.allowed)return json({error:"Origin not allowed",details:originPolicy.reason},403);
+  return new Response("ok",{headers});
+ }
+ if(!originPolicy.allowed)return json({error:"Origin not allowed",details:originPolicy.reason},403,headers);
+ if(req.method!=="POST")return json({error:"Method not allowed"},405,headers);
  const url=Deno.env.get("SUPABASE_URL")!,anon=Deno.env.get("SUPABASE_ANON_KEY")!,service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
  const db=createClient(url,service);let currentOrg:string|null=null,currentRun:string|null=null;
  try{
@@ -68,6 +80,6 @@ Deno.serve(async req=>{
    const {error:ue}=await db.from("automation_runs").update({status:"succeeded",finished_at:new Date().toISOString(),scanned_count:scanned,created_task_count:created}).eq("organization_id",orgId).eq("id",activeRun.id);if(ue)throw ue;currentRun=null;
    summary.push({organization_id:orgId,scanned,created,enabled,usage:usageDecision.usage});
   }
-  return json({ok:true,organizations:summary.length,summary});
- }catch(e){if(currentOrg&&currentRun)await db.from("automation_runs").update({status:"failed",finished_at:new Date().toISOString(),error_summary:String(e instanceof Error?e.message:e).slice(0,500)}).eq("organization_id",currentOrg).eq("id",currentRun);console.error("STOCKPULSE automation scheduler:",e);return json({error:e instanceof Error?e.message:"Unexpected error"},500)}
+  return json({ok:true,organizations:summary.length,summary},200,headers);
+ }catch(e){if(currentOrg&&currentRun)await db.from("automation_runs").update({status:"failed",finished_at:new Date().toISOString(),error_summary:String(e instanceof Error?e.message:e).slice(0,500)}).eq("organization_id",currentOrg).eq("id",currentRun);console.error("STOCKPULSE automation scheduler:",e);return json({error:e instanceof Error?e.message:"Unexpected error"},500,headers)}
 });
