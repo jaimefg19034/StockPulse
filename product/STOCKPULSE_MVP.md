@@ -10,7 +10,7 @@ The browser prototype uses fictional seed data and localStorage. It includes loc
 Purchasing or operations manager at a wholesaler, distributor or multi-SKU product business that relies on spreadsheets or a lightweight system, manages supplier lead times and partial deliveries, and needs to reduce avoidable exceptions and manual follow-up.
 
 ## MVP navigation
-1. **Command centre:** prioritized exceptions, urgent decisions, automation queue and operational health; inventory KPIs are secondary. Overdue purchase-order lines are grouped by order reference, show the aggregate units still due and open the exact order in the purchasing workspace.
+1. **Command centre:** prioritized exceptions, urgent decisions, automation queue and operational health; inventory KPIs are secondary. Overdue purchase-order lines are grouped by order reference, show the aggregate units still due and open the exact order in the purchasing workspace. Service tasks, project milestones and service receivables are also surfaced with critical/warning/upcoming priority and record-specific links into Clientes y proyectos. Invoice balances subtract confirmed collections only; pending treasury reservations remain separate.
 2. **Automations:** transparent rules for replenishment risk, overdue deliveries, supplier risk, excess stock and incomplete product data; task history, human review and follow-up drafts.
 3. **Buy plan / Centro de compras:** recommendations through approved purchase orders and partial receipts.
 4. **Suppliers:** delivery performance, supplier data quality, contact details and open issues.
