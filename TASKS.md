@@ -479,3 +479,12 @@
 - [x] Documentar ejecución local mediante `supabase test db`; no se instala pgTAP ni se cambia el proyecto conectado solo para ejecutar la prueba.
 - [x] Actualizar runbook para Supabase CLI v3: destino remoto explícito `--remote=<project-ref>` en deploys y aviso de que las operaciones alojadas requieren confirmación.
 - [ ] Ejecutar pgTAP en un stack local con las 20 migraciones antes de cerrar el paquete de seguridad.
+
+
+## Permiso de recepción y validación integrada — 8 de diciembre de 2026
+- [x] Corregir el trigger SQL para que `purchasing.receive` autorice las transiciones de recepción de pedidos aprobados sin conceder `purchasing.manage`.
+- [x] Aplicar la migración 017 al proyecto Supabase conectado y verificar que el trigger está activo y mantiene `search_path` endurecido.
+- [x] Ejecutar una prueba de integración rollback-only con operador sintético: recepción permitida y cambio ajeno a recepción denegado; comprobar que no quedan usuarios ni datos de prueba.
+- [x] Añadir regresión automatizada y actualizar matriz de aceptación, README y runbook.
+- [x] CI #548 superada en `4ec5f294937513a9443ef332e131b440b87d8e53`: static quality, suites de regresión, contrato de despliegue, Deno y build React.
+- [ ] Completar matriz Auth de cinco roles y dos organizaciones, pruebas de concurrencia y QA manual de navegador antes de producción.
