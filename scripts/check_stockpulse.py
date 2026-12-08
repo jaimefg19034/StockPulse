@@ -77,11 +77,16 @@ if missing_service_economics:
 missing_service_tasks = [item for item in service_task_required if item not in browser_scripts]
 if missing_service_tasks:
     raise SystemExit("Missing service task workflow markers: " + ", ".join(missing_service_tasks))
+local_service_automation_required = ["serviceTasks", "serviceDeadlines", "serviceReceivables", "service_task_overdue", "service_project_deadline", "service_receivable_due", "cashMovements", "automationRuleCatalog"]
+missing_local_service_automation = [item for item in local_service_automation_required if item not in source]
+if missing_local_service_automation:
+    raise SystemExit("Missing local service automation markers: " + ", ".join(missing_local_service_automation))
+
 automation_function = ROOT / "supabase" / "functions" / "run-automations" / "index.ts"
 if not automation_function.exists():
     raise SystemExit("Missing cloud automation function")
 cloud_source = automation_function.read_text(encoding="utf-8")
-required_cloud = ["dataQuality", "data_quality", "dedupeSince", "complete_product_data", "n(supplier?.lead)"]
+required_cloud = ["dataQuality", "data_quality", "dedupeSince", "complete_product_data", "n(supplier?.lead)", "buildServiceAutomationTasks", "serviceTasks", "serviceReceivables", "serviceDeadlines"]
 missing_cloud = [item for item in required_cloud if item not in cloud_source]
 if missing_cloud:
     raise SystemExit("Missing cloud automation safeguards: " + ", ".join(missing_cloud))
