@@ -179,6 +179,11 @@ assert.ok(serviceSource.includes('data-overview-invoice="')&&serviceSource.inclu
 assert.ok(serviceSource.includes('input.dispatchEvent(new Event("input",{bubbles:true}))'),"service overview deep links must apply their search filter before navigating");
 assert.ok(serviceSource.includes('navButton.click()'),"service overview deep links must navigate into the service workspace");
 assert.ok(serviceSource.includes("includes(taskQuery))).sort"),"service task search must filter the target task by title and related context");
+assert.ok(serviceSource.includes('name:"blockedReason",label:"Motivo del bloqueo (obligatorio si está bloqueada)"'),"blocked tasks must capture a clear reason");
+assert.ok(serviceSource.includes('d.status==="Bloqueada"&&blockedReason.length<3'),"blocked tasks must not be saved without a meaningful reason");
+assert.ok(serviceSource.includes('type:"service_task_status_changed"'),"task status transitions must be recorded in the local activity history");
+assert.ok(serviceSource.includes('type:"Tarea bloqueada"'),"blocked tasks without a due date must still appear in the service command centre");
+assert.ok(serviceSource.includes('(t.blockedReason||"")'),"blocked reasons must be searchable from the task workspace");
 
 
 const originalServiceTasks=state.serviceTasks,originalServiceEngagements=state.serviceEngagements,originalServiceInvoices=state.serviceInvoices;
