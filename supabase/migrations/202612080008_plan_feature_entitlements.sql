@@ -10,7 +10,8 @@ update public.automation_plan_limits set
   max_warehouses = case plan_key when 'trial' then 1 when 'starter' then 1 when 'growth' then 5 when 'scale' then 50 else max_warehouses end,
   demand_intelligence_enabled = plan_key in ('growth','scale'),
   advanced_integrations_enabled = plan_key = 'scale',
-  -- Multi-company remains disabled until cross-organization ownership and billing are implemented.\n  multi_company_enabled = false;
+  -- Multi-company remains disabled until cross-organization ownership and billing are implemented.
+  multi_company_enabled = false;
 
 create or replace function public.get_organization_entitlements(_organization_id uuid)
 returns jsonb
