@@ -458,7 +458,7 @@
 - [ ] Ejecutar pruebas de concurrencia de cuotas, reservas de asiento, decisiones y claims contra la base real.
 - [ ] Configurar `APP_BASE_URL` con el origen definitivo del frontend y los secretos necesarios antes de desplegar Edge Functions.
 - [ ] Desplegar y probar Edge Functions con proveedores sandbox; no se han enviado emails ni iniciado cobros reales.
-- [ ] Revisar los 18 avisos del linter por funciones SECURITY DEFINER ejecutables por authenticated: son RPCs intencionadamente expuestos y protegidos por comprobaciones internas, pero deben revisarse individualmente antes de producción.
+- [ ] Revisar los 19 avisos del linter por funciones SECURITY DEFINER ejecutables por authenticated: son RPCs intencionadamente expuestos y protegidos por comprobaciones internas, pero deben revisarse individualmente antes de producción.
 - [x] Ejecutar CI de GitHub sobre el HEAD final después de incorporar las migraciones 010–016 y la interfaz de permisos. CI #511 pasó: https://github.com/jaimefg19034/StockPulse/actions/runs/48146320415 (static-quality, 26 funciones SECURITY DEFINER auditadas, regresión de permisos, Deno type-check y React build).
 
 
