@@ -352,7 +352,16 @@
 - [x] Unificar cuentas por cobrar: solo movimientos confirmados reducen el saldo abierto; reservas pendientes aparecen por separado, reservan capacidad para evitar duplicidades y pasan a cobrado al confirmarse.
 - [x] Ejecutar CI, regresiones de servicios, comprobaciones estáticas, Deno type-check y build React; resultados correctos en el commit `1d8fa4739f3073388483a94ee65014a3dd1e42c7`.
 - [ ] QA manual con snapshots reales anonimizados, zona horaria, facturas con notas de crédito/ajustes y cambio de organización.
-- [ ] Diseñar la ejecución real de acciones aprobadas como un flujo separado, idempotente y auditable; la aprobación actual no ejecuta acciones.
+- [x] Crear migración para decisiones de automatización con actor, decisión, motivo opcional y fecha; solo owner/admin/manager pueden aprobar o descartar mediante RPC transaccional.
+- [x] Retirar permisos directos de INSERT/UPDATE/DELETE de automation_tasks al navegador; la cola cliente queda en lectura y las transiciones pasan por la función auditada.
+- [x] Crear ledger de ejecuciones con clave idempotente única, huella de solicitud, actor, estado, referencia del proveedor y timestamps; escritura exclusiva desde Edge Functions.
+- [x] Proteger el envío de correo con una clave determinista por tarea; impedir reenvíos por doble clic, reintentos del navegador o respuestas ambiguas del proveedor.
+- [x] Diferenciar resultados succeeded/failed/unknown; ante fallo de red no devolver la tarea a aprobada porque el proveedor podría haber aceptado el mensaje.
+- [x] Añadir historial cloud de aprobaciones, descartes y resultados de ejecución al centro SaaS.
+- [x] Ampliar el quality gate para exigir migración, RPC, permisos y salvaguardas de ejecución.
+- [ ] Aplicar la nueva migración en Supabase y probar RPC/RLS con owner, admin, manager, operator y viewer en dos organizaciones.
+- [ ] Probar envío real en entorno de pruebas de Resend, incluidos doble clic, timeout, rechazo del proveedor y reconciliación manual.
+- [ ] Definir procedimiento administrativo de reconciliación para ejecuciones `unknown`; no reintentar automáticamente.
 
 
 - [x] Conectar las tres nuevas reglas también al centro de automatizaciones local, con interruptores visibles en el catálogo existente: tareas de servicio vencidas, hitos de proyecto y facturas por cobrar.
