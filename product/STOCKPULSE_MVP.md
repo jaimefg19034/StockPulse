@@ -289,3 +289,8 @@ Baseline de seguridad reproducible:
 ## Decision queue prioritization — 8 December 2026
 
 The local command centre combines inventory, supplier, purchase-order and service-operation exceptions in one compact action queue. Signals are ranked first by severity, then by overdue age, proximity to an upcoming due date and bounded business impact (such as units pending or receivable size). Deterministic tie-breaks keep the order stable. Date-driven signals require a valid ISO calendar date; malformed imported dates are ignored rather than shown as overdue. The panel defaults to a compact top-four view, explicitly reports the total and visible counts, and offers an accessible “Mostrar todas / Mostrar menos” control so operators can inspect the complete ranked queue without leaving the command centre. This is a transparent rules-based ranking, not an AI prediction or an automatic action. CI #576 validates six simultaneous service signals, overdue-age ordering, top-four rendering, invalid-date handling and expand/collapse behavior: https://github.com/jaimefg19034/StockPulse/actions/runs/48165882809.
+
+
+## Service overview actions — 8 December 2026
+
+The service-oriented overview's next-action table is actionable: selecting a task opens the Clientes y proyectos workspace with its task title prefilled in the task search; selecting an invoice opens the same workspace with its exact invoice ID prefilled. The table retains task/invoice type, owner or customer, due date and status. This is local prototype navigation and filtering, not a notification, payment collection or background reminder. Browser QA remains pending.
