@@ -61,6 +61,13 @@ for script_path in external_scripts:
         raise SystemExit("Missing external script: " + str(script_path))
     subprocess.run(["node", "--check", str(script_path)], check=True)
 
+automation_module = ROOT / "supabase" / "functions" / "run-automations" / "service-rules.mjs"
+automation_test = ROOT / "scripts" / "test_service_automation.mjs"
+for module_path in (automation_module, automation_test):
+    if not module_path.exists():
+        raise SystemExit("Missing automation module/test: " + str(module_path))
+    subprocess.run(["node", "--check", str(module_path)], check=True)
+
 browser_scripts = "\n".join(path.read_text(encoding="utf-8") for path in external_scripts)
 service_task_required = ["serviceProfileTypes", "function renderServiceOverview()", "configureProfile=app.configureBusinessProfile", "serviceOverviewPanel", "svcOverviewKpis", "svcOverviewActions", "Controla tus proyectos.", "serviceTasks", "taskStatuses", "taskPriorities", "function taskForm(projectId,taskId)", "function toggleTask(id)", "function deleteTask(id)", "svcTaskRows", "data-add-task", "data-edit-task", "data-task-toggle", "data-delete-task", "service_task_completed", "service_task_deleted", "completedAt"]
 service_economics_required = ["function createProjectCost(projectId)", "function projectEconomicsSummary(project,invoices,expenses,movements)", "svcProjectEconomicsRows", "data-add-cost", "service_project_cost_added", "projectTitle", "projectId"]
