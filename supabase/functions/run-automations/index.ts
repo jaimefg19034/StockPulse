@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildServiceAutomationTasks } from "./service-rules.mjs";
 import { evaluateAutomationUsageReservation } from "../_shared/automation-entitlements.mjs";
 import { evaluateAutomationOrigin } from "../_shared/automation-origin.mjs";
+import { buildAutomationTaskDedupeIndex, hasAutomationTaskDuplicate } from "./dedupe.mjs";
 const corsHeaders=(origin:string|null):Record<string,string>=>({
  ...(origin?{"Access-Control-Allow-Origin":origin}:{}),
  "Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type, x-cron-secret",
@@ -43,9 +44,25 @@ Deno.serve(async req=>{
    const payload=snapshot.payload,products=Array.isArray(payload.products)?payload.products:[],suppliers=Array.isArray(payload.suppliers)?payload.suppliers:[],orders=Array.isArray(payload.purchaseOrders)?payload.purchaseOrders:[],settings=payload.automationSettings||{};
    const enabled={replenishment:settings.replenishment!==false,lateOrders:settings.lateOrders!==false,supplierRisk:settings.supplierRisk!==false,excessStock:settings.excessStock!==false,dataQuality:settings.dataQuality!==false,serviceTasks:settings.serviceTasks!==false,serviceReceivables:settings.serviceReceivables!==false,serviceDeadlines:settings.serviceDeadlines!==false};
    const supplierByName=new Map<string,any>(suppliers.map((s:any):[string,any]=>[String(s.name||"").trim().toLowerCase(),s]));
+   // Keep old active tasks in the dedupe set indefinitely, while recently
+   // closed tasks suppress immediate re-opening for seven days. Page through
+   // the complete matching set so a large organization cannot silently lose
+   // dedupe coverage at PostgREST's default row limit.
    const dedupeSince=new Date(Date.now()-7*86400000).toISOString();
-   const {data:openTasks,error:taskErr}=await db.from("automation_tasks").select("task_type,evidence,status,created_at").eq("organization_id",orgId).gte("created_at",dedupeSince).limit(500);if(taskErr)throw taskErr;
-   const exists=(type:string,key:string)=>!!(openTasks||[]).find((t:any)=>t.task_type===type&&String(t.evidence?.local_key||"")===key);
+   const dedupeTasks:any[]=[];
+   for(let offset=0;;offset+=500){
+    const {data:page,error:taskErr}=await db.from("automation_tasks")
+     .select("task_type,evidence,status,created_at")
+     .eq("organization_id",orgId)
+     .or("status.in.(pending,approved,in_progress),created_at.gte."+dedupeSince)
+     .order("created_at",{ascending:false})
+     .range(offset,offset+499);
+    if(taskErr)throw taskErr;
+    dedupeTasks.push(...(page||[]));
+    if((page||[]).length<500)break;
+   }
+   const dedupeIndex=buildAutomationTaskDedupeIndex(dedupeTasks);
+   const exists=(type:string,key:string)=>hasAutomationTaskDuplicate(dedupeIndex,type,key);
    const tasks:any[]=[];let scanned=0;
    for(const p of products){
     scanned++;const sku=String(p.sku||"").trim(),localKey=String(p.id??sku);if(!sku)continue;
