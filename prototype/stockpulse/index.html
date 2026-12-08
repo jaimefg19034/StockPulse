@@ -1851,7 +1851,7 @@ document.addEventListener("click",e=>{
   if(action.dataset.aiProduct){showView("inventory");const p=state.products.find(x=>x.id===Number(action.dataset.aiProduct));if(p){document.getElementById("search").value=p.sku;renderInventory()}}
   else if(action.dataset.aiOrder){showView("orders");const field=document.getElementById("purchaseSearch");if(field){field.value=action.dataset.aiOrder;renderPurchasing()}}
   else if(action.dataset.aiSupplier){showView("suppliers");const field=document.getElementById("supplierSearch");if(field){field.value=action.dataset.aiSupplier;renderSuppliers()}}
-  else if(action.dataset.aiServiceTask){showView("serviceops");const field=document.getElementById("svcTaskSearch");if(field){field.value=action.dataset.aiServiceTask;field.dispatchEvent(new Event("input",{bubbles:true}))}}
+  else if(action.dataset.aiServiceTask){showView("serviceops");const task=(state.serviceTasks||[]).find(t=>String(t.id)===action.dataset.aiServiceTask),field=document.getElementById("svcTaskSearch");if(field){field.value=task?.title||action.dataset.aiServiceTask;field.dispatchEvent(new Event("input",{bubbles:true}))}}
   else if(action.dataset.aiServiceProject){showView("serviceops");const project=(state.serviceEngagements||[]).find(p=>String(p.id)===action.dataset.aiServiceProject),field=document.getElementById("svcProjectSearch");if(field){field.value=project?.title||action.dataset.aiServiceProject;field.dispatchEvent(new Event("input",{bubbles:true}))}}
   else if(action.dataset.aiServiceInvoice){showView("serviceops");const field=document.getElementById("svcInvoiceSearch");if(field){field.value=action.dataset.aiServiceInvoice;field.dispatchEvent(new Event("input",{bubbles:true}))}}
   else showView(action.dataset.aiView);
