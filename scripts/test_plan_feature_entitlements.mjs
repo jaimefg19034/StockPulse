@@ -36,4 +36,6 @@ assert.match(html, /multiempresa aún no disponible/i);
 assert.match(app, /async function refreshPlanEntitlements\(\)/);
 assert.match(app, /client\.rpc\("get_organization_entitlements"/);
 assert.match(app, /await refreshPlanEntitlements\(\)/);
+assert.match(app, /Permiso para conexiones avanzadas/);
+assert.match(app, /el permiso no significa que un conector externo ya esté desplegado/i);
 console.log("Plan feature entitlement regression checks passed.");
