@@ -22,7 +22,7 @@ Deno.serve(async req=>{
   const url=Deno.env.get("SUPABASE_URL")!,anon=Deno.env.get("SUPABASE_ANON_KEY")!;
   const service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,resend=Deno.env.get("RESEND_API_KEY")!;
   const from=Deno.env.get("FROM_EMAIL")!;
-  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if(!token)throw new Error("Authentication required");
 
   const auth=createClient(url,anon,{global:{headers:{Authorization:"Bearer "+token}}});
@@ -49,7 +49,7 @@ Deno.serve(async req=>{
    throw new Error("Only an approved late-delivery follow-up task can send an email");
 
   const supplierEmail=String(task.evidence?.supplier_email||"").trim();
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(supplierEmail))
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supplierEmail))
    throw new Error("The supplier email is missing or invalid in the approved task evidence");
   const supplierName=String(task.evidence?.supplier_name||"supplier");
   const emailText=String(body.text||task.proposed_action?.body||"").trim();
@@ -60,7 +60,7 @@ Deno.serve(async req=>{
   // A deterministic key prevents a second send even if the browser retries or
   // the provider response is lost after accepting the first request.
   const idempotencyKey=task.id+":send_supplier_email:v1";
-  const requestHash=await sha256([supplierEmail,subject,emailText].join("\\n"));
+  const requestHash=await sha256([supplierEmail,subject,emailText].join("\n"));
   const {data:execution,error:executionError}=await admin.from("automation_action_executions")
    .insert({
     organization_id,task_id,actor_id:user.id,action_type:"send_supplier_email",
