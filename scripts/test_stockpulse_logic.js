@@ -183,6 +183,7 @@ state.purchaseOrders = [
   {id:"PO-ONTIME",orderRef:"PO-ONTIME",supplier:"Proveedor Tres",quantity:4,acceptedQty:0,expectedDate:today}
 ];
 context.renderCommandIntelligence();
+console.log("DEBUG command signals:",commandNodes.commandSignalCount.textContent,commandNodes.commandDecisionList.innerHTML);
 assert.equal(commandNodes.commandSignalCount.textContent,"02","command centre should include one stock signal and one grouped overdue purchase order");
 assert.equal((commandNodes.commandDecisionList.innerHTML.match(/Entrega de compra atrasada/g)||[]).length,1,"multiple overdue lines from one purchase order must produce one decision");
 assert.ok(commandNodes.commandDecisionList.innerHTML.includes("7 unidades pendientes en 2 líneas"),"overdue order signal should aggregate outstanding units across lines");
