@@ -469,7 +469,8 @@
 - [x] Añadir módulo puro y pruebas de regresión para estados pending/approved/in_progress, tareas cerradas recientes/antiguas, timestamps inválidos y aislamiento por tipo/local key.
 - [x] Añadir la suite de deduplicación al static gate y GitHub Actions.
 - [x] Verificar en PostgreSQL los permisos reales del Data API tras el cambio de Supabase de octubre de 2026: 21 tablas de aplicación con grants para authenticated, seis tablas internas sin grants directos y cero grants de tablas públicas a anon.
-- [x] Actualizar README y runbook de despliegue para reflejar el proyecto conectado, las 20 migraciones y las restricciones actuales; ya no describen falsamente que Supabase no existe.
+- [x] Actualizar README y runbook de despliegue para reflejar el proyecto conectado, 20 migraciones aplicadas + migración 017 pendiente y las restricciones actuales; ya no describen falsamente que Supabase no existe.
+- [ ] Aplicar y verificar en Supabase conectado la migración 017 de transición de recepción; comprobar operator sin purchasing.manage puede completar recepciones aprobadas.
 - [ ] Completar pruebas de concurrencia y matriz Auth real antes de invitar empresas.
 
 
