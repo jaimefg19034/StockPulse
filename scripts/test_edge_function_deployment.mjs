@@ -40,7 +40,7 @@ assert.match(read("supabase/schedules/stockpulse-daily-automation.sql"), /stockp
 
 const browserClient = read("prototype/stockpulse/saas.js");
 assert.doesNotMatch(browserClient, /SUPABASE_SERVICE_ROLE_KEY|service_role/i, "service-role credentials must never reach browser code");
-assert.equal(migrations.length, 20, "the connected project's documented baseline currently contains 20 migrations");
+assert.equal(migrations.length, 21, "the repository currently contains 21 ordered migrations (20 applied, one pending on the connected project)");
 assert.match(deployment, /27 public tables, all with RLS enabled/i);
 assert.match(deployment, /26 active SECURITY DEFINER functions/i);
 assert.match(securityBaseline, /select plan\(11\)/);
