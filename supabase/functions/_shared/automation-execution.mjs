@@ -7,6 +7,8 @@ function byteLength(value) {
 }
 
 /**
+ * @param {{actionType?: string, taskType?: string, role?: string, taskStatus?: string, hasApprovedDecision?: boolean, idempotencyKey?: string, requestHash?: string, payload?: {recipient?: string, subject?: string, text?: string}, dryRun?: boolean}} [input]
+ * @returns {{allowed: false, code: string, reason: string} | {allowed: true, code: string, mode: string, action: {type: string, version: number, risk: string, sideEffect: string, provider: string}, idempotencyKey: string, requestHash: string, payload: {recipient: string, subject: string, text: string}}}
  * Prepare a side-effect-free execution plan. This module never calls providers
  * or mutates database state; callers must claim the idempotency key before
  * dispatching an external side effect.
