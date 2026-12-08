@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
 const migration = readFileSync("supabase/migrations/202612080010_member_permissions.sql","utf8");
+const enforcement = readFileSync("supabase/migrations/202612080011_member_permission_rpc_enforcement.sql","utf8");
 const ui = readFileSync("prototype/stockpulse/saas.js","utf8");
 const html = readFileSync("prototype/stockpulse/index.html","utf8");
 
@@ -28,6 +29,16 @@ assert.match(migration,/create policy %I on public\.%I as restrictive/i);
 assert.match(migration,/grant execute on function public\.set_organization_member_permission\(uuid,uuid,text,boolean\) to authenticated/i);
 assert.match(migration,/grant execute on function public\.has_org_permission\(uuid,text\) to authenticated/i);
 assert.doesNotMatch(migration,/grant\s+(?:select|insert|update|delete).*organization_member_permission_overrides.*authenticated/i);
+
+for (const marker of [
+  "enforce_member_permission_on_write",
+  "create trigger sp_member_permission_guard before insert on public.stock_movements",
+  "has_org_permission(_organization_id,'purchasing.approve')",
+  "has_org_permission(_organization_id,'automation.approve')",
+  "has_org_permission_for_user(_organization_id,_actor_id,'automation.run')",
+]) {
+  assert.ok(enforcement.includes(marker), "missing privileged RPC permission enforcement: " + marker);
+}
 
 for (const marker of [
   "saasPermissionPanel",
