@@ -380,3 +380,16 @@
 - [ ] Extend the registry only when a new action has a reviewed input/output contract, permission matrix, approval policy, idempotency strategy, audit event and recovery procedure.
 - [ ] Add database-backed integration tests for concurrent decisions, cross-organization access and RLS after the migration is applied to a real Supabase test project.
 - [ ] Add a reconciliation console for claimed/unknown executions; do not unlock or retry ambiguous external side effects automatically.
+
+
+## Central execution engine — 2026-12-08
+- [x] Add a side-effect-free execution planner shared by Edge Functions.
+- [x] Route supplier-email execution through the shared planner after server-side role and persisted-approval checks.
+- [x] Validate action registration, compatible task type, task status, role, approval record, idempotency key and SHA-256 request fingerprint before creating a provider request.
+- [x] Validate the supplier email contract (recipient, subject and body size) centrally before provider dispatch.
+- [x] Reject dry-run requests for actions that do not implement a provider-safe dry-run.
+- [x] Add replay guard semantics: an existing execution ledger entry blocks automatic replay regardless of terminal/ambiguous state.
+- [x] Add central execution engine regression tests to static checks and GitHub Actions for both push and pull requests.
+- [ ] Add provider-specific reconciliation before considering any retry of failed/unknown external communication.
+- [ ] Add transactional/concurrency integration tests against Supabase (including simultaneous dispatch attempts).
+- [ ] Expand action contracts only alongside concrete server-side handlers; registry entries alone never make an action executable.
