@@ -69,6 +69,11 @@ begin
   if v_execution.status not in ('claimed','unknown') then
     raise exception 'Only claimed or unknown executions can be reconciled';
   end if;
+  -- A claimed request may still be in flight. Require a conservative grace
+  -- period before an admin can classify an interrupted claim as an outcome.
+  if v_execution.status = 'claimed' and v_execution.started_at > now() - interval '10 minutes' then
+    raise exception 'Execution is too recent to reconcile; wait at least 10 minutes and verify the provider first';
+  end if;
 
   select * into v_task
   from public.automation_tasks
