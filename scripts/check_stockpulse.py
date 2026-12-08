@@ -269,6 +269,7 @@ for marker in (
 for required_permission_migration in (
     "202612080011_member_permission_rpc_enforcement.sql",
     "202612080012_analytics_permission_defaults.sql",
+    "202612080013_reharden_replaced_privileged_rpcs.sql",
 ):
     if not (migration_dir / required_permission_migration).exists():
         raise SystemExit("Missing granular permission enforcement migration: " + required_permission_migration)
