@@ -9,7 +9,7 @@ const validDay = value => {
 };
 const addDays = (day, amount) => { const date = new Date(day + "T00:00:00.000Z"); date.setUTCDate(date.getUTCDate() + amount); return date.toISOString().slice(0, 10); };
 const dueAt = day => day ? day + "T23:59:59.999Z" : null;
-export function buildServiceAutomationTasks({ organizationId, runId, day, payload, exists = () => false }) {
+export function buildServiceAutomationTasks({ organizationId, runId, day, payload, exists = () => false, enabled = {} }) {
   const tasks = [];
   const projects = Array.isArray(payload?.serviceEngagements) ? payload.serviceEngagements : [];
   const serviceTasks = Array.isArray(payload?.serviceTasks) ? payload.serviceTasks : [];
@@ -24,7 +24,7 @@ export function buildServiceAutomationTasks({ organizationId, runId, day, payloa
       proposed_action: { action, approval_required: true }, priority, status: "pending", due_at: dueAt(dueDate),
       idempotency_key: day + ":" + type + ":" + localKey });
   };
-  for (const task of serviceTasks) {
+  for (const task of (enabled.serviceTasks === false ? [] : serviceTasks)) {
     const dueDate = validDay(task.dueDate), project = projectById.get(String(task.projectId));
     if (!dueDate || dueDate >= day || task.status === "Hecha" || (project && !activeProject(project))) continue;
     const id = String(task.id || task.title || ""); if (!id) continue;
@@ -33,7 +33,7 @@ export function buildServiceAutomationTasks({ organizationId, runId, day, payloa
       evidence: { task_id: id, task_title: task.title || "Tarea", project_id: task.projectId || null, project_title: task.projectTitle || project?.title || "", customer_name: task.customerName || project?.customerName || "", owner: task.owner || "", due_date: dueDate, task_status: task.status || "Por hacer" },
       action: "review_overdue_service_task", priority: task.priority === "Urgente" ? "critical" : "high", dueDate });
   }
-  for (const project of projects) {
+  for (const project of (enabled.serviceDeadlines === false ? [] : projects)) {
     const dueDate = validDay(project.dueDate); if (!dueDate || !activeProject(project) || dueDate > addDays(day, 3)) continue;
     const id = String(project.id || project.title || ""); if (!id) continue;
     const overdue = dueDate < day;
@@ -42,7 +42,7 @@ export function buildServiceAutomationTasks({ organizationId, runId, day, payloa
       evidence: { project_id: id, project_title: project.title || "Proyecto", customer_name: project.customerName || "", owner: project.owner || "", due_date: dueDate, project_status: project.status || "" },
       action: "review_service_project_deadline", priority: overdue ? "high" : "normal", dueDate });
   }
-  for (const invoice of invoices) {
+  for (const invoice of (enabled.serviceReceivables === false ? [] : invoices)) {
     if (invoice.status === "Anulada") continue;
     const dueDate = validDay(invoice.dueDate); if (!dueDate || dueDate > addDays(day, 3)) continue;
     const invoiceId = String(invoice.id || invoice.invoiceNumber || ""); if (!invoiceId) continue;
