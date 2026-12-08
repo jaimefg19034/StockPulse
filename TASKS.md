@@ -475,7 +475,7 @@
 
 
 ## Baseline ejecutable de seguridad y CLI v3 — 8 de diciembre de 2026
-- [x] Añadir `supabase/tests/security_baseline.sql` con 11 aserciones pgTAP: grants anon/authenticated, RLS de 27 tablas, search_path y autorización de las 26 funciones SECURITY DEFINER.
+- [x] Añadir `supabase/tests/security_baseline.sql` con 14 aserciones pgTAP: grants anon/authenticated, RLS de 27 tablas, search_path y autorización de las 26 funciones SECURITY DEFINER, además del acceso controlado al RPC de recepción y la prohibición de escrituras directas a su ledger.
 - [x] Documentar ejecución local mediante `supabase test db`; no se instala pgTAP ni se cambia el proyecto conectado solo para ejecutar la prueba.
 - [x] Actualizar runbook para Supabase CLI v3: destino remoto explícito `--remote=<project-ref>` en deploys y aviso de que las operaciones alojadas requieren confirmación.
 - [ ] Ejecutar pgTAP en un stack local con las 20 migraciones antes de cerrar el paquete de seguridad.
