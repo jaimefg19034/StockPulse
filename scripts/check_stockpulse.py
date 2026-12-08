@@ -71,7 +71,9 @@ execution_engine = ROOT / "supabase" / "functions" / "_shared" / "automation-exe
 execution_engine_test = ROOT / "scripts" / "test_automation_execution_engine.mjs"
 reconciliation_module = ROOT / "supabase" / "functions" / "_shared" / "automation-reconciliation.mjs"
 reconciliation_test = ROOT / "scripts" / "test_automation_reconciliation.mjs"
-for module_path in (automation_module, automation_test, execution_policy, execution_test, action_registry, action_registry_test, execution_engine, execution_engine_test, reconciliation_module, reconciliation_test):
+origin_policy = ROOT / "supabase" / "functions" / "_shared" / "automation-origin.mjs"
+origin_policy_test = ROOT / "scripts" / "test_automation_origin.mjs"
+for module_path in (automation_module, automation_test, execution_policy, execution_test, action_registry, action_registry_test, execution_engine, execution_engine_test, reconciliation_module, reconciliation_test, origin_policy, origin_policy_test):
     if not module_path.exists():
         raise SystemExit("Missing automation module/test: " + str(module_path))
     subprocess.run(["node", "--check", str(module_path)], check=True)
@@ -94,6 +96,10 @@ automation_function = ROOT / "supabase" / "functions" / "run-automations" / "ind
 if not automation_function.exists():
     raise SystemExit("Missing cloud automation function")
 cloud_source = automation_function.read_text(encoding="utf-8")
+if '||"*"' in cloud_source or "evaluateAutomationOrigin" not in cloud_source or 'req.method==="OPTIONS"' not in cloud_source:
+    raise SystemExit("Cloud automation endpoint must use exact-origin checks and handle CORS preflight")
+if "automation-origin.mjs" not in cloud_source:
+    raise SystemExit("Cloud automation endpoint must import the shared origin policy")
 required_cloud = ["dataQuality", "data_quality", "dedupeSince", "complete_product_data", "n(supplier?.lead)", "buildServiceAutomationTasks", "serviceTasks", "serviceReceivables", "serviceDeadlines"]
 missing_cloud = [item for item in required_cloud if item not in cloud_source]
 if missing_cloud:
