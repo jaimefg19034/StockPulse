@@ -6,7 +6,7 @@ This runbook describes the current connected environment and the steps remaining
 
 - Supabase project: `StockPulse`, ref `jwadsnhuoiqrrmesmsth`, region `eu-west-1`, status `ACTIVE_HEALTHY`.
 - PostgreSQL 17.12.
-- 20 ordered migrations applied and recorded; migration `202612080017_purchase_receipt_permission_transition.sql` is new and still pending on the connected database.
+- 21 ordered migrations applied and recorded, including the operator purchase-receipt permission correction.
 - 27 public tables, all with RLS enabled; 107 policies, including 52 restrictive member-permission policies.
 - Explicit Data API grants: `authenticated` has the intended privileges on 21 application tables; six internal quota/usage/permission-reservation tables have no direct browser grants; `anon` has no grants on public tables.
 - 26 active SECURITY DEFINER functions have the pinned search path `pg_catalog, public, auth, pg_temp`; none are executable by `anon`, 19 application RPCs are executable by `authenticated` with internal authorization checks, and seven remain service-role/trigger-only.
@@ -15,7 +15,7 @@ This runbook describes the current connected environment and the steps remaining
 - No Edge Functions are deployed, no provider secrets are configured, no Stripe payments have been processed and no Resend emails have been sent.
 - The connected project is the live schema target authorized for this development rollout. Do not treat it as a production environment for customer data until the remaining acceptance tests and deployment checks below pass.
 
-**Important:** Do not rerun the 20 migrations already applied on this initialized project. Migration 017 is a new pending change and must be applied once after review. For a fresh project, apply all 21 files in section 2 once, in ascending order.
+**Important:** Do not rerun these 21 migrations on this already-initialized project. For a fresh project, apply the exact migration list in section 2 once, in ascending order.
 
 ## 1. Project provisioning
 
@@ -25,7 +25,7 @@ Keep development, staging and production projects separate. Never point a local 
 
 ## 2. Apply migrations in order
 
-The connected project has these 20 migrations applied. The repository contains one additional pending migration (017), listed last:
+The connected project has these 21 migrations applied:
 
 1. `202612070001_stockpulse_saas_core.sql`
 2. `202612070002_cloud_workspace_and_members.sql`
@@ -47,11 +47,11 @@ The connected project has these 20 migrations applied. The repository contains o
 18. `202612080014_foreign_key_indexes.sql`
 19. `202612080015_permission_audit_foreign_key_indexes.sql`
 20. `202612080016_member_permission_audit_reader.sql`
-21. `202612080017_purchase_receipt_permission_transition.sql` — pending on the connected project; allows operators with `purchasing.receive` to complete valid receipt-driven purchase-order status transitions without granting `purchasing.manage`.
+21. `202612080017_purchase_receipt_permission_transition.sql`
 
 For a **new empty project only**, apply all 21 files exactly once in the order above. On the existing connected project, apply only migration 017 after reviewing it and verifying that migrations 001–016 are already recorded. Verify the migration history and table/RLS counts before continuing.
 
-The schema covers tenant organizations and memberships, inventory/purchasing ledgers, cloud snapshots, automation runs/tasks/approvals/executions/reconciliation, server-side plan limits and usage, seat reservations, feature entitlements, the command-centre summary, individual member permission overrides, audit history and hardened privileged RPCs. All 27 public tables have RLS enabled. The connected project explicitly grants Data API access to the 21 application tables that require it; internal quota, usage and permission-control tables remain ungranted to browser roles, and anon has no public-table grants. This matters because Supabase changed new-project Data API exposure defaults in October 2026. The 21 migration files are the source of truth; 20 are applied to the connected project and migration 017 remains pending. Review their SQL before applying them to any other environment.
+The schema covers tenant organizations and memberships, inventory/purchasing ledgers, cloud snapshots, automation runs/tasks/approvals/executions/reconciliation, server-side plan limits and usage, seat reservations, feature entitlements, the command-centre summary, individual member permission overrides, audit history and hardened privileged RPCs. All 27 public tables have RLS enabled. The connected project explicitly grants Data API access to the 21 application tables that require it; internal quota, usage and permission-control tables remain ungranted to browser roles, and anon has no public-table grants. This matters because Supabase changed new-project Data API exposure defaults in October 2026. The 21 migration files are the source of truth and are applied to the connected project. Review their SQL before applying them to any other environment.
 
 ## 3. Configure local client connection
 
