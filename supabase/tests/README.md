@@ -25,8 +25,8 @@ Create one warehouse, supplier, product, purchase order and automation task in e
 | A operator | Call apply_stock_movement() in Organization A | Allow; balance and ledger update atomically |
 | A operator | Insert movement referencing Organization B product | Deny |
 | A operator | Insert receipt row directly | Deny (must use RPC) |
-| A operator | Call receive_purchase_order_line() for an approved Organization A line | Allow; only accepted units enter stock |
-| A operator without `purchasing.manage` | Complete receipt of an approved Organization A order with `purchasing.receive` | Allow; receipt-driven status transition uses receiving permission only |
+| A operator with `purchasing.receive` and `inventory.manage` | Call receive_purchase_order_line() for an approved Organization A line | Allow; only accepted units enter stock atomically |
+| A operator without `purchasing.manage`, but with `purchasing.receive` and `inventory.manage` | Complete receipt of an approved Organization A order | Allow; receipt-driven order-status transition uses receiving permission, while stock posting uses inventory permission |\n| A operator with `purchasing.receive` but without `inventory.manage` | Call the full receive_purchase_order_line() RPC for a receipt with accepted units | Deny at apply_stock_movement(); no receipt or stock change may persist |
 | A operator | Insert receipt referencing Organization B purchase line | Deny |
 | A member | Read Organization A activity events | Allow |
 | A member | Update/delete activity event | Deny |
@@ -34,7 +34,7 @@ Create one warehouse, supplier, product, purchase order and automation task in e
 
 ## Integrity assertions
 
-- An operator with `purchasing.receive` but without `purchasing.manage` can complete an approved purchase-order receipt; the receipt-driven status transition must not require order-edit permission.
+- An operator with `purchasing.receive` but without `purchasing.manage` can pass the receipt-driven purchase-order status transition. The complete receive RPC also posts accepted units through `apply_stock_movement()`, which separately requires `inventory.manage`; therefore full receipt requires both permissions under the current design.
 - A purchase order must not increase on-hand stock.
 - A purchase order cannot be received before manager approval.
 - Only accepted receipt quantity increases on-hand stock, atomically with the receipt and movement ledger.
