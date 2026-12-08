@@ -1350,39 +1350,42 @@ function renderCommandIntelligence(){
  const list=document.getElementById("commandDecisionList"),count=document.getElementById("commandSignalCount"),basis=document.getElementById("commandSignalBasis");
  if(!list||!count)return;
  const signals=[];
- state.products.forEach(p=>{const c=calc(p);if(c.status==="critical")signals.push({rank:0,id:p.id,name:p.name,title:"Riesgo de rotura",detail:"Cobertura "+num(c.cover)+" días frente a "+num(p.lead,0)+" días de suministro.",action:"Revisar compra",view:"buy"});else if(c.status==="reorder")signals.push({rank:1,id:p.id,name:p.name,title:"Punto de pedido alcanzado",detail:"Stock y entradas: "+num(p.stock+(p.incoming||0),0)+" uds. · umbral "+num(c.point,0)+".",action:"Preparar compra",view:"buy"});else if(c.status==="excess")signals.push({rank:2,id:p.id,name:p.name,title:"Capital inmovilizado",detail:num(c.cover)+" días de cobertura · "+money(p.stock*p.cost)+" a coste.",action:"Analizar capital",view:"insights"})});
- state.suppliers.forEach(s=>{const late=Number(s.orders)>0?Number(s.late)/Number(s.orders):0;if(Number(s.reliability)<85||late>=.2)signals.push({rank:1,name:s.name,title:"Fiabilidad de suministro a revisar",detail:num(s.reliability,0)+"% de fiabilidad declarada · "+num(s.late,0)+" retrasos.",action:"Ver proveedor",view:"suppliers",target:s.name})});
+ state.products.forEach(p=>{const c=calc(p);if(c.status==="critical")signals.push({rank:0,id:p.id,name:p.name,title:"Riesgo de rotura",detail:"Cobertura "+num(c.cover)+" días frente a "+num(p.lead,0)+" días de suministro.",action:"Revisar compra",view:"buy",impactScore:Math.max(0,Math.min(20,(Number(p.lead)||0)-(Number(c.cover)||0)))});else if(c.status==="reorder")signals.push({rank:1,id:p.id,name:p.name,title:"Punto de pedido alcanzado",detail:"Stock y entradas: "+num(p.stock+(p.incoming||0),0)+" uds. · umbral "+num(c.point,0)+".",action:"Preparar compra",view:"buy"});else if(c.status==="excess")signals.push({rank:2,id:p.id,name:p.name,title:"Capital inmovilizado",detail:num(c.cover)+" días de cobertura · "+money(p.stock*p.cost)+" a coste.",action:"Analizar capital",view:"insights"})});
+ state.suppliers.forEach(s=>{const late=Number(s.orders)>0?Number(s.late)/Number(s.orders):0;if(Number(s.reliability)<85||late>=.2)signals.push({rank:1,impactScore:Math.max(0,Math.min(20,85-(Number(s.reliability)||0))),name:s.name,title:"Fiabilidad de suministro a revisar",detail:num(s.reliability,0)+"% de fiabilidad declarada · "+num(s.late,0)+" retrasos.",action:"Ver proveedor",view:"suppliers",target:s.name})});
  // Group overdue purchase-order lines by order reference: one business decision per order, not one alert per SKU line.
  const overdueByOrder=new Map();
  (state.purchaseOrders||[]).forEach(o=>{
   const outstanding=orderOutstanding(o),due=String(o.expectedDate||"");
-  if(outstanding<=0||!due||due>=isoToday())return;
+  if(outstanding<=0||!validISODate(due)||due>=isoToday())return;
   const key=String(o.orderRef||o.id||"").trim();if(!key)return;
   const current=overdueByOrder.get(key)||{orderRef:key,supplier:o.supplier||"Proveedor sin identificar",dueDate:due,units:0,lines:0};
   current.units+=outstanding;current.lines++;if(due<current.dueDate)current.dueDate=due;overdueByOrder.set(key,current);
  });
- overdueByOrder.forEach(o=>signals.push({rank:1,orderRef:o.orderRef,name:o.orderRef,title:"Entrega de compra atrasada",detail:o.supplier+" · "+num(o.units,0)+" unidades pendientes en "+o.lines+" líneas · fecha prometida "+o.dueDate+".",action:"Gestionar pedido",view:"orders"}));
+ overdueByOrder.forEach(o=>signals.push({rank:1,dueDate:o.dueDate,impactScore:Math.min(20,o.units/10),orderRef:o.orderRef,name:o.orderRef,title:"Entrega de compra atrasada",detail:o.supplier+" · "+num(o.units,0)+" unidades pendientes en "+o.lines+" líneas · fecha prometida "+o.dueDate+".",action:"Gestionar pedido",view:"orders"}));
  // Service operations share the same decision queue, but keep their own record identifiers for precise deep links.
  const serviceToday=isoToday(),serviceHorizon=new Date(serviceToday+"T12:00:00");serviceHorizon.setDate(serviceHorizon.getDate()+3);const serviceHorizonDay=serviceHorizon.getFullYear()+"-"+String(serviceHorizon.getMonth()+1).padStart(2,"0")+"-"+String(serviceHorizon.getDate()).padStart(2,"0");
  (state.serviceTasks||[]).forEach(t=>{
   const project=(state.serviceEngagements||[]).find(p=>String(p.id)===String(t.projectId));
-  if(t.status==="Hecha"||(project&&["Completado","Cancelado"].includes(project.status))||!t.dueDate||t.dueDate>=serviceToday)return;
-  signals.push({rank:t.priority==="Urgente"?0:1,serviceTaskId:String(t.id),name:t.title||"Tarea",title:"Tarea de servicio vencida",detail:(t.projectTitle||project?.title||"Proyecto")+" · "+(t.customerName||project?.customerName||"Cliente")+" · vencía "+t.dueDate+(t.owner?" · responsable "+t.owner:"")+".",action:"Abrir tarea",view:"serviceops"});
+  if(t.status==="Hecha"||(project&&["Completado","Cancelado"].includes(project.status))||!validISODate(t.dueDate)||t.dueDate>=serviceToday)return;
+  signals.push({rank:t.priority==="Urgente"?0:1,dueDate:t.dueDate,serviceTaskId:String(t.id),name:t.title||"Tarea",title:"Tarea de servicio vencida",detail:(t.projectTitle||project?.title||"Proyecto")+" · "+(t.customerName||project?.customerName||"Cliente")+" · vencía "+t.dueDate+(t.owner?" · responsable "+t.owner:"")+".",action:"Abrir tarea",view:"serviceops"});
  });
  (state.serviceEngagements||[]).forEach(p=>{
-  if(["Completado","Cancelado"].includes(p.status)||!p.dueDate||p.dueDate>serviceHorizonDay)return;
+  if(["Completado","Cancelado"].includes(p.status)||!validISODate(p.dueDate)||p.dueDate>serviceHorizonDay)return;
   const overdue=p.dueDate<serviceToday;
-  signals.push({rank:overdue?1:2,serviceProjectId:String(p.id),name:p.title||"Proyecto",title:overdue?"Hito de proyecto vencido":"Próximo hito de proyecto",detail:(p.customerName||"Cliente")+" · entrega "+p.dueDate+(p.owner?" · responsable "+p.owner:"")+".",action:"Abrir proyecto",view:"serviceops"});
+  signals.push({rank:overdue?1:2,dueDate:p.dueDate,serviceProjectId:String(p.id),name:p.title||"Proyecto",title:overdue?"Hito de proyecto vencido":"Próximo hito de proyecto",detail:(p.customerName||"Cliente")+" · entrega "+p.dueDate+(p.owner?" · responsable "+p.owner:"")+".",action:"Abrir proyecto",view:"serviceops"});
  });
  (state.serviceInvoices||[]).forEach(inv=>{
-  if(inv.status==="Anulada"||!inv.dueDate||inv.dueDate>serviceHorizonDay)return;
+  if(inv.status==="Anulada"||!validISODate(inv.dueDate)||inv.dueDate>serviceHorizonDay)return;
   const movements=(state.cashMovements||[]).filter(m=>m.linkedType==="service_invoice"&&String(m.linkedId)===String(inv.id));
   const paid=movements.filter(m=>m.status==="Confirmado").reduce((n,m)=>n+Math.max(0,Number(m.amount)||0),0),pending=movements.filter(m=>m.status==="Pendiente").reduce((n,m)=>n+Math.max(0,Number(m.amount)||0),0),outstanding=Math.max(0,Number(inv.amount||0)-paid);
   if(outstanding<=.005)return;
   const overdue=inv.dueDate<serviceToday;
-  signals.push({rank:overdue?1:2,serviceInvoiceId:String(inv.id),name:inv.invoiceNumber||"Factura",title:overdue?"Factura de servicio vencida":"Cobro de servicio próximo",detail:(inv.projectTitle||"Proyecto")+" · "+(inv.customerName||"Cliente")+" · saldo "+money(outstanding)+(pending>0?" · "+money(pending)+" reservado":"")+" · vence "+inv.dueDate+".",action:"Abrir factura",view:"serviceops"});
+  signals.push({rank:overdue?1:2,dueDate:inv.dueDate,impactScore:Math.min(20,Math.log10(Math.max(0,Number(inv.amount)||0)+1)*5),serviceInvoiceId:String(inv.id),name:inv.invoiceNumber||"Factura",title:overdue?"Factura de servicio vencida":"Cobro de servicio próximo",detail:(inv.projectTitle||"Proyecto")+" · "+(inv.customerName||"Cliente")+" · saldo "+money(outstanding)+(pending>0?" · "+money(pending)+" reservado":"")+" · vence "+inv.dueDate+".",action:"Abrir factura",view:"serviceops"});
  });
- signals.sort((a,b)=>a.rank-b.rank);count.textContent=String(signals.length).padStart(2,"0");basis.textContent=state.salesHistory&&state.salesHistory.length?"Demanda observada · operaciones del workspace":"Reglas explicables · operaciones del workspace";
+ const todayMs=Date.parse(serviceToday+"T00:00:00Z");
+ const validISODate=value=>{const date=String(value||"");if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return false;const ms=Date.parse(date+"T00:00:00Z");return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===date};
+ signals.forEach(signal=>{const due=validISODate(signal.dueDate)?Date.parse(signal.dueDate+"T00:00:00Z"):NaN,days=Number.isFinite(due)?Math.floor((todayMs-due)/86400000):0,base=signal.rank===0?300:signal.rank===1?200:100,age=Math.min(60,Math.max(0,days))*1.25,proximity=signal.rank===2?Math.max(0,3+days)*4:0;signal.priorityScore=base+age+proximity+Math.max(0,Number(signal.impactScore)||0)});
+ signals.sort((a,b)=>b.priorityScore-a.priorityScore||String(a.dueDate||"9999-12-31").localeCompare(String(b.dueDate||"9999-12-31"))||String(a.title).localeCompare(String(b.title))||String(a.name).localeCompare(String(b.name)));count.textContent=String(signals.length).padStart(2,"0");const sourceLabel=state.salesHistory&&state.salesHistory.length?"Demanda observada":"Reglas explicables";basis.textContent=sourceLabel+" · mostrando "+Math.min(4,signals.length)+" de "+signals.length+" señales";
  list.innerHTML=signals.length?signals.slice(0,4).map((x,i)=>{const target=x.id!==undefined?'data-ai-product="'+x.id+'"':x.orderRef?'data-ai-order="'+escapeHTML(x.orderRef)+'"':x.serviceTaskId?'data-ai-service-task="'+escapeHTML(x.serviceTaskId)+'"':x.serviceProjectId?'data-ai-service-project="'+escapeHTML(x.serviceProjectId)+'"':x.serviceInvoiceId?'data-ai-service-invoice="'+escapeHTML(x.serviceInvoiceId)+'"':'data-ai-supplier="'+escapeHTML(x.target||"")+'"';return '<div class="command-item" data-severity="'+(x.rank===0?"critical":x.rank===1?"warning":"normal")+'"><span class="command-index">0'+(i+1)+'</span><div class="command-copy"><b>'+escapeHTML(x.title)+' · '+escapeHTML(x.name)+'</b><small>'+escapeHTML(x.detail)+'</small></div><button class="btn small ghost" '+target+' data-ai-view="'+x.view+'">'+x.action+' ↗</button></div>'}).join(""):'<div class="empty">No hay señales prioritarias. Con los datos actuales no se han detectado riesgos operativos.</div>';
 }
 function renderSupplyPulse(){
