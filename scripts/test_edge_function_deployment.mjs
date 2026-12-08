@@ -43,7 +43,7 @@ assert.doesNotMatch(browserClient, /SUPABASE_SERVICE_ROLE_KEY|service_role/i, "s
 assert.equal(migrations.length, 21, "the connected project and repository baseline currently contain 21 migrations");
 assert.match(deployment, /27 public tables, all with RLS enabled/i);
 assert.match(deployment, /26 active SECURITY DEFINER functions/i);
-assert.match(securityBaseline, /select plan\(11\)/);
+assert.match(securityBaseline, /select plan\(14\)/);
 assert.match(securityBaseline, /has_function_privilege\('anon'/);
 assert.match(securityBaseline, /has_function_privilege\('authenticated'/);
 assert.match(securityBaseline, /RLS is enabled on every public base table/);
