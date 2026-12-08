@@ -185,7 +185,7 @@ state.purchaseOrders = [
 context.renderCommandIntelligence();
 assert.equal(commandNodes.commandSignalCount.textContent,"02","command centre should include one stock signal and one grouped overdue purchase order");
 assert.equal((commandNodes.commandDecisionList.innerHTML.match(/Entrega de compra atrasada/g)||[]).length,1,"multiple overdue lines from one purchase order must produce one decision");
-assert.ok(commandNodes.commandDecisionList.innerHTML.includes("7.0 unidades pendientes en 2 líneas"),"overdue order signal should aggregate outstanding units across lines");
+assert.ok(commandNodes.commandDecisionList.innerHTML.includes("7 unidades pendientes en 2 líneas"),"overdue order signal should aggregate outstanding units across lines");
 assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-order="PO-LATE-1"'),"overdue order action should carry its order reference for direct navigation");
 assert.ok(html.includes('else if(action.dataset.aiOrder){showView("orders")'),"command centre overdue-order action should open the purchasing workspace");
 console.log("STOCKPULSE command centre tests passed: overdue purchase orders are grouped and directly actionable.");
