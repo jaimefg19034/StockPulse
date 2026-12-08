@@ -9,7 +9,7 @@ This runbook describes the current connected environment and the steps remaining
 - 20 ordered migrations applied and recorded.
 - 27 public tables, all with RLS enabled; 107 policies, including 52 restrictive member-permission policies.
 - Explicit Data API grants: `authenticated` has the intended privileges on 21 application tables; six internal quota/usage/permission-reservation tables have no direct browser grants; `anon` has no grants on public tables.
-- 26 active SECURITY DEFINER functions have the pinned search path `pg_catalog, public, auth, pg_temp`.
+- 26 active SECURITY DEFINER functions have the pinned search path `pg_catalog, public, auth, pg_temp`; none are executable by `anon`, 19 application RPCs are executable by `authenticated` with internal authorization checks, and seven remain service-role/trigger-only.
 - Member permission controls and permission audit reader are installed.
 - The database is intentionally empty of customer organizations, users, inventory, subscriptions and activity. It contains only four plan-limit seed rows.
 - No Edge Functions are deployed, no provider secrets are configured, no Stripe payments have been processed and no Resend emails have been sent.
