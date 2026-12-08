@@ -178,6 +178,8 @@ console.log("STOCKPULSE integration tests passed: treasury links to sales, suppl
 assert.ok(serviceSource.includes('data-overview-invoice="')&&serviceSource.includes('data-overview-task="'),"service overview must expose distinct task and invoice deep-link attributes");
 assert.ok(serviceSource.includes('input.dispatchEvent(new Event("input",{bubbles:true}))'),"service overview deep links must apply their search filter before navigating");
 assert.ok(serviceSource.includes('navButton.click()'),"service overview deep links must navigate into the service workspace");
+assert.ok(serviceSource.includes('data-overview-task="'+esc(x.taskId)), "service overview task actions must target the unique task ID, not a potentially duplicated title");
+assert.ok(serviceSource.includes('String(t.id||"")'),"service task search must support exact record-ID navigation");
 assert.ok(serviceSource.includes("includes(taskQuery))).sort"),"service task search must filter the target task by title and related context");
 assert.ok(serviceSource.includes('name:"blockedReason",label:"Motivo del bloqueo (obligatorio si está bloqueada)"'),"blocked tasks must capture a clear reason");
 assert.ok(serviceSource.includes('d.status==="Bloqueada"&&blockedReason.length<3'),"blocked tasks must not be saved without a meaningful reason");
