@@ -67,11 +67,47 @@ async function refreshCloudTasks(){
 async function setCloudTaskStatus(id,status){if(!["approved","dismissed"].includes(status))throw Error("Invalid task status");const {data,error}=await client.rpc("decide_automation_task",{_organization_id:activeOrg.id,_task_id:id,_decision:status,_reason:null});if(error)throw error;if(!data?.ok)throw Error(data?.error||"No se pudo registrar la decisión");await refreshCloudTasks();await refreshAutomationAudit()}
 async function refreshAutomationAudit(){
  const box=$("saasAutomationAudit");if(!box||!activeOrg)return;
- const types=["automation_task_approved","automation_task_dismissed","automation_action_succeeded","automation_action_failed","automation_action_unknown"];
+ const types=["automation_task_approved","automation_task_dismissed","automation_action_succeeded","automation_action_failed","automation_action_unknown","automation_execution_reconciled_sent","automation_execution_reconciled_not_sent"];
  const {data,error}=await client.from("activity_events").select("event_type,summary,created_at,metadata").eq("organization_id",activeOrg.id).in("event_type",types).order("created_at",{ascending:false}).limit(12);
  if(error){box.innerHTML='<div class="saas-empty">No se pudo cargar la auditoría: '+safe(error.message)+'</div>';return}
- const labels={automation_task_approved:"Aprobación",automation_task_dismissed:"Recomendación descartada",automation_action_succeeded:"Acción completada",automation_action_failed:"Acción fallida",automation_action_unknown:"Resultado por confirmar"};
- box.innerHTML=(data||[]).map(e=>'<div class="saas-list-item"><div style="min-width:0;flex:1"><b>'+safe(labels[e.event_type]||e.event_type)+'</b><small>'+safe(e.summary||"")+'</small></div><small>'+new Date(e.created_at).toLocaleString("es-ES")+'</small></div>').join("")||'<div class="saas-empty">Todavía no hay decisiones ni ejecuciones registradas.</div>';
+ const labels={automation_task_approved:"Aprobación",automation_task_dismissed:"Recomendación descartada",automation_action_succeeded:"Acción completada",automation_action_failed:"Acción fallida",automation_action_unknown:"Resultado por confirmar",automation_execution_reconciled_sent:"Envío reconciliado",automation_execution_reconciled_not_sent:"No envío reconciliado"};
+ const events=(data||[]).map(e=>'<div class="saas-list-item"><div style="min-width:0;flex:1"><b>'+safe(labels[e.event_type]||e.event_type)+'</b><small>'+safe(e.summary||"")+'</small></div><small>'+new Date(e.created_at).toLocaleString("es-ES")+'</small></div>').join("");
+ let reconciliation="";
+ if(["owner","admin","manager"].includes(role)){
+  const {data:executions,error:executionError}=await client.from("automation_action_executions").select("id,task_id,action_type,status,started_at,provider_reference,error_summary").eq("organization_id",activeOrg.id).in("status",["claimed","unknown"]).order("started_at",{ascending:false}).limit(20);
+  if(executionError){
+   reconciliation='<div class="saas-note">La consola de reconciliación estará disponible cuando se aplique la migración 202612080003 en Supabase.</div>';
+  }else if((executions||[]).length){
+   reconciliation='<div class="panelhead" style="margin-top:16px"><div><span class="future-kicker">05D / EXECUTION RECOVERY</span><h3>Ejecuciones que requieren revisión</h3><div class="sub">No se reenvía nada desde esta consola. Comprueba el resultado en el proveedor antes de registrar una conclusión.</div></div></div>'+
+   (executions||[]).map(x=>{
+    const canResolve=["owner","admin"].includes(role);
+    return '<div class="saas-list-item"><div style="min-width:0;flex:1"><b>Correo a proveedor · '+safe(x.status==="unknown"?"Resultado desconocido":"Ejecución interrumpida")+'</b><small>Task '+safe(x.task_id.slice(0,8))+' · '+new Date(x.started_at).toLocaleString("es-ES")+'</small><small>'+safe(x.error_summary||"Sin detalle de error")+(x.provider_reference?" · Ref. "+safe(x.provider_reference):"")+'</small></div><div class="saas-row" style="flex:0 0 auto">'+(canResolve?'<button class="btn small primary" data-execution-reconcile-sent="'+safe(x.id)+'">Confirmar enviado</button><button class="btn small ghost" data-execution-reconcile-not-sent="'+safe(x.id)+'">Confirmar no enviado</button>':'<span class="saas-status warn">Requiere owner/admin</span>')+'</div></div>';
+   }).join("");
+  }else{
+   reconciliation='<div class="saas-note">No hay ejecuciones ambiguas pendientes de reconciliación.</div>';
+  }
+ }
+ box.innerHTML=(events||'<div class="saas-empty">Todavía no hay decisiones ni ejecuciones registradas.</div>')+reconciliation;
+}
+async function reconcileCloudExecution(id,outcome){
+ if(!["owner","admin"].includes(role))throw Error("Solo owner o admin pueden reconciliar ejecuciones.");
+ const evidence=prompt("Describe la evidencia comprobada en el panel del proveedor (mínimo 20 caracteres):");
+ if(evidence===null)return;
+ if(evidence.trim().length<20)throw Error("La evidencia debe tener al menos 20 caracteres.");
+ let providerReference=null;
+ if(outcome==="confirmed_sent"){
+  providerReference=prompt("Introduce la referencia del mensaje en el proveedor:");
+  if(providerReference===null)return;
+  if(!providerReference.trim())throw Error("La referencia del proveedor es obligatoria para confirmar un envío.");
+ }
+ const {data,error}=await client.rpc("reconcile_automation_action_execution",{
+  _organization_id:activeOrg.id,_execution_id:id,_outcome:outcome,
+  _evidence:evidence.trim(),_provider_reference:providerReference?.trim()||null
+ });
+ if(error)throw error;
+ if(!data?.ok)throw Error(data?.error||"No se pudo registrar la reconciliación.");
+ await refreshCloudTasks();
+ await refreshAutomationAudit();
 }
 async function runCloudAutomations(){if(!active())throw Error("Inicia sesión y selecciona una organización.");const {data,error}=await client.functions.invoke("run-automations",{body:{organization_id:activeOrg.id}});if(error)throw error;if(data?.error)throw Error(data.error);await refreshCloudTasks();await refreshAutomationAudit();note("saasSyncNote","Análisis cloud completado. "+((data?.summary||[])[0]?.created??0)+" tareas nuevas.");}
 async function sendCloudTaskEmail(id){const subjectInput=prompt("Asunto del correo al proveedor (deja vacío para usar el borrador):");if(subjectInput===null)return;const bodyInput=prompt("Texto del correo (deja vacío para usar el borrador):");if(bodyInput===null)return;const {data,error}=await client.functions.invoke("send-supplier-email",{body:{organization_id:activeOrg.id,task_id:id,subject:subjectInput||undefined,text:bodyInput||undefined}});if(error)throw error;if(data?.error)throw Error(data.error);await refreshCloudTasks();await refreshAutomationAudit()}
