@@ -3,7 +3,7 @@
 const number = value => Number.isFinite(Number(value)) ? Number(value) : 0;
 const validDay = value => {
   const day = String(value || "").slice(0, 10);
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)) return null;
+  if (day.length !== 10 || day[4] !== "-" || day[7] !== "-") return null;
   const date = new Date(day + "T00:00:00.000Z");
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day ? day : null;
 };
