@@ -1,4 +1,5 @@
 name: STOCKPULSE quality gate
+# Central automation execution engine is type-checked and regression-tested here.
 
 on:
   push:
