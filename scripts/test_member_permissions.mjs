@@ -43,8 +43,12 @@ assert.match(receiptPermissionFix,/set search_path = pg_catalog, public, auth, p
 // The trigger transition is only one part of the end-to-end receipt path.
 // The receipt RPC creates the stock movement through apply_stock_movement(),
 // whose separate inventory.manage check remains an intentional boundary.
-const receiveRpc = enforcement.match(/create or replace function public\\.receive_purchase_order_line\\([\\s\\S]*?\\$\\$;/)?.[0] || "";
-const stockMovementRpc = enforcement.match(/create or replace function public\\.apply_stock_movement\\([\\s\\S]*?\\$\\$;/)?.[0] || "";
+const receiveStart = enforcement.indexOf("create or replace function public.receive_purchase_order_line(");
+const receiveEnd = enforcement.indexOf("$;", receiveStart);
+const receiveRpc = receiveStart >= 0 && receiveEnd >= 0 ? enforcement.slice(receiveStart, receiveEnd + 3) : "";
+const movementStart = enforcement.indexOf("create or replace function public.apply_stock_movement(");
+const movementEnd = enforcement.indexOf("$;", movementStart);
+const stockMovementRpc = movementStart >= 0 && movementEnd >= 0 ? enforcement.slice(movementStart, movementEnd + 3) : "";
 assert.ok(receiveRpc.includes("has_org_permission(_organization_id,'purchasing.receive')"), "receipt RPC must require purchasing.receive");
 assert.ok(receiveRpc.includes("perform public.apply_stock_movement("), "accepted receipt units must use the stock-movement ledger");
 assert.ok(stockMovementRpc.includes("has_org_permission(_organization_id,'inventory.manage')"), "stock movement must retain inventory.manage authorization");
