@@ -352,3 +352,10 @@
 - [ ] Ejecutar CI y Deno type-check; revisar resultados antes de integrar.
 - [ ] QA manual con snapshots reales anonimizados, zona horaria, facturas con notas de crédito/ajustes y cambio de organización.
 - [ ] Diseñar la ejecución real de acciones aprobadas como un flujo separado, idempotente y auditable; la aprobación actual no ejecuta acciones.
+
+
+- [x] Conectar las tres nuevas reglas también al centro de automatizaciones local, con interruptores visibles en el catálogo existente: tareas de servicio vencidas, hitos de proyecto y facturas por cobrar.
+- [x] Añadir señales locales con contexto de cliente, proyecto, responsable y fecha, sin modificar los registros de origen.
+- [x] Contabilizar proyectos, tareas y facturas de servicios dentro del total de registros analizados.
+- [x] Ampliar el quality gate estático para exigir la presencia de las reglas locales y cloud de servicios.
+- [ ] Verificar en navegador que los interruptores se guardan, que el escaneo local respeta los tres controles y que la subida de snapshot transmite los mismos ajustes al motor cloud.
