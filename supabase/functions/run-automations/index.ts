@@ -30,7 +30,7 @@ Deno.serve(async req=>{
    const auth=createClient(url,anon,{global:{headers:{Authorization:"Bearer "+token}}});const {data:{user},error:authError}=await auth.auth.getUser();if(authError||!user)throw new Error("Invalid session");actorId=user.id;
    const orgId=String(body.organization_id||"");if(!orgId)throw new Error("Organization is required");
    const {data:membership,error:memberError}=await db.from("organization_members").select("role").eq("organization_id",orgId).eq("user_id",user.id).maybeSingle();
-   if(memberError)throw memberError;if(!membership||!["owner","admin","manager","operator"].includes(membership.role))throw new Error("Insufficient organization permissions");
+   if(memberError)throw memberError;if(!membership||!["owner","admin","manager","operator"].includes(membership.role))throw new Error("Insufficient organization permissions");const {data:canRun,error:permissionError}=await db.rpc("has_org_permission_for_user",{_organization_id:orgId,_user_id:user.id,_permission:"automation.run"});if(permissionError)throw permissionError;if(!canRun)throw new Error("Your member permissions do not allow running automations");
    orgIds=[orgId];
   }
   const summary:any[]=[];const now=new Date(),day=now.toISOString().slice(0,10);
