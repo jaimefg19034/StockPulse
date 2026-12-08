@@ -78,8 +78,7 @@ begin
   select * into v_reservation from public.organization_member_seat_reservations
   where organization_id = _organization_id and email = v_email;
   if found then
-    return jsonb_build_object('ok', true, 'already_reserved', true,
-      'reservation_id', v_reservation.id, 'members_limit', v_limit);
+    raise exception 'An invitation for this email is already in progress';
   end if;
 
   select count(*)::integer into v_member_count from public.organization_members
