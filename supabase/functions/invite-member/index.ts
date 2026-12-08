@@ -76,8 +76,11 @@ Deno.serve(async req=>{
   const {error:releaseError}=await admin.rpc("release_organization_member_seat",{
    _organization_id:organizationId,_reservation_id:reservationId
   });
-  if(releaseError)throw releaseError;
-  reservationId=null;
+  if(releaseError){
+   // A cleanup failure must not turn a successfully-created membership into a
+   // reported invitation failure; the reservation expires after 30 minutes.
+   console.error("Could not release invitation seat reservation",releaseError);
+  }else reservationId=null;
 
   await admin.from("activity_events").insert({
    organization_id:organizationId,actor_id:user.id,event_type:"member_invited",
