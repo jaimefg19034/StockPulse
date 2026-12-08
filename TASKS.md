@@ -450,7 +450,7 @@
 - [x] Integrar el editor de permisos individuales y el historial de cambios en Team & Permissions; los cambios se guardan mediante RPC y no con escrituras directas desde el navegador.
 - [x] Añadir RPC de lectura del historial de permisos limitado a owner/admin, con email de actor y miembro afectado.
 - [x] Corregir la firma real de `create_organization(text,text,text)` en el hardening de search_path y mantener sincronizada la migración fuente en GitHub.
-- [x] Endurecer el search_path de las 25 funciones SECURITY DEFINER activas a `pg_catalog, public, auth, pg_temp`.
+- [x] Endurecer el search_path de las 26 funciones SECURITY DEFINER activas a `pg_catalog, public, auth, pg_temp`.
 - [x] Añadir índices para las 23 claves foráneas que carecían de cobertura; el linter de rendimiento ya no reporta foreign keys sin índice.
 - [x] Ejecutar pruebas transaccionales con fixtures sintéticos revertidos: viewer solo ve su organización; viewer no puede escribir inventario; operator con `inventory.manage` revocado no puede modificar productos ni llamar a `apply_stock_movement`; viewer no puede leer el historial de permisos; y un admin no puede elevar un viewer por encima del techo de su rol.
 - [x] Confirmar que no quedan usuarios, organizaciones, productos ni fixtures de prueba persistidos; solo los cuatro registros del catálogo de límites de plan.
