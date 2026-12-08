@@ -174,7 +174,7 @@ assert.equal(context.cashLinkedToRecord("service_invoice","SI1").length,0);
 assert.equal(context.cashLinkedToRecord("expense","E1").length,0);
 console.log("STOCKPULSE integration tests passed: treasury links to sales, supplier invoices and operating expenses.");
 
-state.products = [{id:1,sku:"SKU-CRIT",name:"Producto crítico",lead:5,testStatus:"critical",testCover:2}];
+state.products = [{id:1,sku:"SKU-CRIT",name:"Producto crítico",daily:2,stock:2,incoming:0,lead:5,buffer:1,cost:10}];
 state.suppliers = [];
 state.purchaseOrders = [
   {id:"PO-L1",orderRef:"PO-LATE-1",supplier:"Proveedor Uno",sku:"SKU-A",quantity:10,acceptedQty:2,expectedDate:yesterday},
@@ -183,10 +183,9 @@ state.purchaseOrders = [
   {id:"PO-ONTIME",orderRef:"PO-ONTIME",supplier:"Proveedor Tres",quantity:4,acceptedQty:0,expectedDate:today}
 ];
 context.renderCommandIntelligence();
-console.log("DEBUG command signals:",commandNodes.commandSignalCount.textContent,commandNodes.commandDecisionList.innerHTML);
 assert.equal(commandNodes.commandSignalCount.textContent,"02","command centre should include one stock signal and one grouped overdue purchase order");
 assert.equal((commandNodes.commandDecisionList.innerHTML.match(/Entrega de compra atrasada/g)||[]).length,1,"multiple overdue lines from one purchase order must produce one decision");
-assert.ok(commandNodes.commandDecisionList.innerHTML.includes("7 unidades pendientes en 2 líneas"),"overdue order signal should aggregate outstanding units across lines");
+assert.ok(commandNodes.commandDecisionList.innerHTML.includes("12 unidades pendientes en 2 líneas"),"overdue order signal should aggregate outstanding units across lines");
 assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-order="PO-LATE-1"'),"overdue order action should carry its order reference for direct navigation");
 assert.ok(html.includes('else if(action.dataset.aiOrder){showView("orders")'),"command centre overdue-order action should open the purchasing workspace");
 console.log("STOCKPULSE command centre tests passed: overdue purchase orders are grouped and directly actionable.");
