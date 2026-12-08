@@ -452,11 +452,11 @@
 - [x] Corregir la firma real de `create_organization(text,text,text)` en el hardening de search_path y mantener sincronizada la migración fuente en GitHub.
 - [x] Endurecer el search_path de las 25 funciones SECURITY DEFINER activas a `pg_catalog, public, auth, pg_temp`.
 - [x] Añadir índices para las 23 claves foráneas que carecían de cobertura; el linter de rendimiento ya no reporta foreign keys sin índice.
-- [x] Ejecutar pruebas transaccionales con fixtures sintéticos revertidos: viewer solo ve su organización, viewer no tiene escritura de inventario y un operator cuyo permiso se revoca no puede llamar a `apply_stock_movement`.
+- [x] Ejecutar pruebas transaccionales con fixtures sintéticos revertidos: viewer solo ve su organización; viewer no puede escribir inventario; operator con `inventory.manage` revocado no puede modificar productos ni llamar a `apply_stock_movement`; viewer no puede leer el historial de permisos; y un admin no puede elevar un viewer por encima del techo de su rol.
 - [x] Confirmar que no quedan usuarios, organizaciones, productos ni fixtures de prueba persistidos; solo los cuatro registros del catálogo de límites de plan.
 - [ ] Ejecutar pruebas completas con usuarios Auth reales de prueba para owner/admin/manager/operator/viewer en dos organizaciones y verificar todas las rutas de escritura, invitaciones y aprobaciones.
 - [ ] Ejecutar pruebas de concurrencia de cuotas, reservas de asiento, decisiones y claims contra la base real.
 - [ ] Configurar `APP_BASE_URL` con el origen definitivo del frontend y los secretos necesarios antes de desplegar Edge Functions.
 - [ ] Desplegar y probar Edge Functions con proveedores sandbox; no se han enviado emails ni iniciado cobros reales.
 - [ ] Revisar los 18 avisos del linter por funciones SECURITY DEFINER ejecutables por authenticated: son RPCs intencionadamente expuestos y protegidos por comprobaciones internas, pero deben revisarse individualmente antes de producción.
-- [ ] Ejecutar CI de GitHub sobre el HEAD final después de incorporar las migraciones 010–015 y la interfaz de permisos.
+- [x] Ejecutar CI de GitHub sobre el HEAD final después de incorporar las migraciones 010–016 y la interfaz de permisos. CI #511 pasó: https://github.com/jaimefg19034/StockPulse/actions/runs/48146320415 (static-quality, 26 funciones SECURITY DEFINER auditadas, regresión de permisos, Deno type-check y React build).
