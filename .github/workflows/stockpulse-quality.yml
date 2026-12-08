@@ -15,6 +15,9 @@ on:
       - "scripts/test_plan_feature_entitlements.mjs"
       - "scripts/test_command_center_summary.mjs"
       - "scripts/test_member_permissions.mjs"
+      - "scripts/test_edge_function_deployment.mjs"
+      - "docs/STOCKPULSE_SUPABASE_DEPLOYMENT.md"
+      - "README.md"
       - "supabase/**"
       - ".github/workflows/stockpulse-quality.yml"
   pull_request:
@@ -85,6 +88,8 @@ jobs:
         run: node scripts/test_command_center_summary.mjs
       - name: Run granular member permission regression tests
         run: node scripts/test_member_permissions.mjs
+      - name: Verify Edge Function deployment contracts and migration runbook
+        run: node scripts/test_edge_function_deployment.mjs
       - name: Type-check Supabase Edge Functions
         run: deno check --no-lock supabase/functions/invite-member/index.ts supabase/functions/create-checkout-session/index.ts supabase/functions/create-portal-session/index.ts supabase/functions/send-supplier-email/index.ts supabase/functions/stripe-webhook/index.ts supabase/functions/run-automations/index.ts
 
