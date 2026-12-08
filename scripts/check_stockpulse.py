@@ -266,6 +266,13 @@ for marker in (
     if marker not in member_permissions_sql:
         raise SystemExit("Missing granular member permission safeguard: " + marker)
 
+for required_permission_migration in (
+    "202612080011_member_permission_rpc_enforcement.sql",
+    "202612080012_analytics_permission_defaults.sql",
+):
+    if not (migration_dir / required_permission_migration).exists():
+        raise SystemExit("Missing granular permission enforcement migration: " + required_permission_migration)
+
 profile_migration = migration_dir / "202612070004_organization_business_profiles.sql"
 if not profile_migration.exists():
     raise SystemExit("Missing organization business profile migration")
