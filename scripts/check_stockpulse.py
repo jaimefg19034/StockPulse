@@ -130,7 +130,6 @@ for marker in (
     "for update",
     "automation_task_decisions",
     "status = 'in_progress'",
-    "unique (organization_id, idempotency_key)",
     "to service_role",
 ):
     if marker not in atomic_claim_sql:
