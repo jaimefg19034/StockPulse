@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { buildAutomationTaskDedupeIndex, hasAutomationTaskDuplicate } from "../supabase/functions/run-automations/dedupe.mjs";
+import { readFileSync } from "node:fs";
 
 const now = Date.parse("2026-12-08T12:00:00.000Z");
 const day = 24 * 60 * 60 * 1000;
@@ -23,5 +24,12 @@ assert.equal(hasAutomationTaskDuplicate(index, "late_order_followup", "order-inv
 assert.equal(hasAutomationTaskDuplicate(index, "late_order_followup", "order-future-created"), false, "future timestamps do not create a false cooldown");
 assert.equal(hasAutomationTaskDuplicate(index, "replenishment", "order-old-open"), false, "task types are isolated in the dedupe key");
 assert.equal(buildAutomationTaskDedupeIndex(null, now).size, 0, "invalid input safely produces an empty index");
+
+const scheduler = readFileSync("supabase/functions/run-automations/index.ts", "utf8");
+assert.match(scheduler, /buildAutomationTaskDedupeIndex/);
+assert.match(scheduler, /hasAutomationTaskDuplicate/);
+assert.match(scheduler, /status\.in\.\(pending,approved,in_progress\)/);
+assert.match(scheduler, /\.range\(offset,offset\+499\)/);
+assert.doesNotMatch(scheduler, /\.gte\("created_at",dedupeSince\)\.limit\(500\)/);
 
 console.log("Automation task deduplication tests passed.");
