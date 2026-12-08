@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+
+const read = path => readFileSync(path, "utf8");
+const config = read("supabase/config.toml");
+const deployment = read("docs/STOCKPULSE_SUPABASE_DEPLOYMENT.md");
+const readme = read("README.md");
+const workflow = read(".github/workflows/stockpulse-quality.yml");
+const migrations = readdirSync("supabase/migrations").filter(name => name.endsWith(".sql")).sort();
+
+const functionContracts = {
+  "invite-member": ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "APP_BASE_URL"],
+  "create-checkout-session": ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "APP_BASE_URL", "STRIPE_SECRET_KEY", "STRIPE_PRICE_STARTER", "STRIPE_PRICE_GROWTH", "STRIPE_PRICE_SCALE"],
+  "create-portal-session": ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "APP_BASE_URL", "STRIPE_SECRET_KEY"],
+  "stripe-webhook": ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
+  "run-automations": ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "APP_BASE_URL", "AUTOMATION_CRON_SECRET"],
+  "send-supplier-email": ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "APP_BASE_URL", "RESEND_API_KEY", "FROM_EMAIL"],
+};
+
+for (const [slug, requiredSecrets] of Object.entries(functionContracts)) {
+  const source = read(`supabase/functions/${slug}/index.ts`);
+  for (const secret of requiredSecrets) {
+    assert.ok(source.includes(`Deno.env.get("${secret}")`), `${slug} must read ${secret}`);
+    assert.ok(deployment.includes(`\`${secret}\``), `deployment runbook must document ${secret}`);
+  }
+  assert.ok(config.includes(`[functions.${slug}]`), `missing Supabase function config for ${slug}`);
+}
+
+assert.match(config, /\[functions\.stripe-webhook\]\s*verify_jwt\s*=\s*false/);
+assert.match(config, /\[functions\.run-automations\]\s*verify_jwt\s*=\s*false/);
+assert.match(config, /\[functions\.invite-member\]\s*verify_jwt\s*=\s*true/);
+assert.match(config, /\[functions\.send-supplier-email\]\s*verify_jwt\s*=\s*true/);
+assert.match(read("supabase/functions/stripe-webhook/index.ts"), /constructEventAsync/);
+const scheduler = read("supabase/functions/run-automations/index.ts");
+assert.match(scheduler, /AUTOMATION_CRON_SECRET/);
+assert.match(scheduler, /auth\.getUser\(\)/);
+assert.match(scheduler, /has_org_permission_for_user/);
+assert.match(read("supabase/schedules/stockpulse-daily-automation.sql"), /stockpulse_automation_cron_secret/);
+
+const browserClient = read("prototype/stockpulse/saas.js");
+assert.doesNotMatch(browserClient, /SUPABASE_SERVICE_ROLE_KEY|service_role/i, "service-role credentials must never reach browser code");
+assert.equal(migrations.length, 20, "the connected project's documented baseline currently contains 20 migrations");
+for (const migration of migrations) {
+  assert.ok(deployment.includes(migration), `deployment runbook must list migration ${migration}`);
+}
+assert.match(readme, /Supabase project is provisioned and active/i);
+assert.match(readme, /20 migrations/i);
+assert.match(readme, /Edge Functions are not deployed/i);
+assert.ok(workflow.includes("node scripts/test_edge_function_deployment.mjs"), "deployment contract test must run in CI");
+
+console.log(`Edge Function deployment contract passed: ${Object.keys(functionContracts).length} functions, ${migrations.length} migrations, secrets/config and browser-key boundaries.`);
