@@ -70,39 +70,31 @@ Deno.serve(async req=>{
   const recipient=executionPlan.payload.recipient;
   const approvedSubject=executionPlan.payload.subject;
   const approvedText=executionPlan.payload.text;
-  const {data:execution,error:executionError}=await admin.from("automation_action_executions")
-   .insert({
-    organization_id,task_id,actor_id:user.id,action_type:"send_supplier_email",
-    status:"claimed",idempotency_key:idempotencyKey,request_hash:requestHash
-   }).select("id,status").single();
-
-  if(executionError){
-   if(executionError.code==="23505"){
-    const {data:prior,error:priorError}=await admin.from("automation_action_executions")
-     .select("id,status,provider_reference,error_summary,started_at")
-     .eq("organization_id",organization_id).eq("idempotency_key",idempotencyKey).maybeSingle();
-    if(priorError)throw priorError;
-    if(!prior||!isExecutionRetryBlocked(prior.status))throw new Error("An existing execution record requires manual review");
+  // Claim the task and reserve its idempotency key in one database transaction.
+  // This prevents two concurrent requests from both dispatching the same email.
+  const {data:claimResult,error:claimError}=await admin.rpc("claim_automation_action_execution",{
+   _organization_id:organization_id,_task_id:task_id,_actor_id:user.id,
+   _action_type:"send_supplier_email",_idempotency_key:idempotencyKey,_request_hash:requestHash
+  });
+  if(claimError){
+   const {data:prior,error:priorError}=await admin.from("automation_action_executions")
+    .select("id,status,provider_reference,error_summary,started_at")
+    .eq("organization_id",organization_id).eq("idempotency_key",idempotencyKey).maybeSingle();
+   if(priorError)throw priorError;
+   if(prior&&isExecutionRetryBlocked(prior.status)){
     return json({
      error:"This action already has an execution record and will not be sent again automatically.",
-     execution_id:prior?.id||null,execution_status:prior?.status||"unknown",
-     provider_reference:prior?.provider_reference||null
+     execution_id:prior.id,execution_status:prior.status,
+     provider_reference:prior.provider_reference||null
     },409,headers);
    }
-   throw executionError;
+   if(/not approved|permission|membership|not found|unsupported action/i.test(claimError.message||"")){
+    return json({error:"The task is no longer eligible for execution.",details:claimError.message},409,headers);
+   }
+   throw claimError;
   }
-
-  const {data:claimed,error:claimError}=await admin.from("automation_tasks")
-   .update({status:"in_progress"})
-   .eq("organization_id",organization_id).eq("id",task_id).eq("status","approved")
-   .select("id").maybeSingle();
-  if(claimError||!claimed){
-   await admin.from("automation_action_executions").update({
-    status:"failed",error_summary:"Task could not be claimed from approved status",finished_at:new Date().toISOString()
-   }).eq("id",execution.id);
-   if(claimError)throw claimError;
-   return json({error:"The approved task is no longer available for execution.",execution_status:"failed"},409,headers);
-  }
+  const executionId=String(claimResult?.execution_id||"");
+  if(!executionId)throw new Error("The database did not return an execution claim");
 
   let response:Response;
   try{
@@ -115,18 +107,18 @@ Deno.serve(async req=>{
    const message=sendError instanceof Error?sendError.message:"Network failure while contacting email provider";
    await admin.from("automation_action_executions").update({
     status:classifyProviderOutcome({networkError:true}),error_summary:message.slice(0,1000),finished_at:new Date().toISOString()
-   }).eq("id",execution.id);
+   }).eq("id",executionId);
    await admin.from("activity_events").insert({
     organization_id,actor_id:user.id,event_type:"automation_action_unknown",
     entity_type:"automation_task",entity_id:task_id,
     summary:"Email delivery outcome could not be confirmed",
-    metadata:{execution_id:execution.id,action_type:"send_supplier_email"}
+    metadata:{execution_id:executionId,action_type:"send_supplier_email"}
    });
    // Never reset the task to approved: Resend may have accepted the email
    // before the network connection failed. Manual reconciliation is required.
    return json({
     error:"No se pudo confirmar el resultado del proveedor. La acción queda bloqueada para evitar un envío duplicado.",
-    execution_id:execution.id,execution_status:"unknown"
+    execution_id:executionId,execution_status:"unknown"
    },502,headers);
   }
 
@@ -135,28 +127,28 @@ Deno.serve(async req=>{
    const message=String(providerResult?.message||"Email provider rejected the message").slice(0,1000);
    await admin.from("automation_action_executions").update({
     status:classifyProviderOutcome({httpOk:false}),error_summary:message,finished_at:new Date().toISOString()
-   }).eq("id",execution.id);
+   }).eq("id",executionId);
    await admin.from("automation_tasks").update({status:"failed"}).eq("organization_id",organization_id).eq("id",task_id);
    await admin.from("activity_events").insert({
     organization_id,actor_id:user.id,event_type:"automation_action_failed",
     entity_type:"automation_task",entity_id:task_id,
     summary:"Approved supplier email was rejected by the provider",
-    metadata:{execution_id:execution.id,action_type:"send_supplier_email",error:message}
+    metadata:{execution_id:executionId,action_type:"send_supplier_email",error:message}
    });
-   return json({error:message,execution_id:execution.id,execution_status:"failed"},502,headers);
+   return json({error:message,execution_id:executionId,execution_status:"failed"},502,headers);
   }
 
   const providerReference=String(providerResult?.id||"");
   const finishedAt=new Date().toISOString();
   const {error:executionUpdateError}=await admin.from("automation_action_executions").update({
    status:classifyProviderOutcome({httpOk:true}),provider_reference:providerReference||null,finished_at:finishedAt
-  }).eq("id",execution.id);
+  }).eq("id",executionId);
   if(executionUpdateError){
    // The provider accepted the email. The unique execution key still prevents
    // a retry; return an explicit reconciliation warning rather than resend.
    return json({
     error:"El proveedor aceptó el correo, pero no se pudo cerrar el registro de ejecución. No vuelvas a enviarlo.",
-    execution_id:execution.id,execution_status:"claimed",provider_reference:providerReference||null
+    execution_id:executionId,execution_status:"claimed",provider_reference:providerReference||null
    },500,headers);
   }
 
@@ -167,15 +159,15 @@ Deno.serve(async req=>{
    organization_id,actor_id:user.id,event_type:"automation_action_succeeded",
    entity_type:"automation_task",entity_id:task_id,
    summary:"Approved supplier email sent to "+supplierName,
-   metadata:{execution_id:execution.id,action_type:"send_supplier_email",provider_reference:providerReference||null,recipient:supplierEmail}
+   metadata:{execution_id:executionId,action_type:"send_supplier_email",provider_reference:providerReference||null,recipient:supplierEmail}
   });
   if(taskUpdateError){
    return json({
     error:"El correo se envió y quedó auditado, pero no se pudo cerrar el estado de la tarea.",
-    execution_id:execution.id,execution_status:"succeeded",provider_reference:providerReference||null
+    execution_id:executionId,execution_status:"succeeded",provider_reference:providerReference||null
    },500,headers);
   }
-  return json({ok:true,id:providerReference,execution_id:execution.id,execution_status:"succeeded"},200,headers);
+  return json({ok:true,id:providerReference,execution_id:executionId,execution_status:"succeeded"},200,headers);
  }catch(error){
   const message=error instanceof Error?error.message:"Unexpected error";
   return json({error:message},400,headers);
