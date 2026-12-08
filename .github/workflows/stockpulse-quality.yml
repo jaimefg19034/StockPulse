@@ -21,6 +21,7 @@ on:
       - "scripts/test_automation_execution.mjs"
       - "scripts/test_automation_action_registry.mjs"
       - "scripts/test_automation_execution_engine.mjs"
+      - "scripts/test_automation_reconciliation.mjs"
       - "supabase/**"
       - ".github/workflows/stockpulse-quality.yml"
 
@@ -57,6 +58,8 @@ jobs:
         run: node scripts/test_automation_action_registry.mjs
       - name: Run central automation execution engine regression tests
         run: node scripts/test_automation_execution_engine.mjs
+      - name: Run automation execution reconciliation regression tests
+        run: node scripts/test_automation_reconciliation.mjs
       - name: Type-check Supabase Edge Functions
         run: deno check --no-lock supabase/functions/invite-member/index.ts supabase/functions/create-checkout-session/index.ts supabase/functions/create-portal-session/index.ts supabase/functions/send-supplier-email/index.ts supabase/functions/stripe-webhook/index.ts supabase/functions/run-automations/index.ts
 
