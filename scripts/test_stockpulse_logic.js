@@ -37,9 +37,10 @@ const state = {
   salesHistory:[]
 };
 const commandNodes = {
-  commandDecisionList: {innerHTML:""},
+  commandDecisionList: {innerHTML:"",dataset:{}},
   commandSignalCount: {textContent:""},
-  commandSignalBasis: {textContent:""}
+  commandSignalBasis: {textContent:""},
+  commandSignalToggle: {hidden:true,textContent:"",setAttribute(name,value){this[name]=value}}
 };
 const context = {
   state,
@@ -222,6 +223,16 @@ assert.ok(commandNodes.commandSignalBasis.textContent.includes("mostrando 4 de 6
 assert.equal((commandNodes.commandDecisionList.innerHTML.match(/class="command-item"/g)||[]).length,4,"the decision queue should keep a compact top-four view");
 assert.ok(commandNodes.commandDecisionList.innerHTML.indexOf('data-ai-service-task="ST-OLD"')<commandNodes.commandDecisionList.innerHTML.indexOf('data-ai-service-task="ST-2"'),"older overdue work should rank ahead of newer signals with the same severity");
 assert.ok(!commandNodes.commandDecisionList.innerHTML.includes("ST-INVALID"),"invalid due dates must not create operational alerts");
+assert.equal(commandNodes.commandSignalToggle.hidden,false,"the expand control should appear when more than four signals exist");
+assert.equal(commandNodes.commandSignalToggle.textContent,"Mostrar todas (6)","the expand control should disclose the total number of hidden signals");
+assert.equal(commandNodes.commandSignalToggle["aria-expanded"],"false","the collapsed queue should expose its accessible state");
+commandNodes.commandDecisionList.dataset.expanded="true";
+context.renderCommandIntelligence();
+assert.equal((commandNodes.commandDecisionList.innerHTML.match(/class="command-item"/g)||[]).length,6,"expanding the queue should reveal every signal");
+assert.ok(commandNodes.commandSignalBasis.textContent.includes("mostrando 6 de 6"),"the summary should reflect the expanded queue");
+assert.equal(commandNodes.commandSignalToggle.textContent,"Mostrar menos","the expanded queue should offer a collapse action");
+assert.ok(html.includes('data-command-toggle')&&html.includes('aria-controls="commandDecisionList"'),"the expand control should be accessible and wired to the queue");
+
 state.serviceTasks=originalServiceTasks;state.serviceEngagements=originalServiceEngagements;state.serviceInvoices=originalServiceInvoices;
 console.log("STOCKPULSE command centre tests passed: overdue purchase orders and service exceptions are grouped and directly actionable.");
 
