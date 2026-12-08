@@ -65,8 +65,8 @@ as $$
     when 'automation.approve' then _role in ('owner','admin','manager')
     when 'automation.manage' then _role in ('owner','admin','manager')
     when 'automation.audit' then _role in ('owner','admin','manager')
-    when 'analytics.read' then _role in ('owner','admin','manager','viewer')
-    when 'analytics.manage' then _role in ('owner','admin')
+    when 'analytics.read' then _role in ('owner','admin','manager','operator','viewer')
+    when 'analytics.manage' then _role in ('owner','admin','manager','operator')
     when 'workspace.read' then true
     when 'workspace.write' then _role in ('owner','admin','manager','operator')
     when 'activity.read' then true
@@ -93,12 +93,12 @@ as $$
       'inventory.read','inventory.manage',
       'purchasing.read','purchasing.create','purchasing.manage','purchasing.receive','purchasing.approve',
       'automation.read','automation.run','automation.approve','automation.manage','automation.audit',
-      'analytics.read','workspace.read','workspace.write','activity.read','activity.write','team.read'
+      'analytics.read','analytics.manage','workspace.read','workspace.write','activity.read','activity.write','team.read'
     )
     when _role = 'operator' then _permission in (
       'inventory.read','inventory.manage',
       'purchasing.read','purchasing.create','purchasing.receive',
-      'automation.read','automation.run',
+      'automation.read','automation.run','analytics.read','analytics.manage',
       'workspace.read','workspace.write','activity.read','activity.write','team.read'
     )
     when _role = 'viewer' then _permission in (
@@ -192,7 +192,7 @@ begin
     'inventory.read','inventory.manage','inventory.admin',
     'purchasing.read','purchasing.create','purchasing.manage','purchasing.receive','purchasing.approve',
     'automation.read','automation.run','automation.approve','automation.manage',
-    'analytics.read','workspace.read','workspace.write'
+    'analytics.read','analytics.manage','workspace.read','workspace.write'
   ) then raise exception 'This permission is reserved and cannot be overridden'; end if;
 
   select role into v_target_role from public.organization_members
