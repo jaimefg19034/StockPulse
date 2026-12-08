@@ -294,3 +294,8 @@ The local command centre combines inventory, supplier, purchase-order and servic
 ## Service overview actions — 8 December 2026
 
 The service-oriented overview's next-action table is actionable: selecting a task opens the Clientes y proyectos workspace with its task title prefilled in the task search; selecting an invoice opens the same workspace with its exact invoice ID prefilled. The table retains task/invoice type, owner or customer, due date and status. This is local prototype navigation and filtering, not a notification, payment collection or background reminder. Browser QA remains pending.
+
+
+## Service task blocking and status history — 8 December 2026
+
+Service tasks now require a meaningful blocking reason before they can be saved as `Bloqueada`. The reason is visible in the task workspace and in the service overview action queue, and is searchable alongside the task title and project context. Editing a task records a status-change event with the previous and new state in the browser-local activity history. Completing or reopening a task clears any stale blocking reason. This history is a local workspace aid, not an immutable or multi-user audit log. Static regression assertions have been added; the full GitHub Actions quality gate and desktop/mobile browser QA remain outstanding.
