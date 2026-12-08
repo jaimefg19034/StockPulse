@@ -170,6 +170,34 @@ for marker in (
     if marker not in email_source:
         raise SystemExit("Missing safe email execution marker: " + marker)
 
+entitlements_migration = migration_dir / "202612080004_server_authoritative_automation_entitlements.sql"
+if not entitlements_migration.exists():
+    raise SystemExit("Missing server-authoritative automation entitlements migration")
+entitlements_sql = entitlements_migration.read_text(encoding="utf-8")
+for marker in (
+    "create table public.automation_plan_limits",
+    "create table public.organization_automation_usage",
+    "create table public.automation_usage_reservations",
+    "create or replace function public.reserve_automation_run_usage",
+    "create or replace function public.claim_automation_action_execution",
+    "Monthly automation run limit reached",
+    "Monthly generated-task limit reached",
+    "Monthly external-action limit reached",
+    "for update",
+    "to service_role",
+):
+    if marker not in entitlements_sql:
+        raise SystemExit("Missing server-side automation entitlement safeguard: " + marker)
+
+entitlements_module = ROOT / "supabase" / "functions" / "_shared" / "automation-entitlements.mjs"
+entitlements_test = ROOT / "scripts" / "test_automation_entitlements.mjs"
+for module_path in (entitlements_module, entitlements_test):
+    if not module_path.exists():
+        raise SystemExit("Missing automation entitlement module/test: " + str(module_path))
+    subprocess.run(["node", "--check", str(module_path)], check=True)
+if "reserve_automation_run_usage" not in cloud_source or "evaluateAutomationUsageReservation" not in cloud_source:
+    raise SystemExit("Cloud automation scheduler must reserve server-side usage before task insertion")
+
 profile_migration = migration_dir / "202612070004_organization_business_profiles.sql"
 if not profile_migration.exists():
     raise SystemExit("Missing organization business profile migration")
