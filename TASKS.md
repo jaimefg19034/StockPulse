@@ -523,3 +523,11 @@
 - [x] Add regression coverage for expand/collapse state, total item count, accessible `aria-expanded` state and full-list rendering.
 - [x] CI #576 passed on head `673f17e1178550b8be779ecc9f9b3ecb7a60f661`: static checks, all business/service/automation regression suites, deployment contracts, Deno type-check and React + TypeScript build. Run: https://github.com/jaimefg19034/StockPulse/actions/runs/48165882809.
 - No production deploy, PR merge, automatic customer reminder or provider email was performed.
+
+
+## Service operations — overview deep links — 8 December 2026
+- [x] Make every task and invoice in the service overview actionable rather than leaving the next-action table as read-only text.
+- [x] Task actions open Clientes y proyectos with the task search prefilled; invoice actions open the same workspace with the exact invoice identifier prefilled.
+- [x] Keep overdue and upcoming classification, owner/customer, due date and status visible in the overview.
+- [x] Add regression guards for task/invoice target attributes, filter application and navigation wiring.
+- [ ] Browser QA: verify overview deep links on desktop and mobile, including repeated task titles and invoices with similar numbers.
