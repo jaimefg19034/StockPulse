@@ -174,6 +174,7 @@ assert.equal(context.cashLinkedToRecord("service_invoice","SI1").length,0);
 assert.equal(context.cashLinkedToRecord("expense","E1").length,0);
 console.log("STOCKPULSE integration tests passed: treasury links to sales, supplier invoices and operating expenses.");
 
+const originalServiceTasks=state.serviceTasks,originalServiceEngagements=state.serviceEngagements,originalServiceInvoices=state.serviceInvoices;
 state.products = [{id:1,sku:"SKU-CRIT",name:"Producto crítico",daily:2,stock:2,incoming:0,lead:5,buffer:1,cost:10}];
 state.suppliers = [];
 state.purchaseOrders = [
@@ -189,7 +190,6 @@ assert.equal((commandNodes.commandDecisionList.innerHTML.match(/Entrega de compr
 assert.ok(commandNodes.commandDecisionList.innerHTML.includes("12 unidades pendientes en 2 líneas"),"overdue order signal should aggregate outstanding units across lines");
 assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-order="PO-LATE-1"'),"overdue order action should carry its order reference for direct navigation");
 assert.ok(html.includes('else if(action.dataset.aiOrder){showView("orders")'),"command centre overdue-order action should open the purchasing workspace");
-const originalServiceTasks=state.serviceTasks,originalServiceEngagements=state.serviceEngagements,originalServiceInvoices=state.serviceInvoices;
 state.products=[];state.suppliers=[];state.purchaseOrders=[];
 state.serviceTasks=[{id:"ST-1",title:"Entregar propuesta",projectId:"PR-1",projectTitle:"Implantación ERP",customerName:"ACME",owner:"Ana",priority:"Urgente",status:"Por hacer",dueDate:yesterday}];
 state.serviceEngagements=[{id:"PR-1",title:"Implantación ERP",customerName:"ACME",owner:"Ana",status:"En curso",dueDate:yesterday},{id:"PR-2",title:"Auditoría",customerName:"Beta",status:"Planificado",dueDate:today}];
