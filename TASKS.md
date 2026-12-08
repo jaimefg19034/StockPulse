@@ -435,8 +435,8 @@
 - [x] Add the cloud command-center panel to the overview, with manual refresh and refresh hooks after automation decisions, runs and email execution.
 - [x] Extend the SECURITY DEFINER audit to 21 signatures and add command-center SQL/UI regression coverage.
 - [x] Run CI #480 on code head `1401d7b972a6a89ec822815f21aa3545195c3788`: static quality (all regression suites and Deno type-check) and React + TypeScript build passed.
-- [ ] Apply migrations 007–009 to a disposable Supabase test project; validate actual SQL execution, trigger concurrency, RLS, tenant isolation and direct PostgREST bypass attempts.
-- [ ] Apply migrations 007–008 to a disposable Supabase test project; validate actual SQL execution, trigger concurrency, downgrade behavior, RLS and direct PostgREST bypass attempts.
+- [x] Apply migrations 007–009 to the connected Supabase development project; validate SQL execution, RLS, tenant isolation and direct PostgREST bypass smoke tests. Full trigger-concurrency tests remain pending.
+- [x] Apply migrations 007–008 to the connected Supabase development project; validate SQL execution, RLS and direct PostgREST bypass smoke tests. Trigger-concurrency and downgrade tests remain pending.
 - [x] Connect the entitlement RPC to the classic SaaS billing panel; render server-returned feature flags and warehouse usage, and remove the unsupported multi-company claim from the Scale card.
 
 
@@ -458,8 +458,9 @@
 - [ ] Ejecutar pruebas de concurrencia de cuotas, reservas de asiento, decisiones y claims contra la base real.
 - [ ] Configurar `APP_BASE_URL` con el origen definitivo del frontend y los secretos necesarios antes de desplegar Edge Functions.
 - [ ] Desplegar y probar Edge Functions con proveedores sandbox; no se han enviado emails ni iniciado cobros reales.
-- [ ] Revisar los 19 avisos del linter por funciones SECURITY DEFINER ejecutables por authenticated: son RPCs intencionadamente expuestos y protegidos por comprobaciones internas, pero deben revisarse individualmente antes de producción.
-- [x] Ejecutar CI de GitHub sobre el HEAD final después de incorporar las migraciones 010–016 y la interfaz de permisos. CI #511 pasó: https://github.com/jaimefg19034/StockPulse/actions/runs/48146320415 (static-quality, 26 funciones SECURITY DEFINER auditadas, regresión de permisos, Deno type-check y React build).
+- [x] Auditar los 26 SECURITY DEFINER del esquema vivo: todos tienen search_path endurecido; ninguno es ejecutable por anon; 19 RPCs expuestos a authenticated incluyen comprobaciones internas de auth/membership/rol/permiso; siete son solo service-role/trigger. [ ] Revisar individualmente los 19 RPCs antes de producción.
+- [x] Ejecutar CI #511 tras incorporar las migraciones 010–016 y la interfaz de permisos: https://github.com/jaimefg19034/StockPulse/actions/runs/48146320415.
+- [x] Ejecutar CI #531 en el HEAD actual: https://github.com/jaimefg19034/StockPulse/actions/runs/48156787198 (static-quality, regresión de deduplicación, contrato de despliegue, Deno type-check y React build).
 
 
 ## Robustez de scheduler y Data API — 8 de diciembre de 2026
