@@ -540,3 +540,12 @@
 - [x] Add static regression assertions for the required reason, transition history, overview visibility and cleanup.
 - [ ] Run the complete GitHub Actions quality gate and perform browser QA for blocked → in progress → completed → reopened transitions, keyboard use and mobile layout.
 - The activity history remains browser-local and is not an immutable multi-user audit log.
+
+
+## Connected project, customer and financial references — 8 December 2026
+- [x] When a project is renamed or reassigned to another customer, synchronize its linked task, service-invoice and direct-cost display context by stable project ID.
+- [x] When a customer name changes, propagate the new name through linked projects, tasks, service invoices and project costs; retain customer IDs as the relationship key.
+- [x] Store the customer ID on newly created project-cost records so later customer edits can keep the relationship intact.
+- [x] Add static regression assertions for all linked-record synchronization paths.
+- [ ] Run the complete PR quality gate and browser QA with a project containing multiple tasks, invoices, partial collections and costs; verify that renaming project/customer leaves every module consistent.
+- Existing records without customer IDs continue to synchronize through their stable project ID where available.
