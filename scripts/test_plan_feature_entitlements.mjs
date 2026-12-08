@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 const migration = readFileSync("supabase/migrations/202612080008_plan_feature_entitlements.sql", "utf8");
 const hardening = readFileSync("supabase/migrations/202612080007_security_definer_search_path_hardening.sql", "utf8");
 const workflow = readFileSync(".github/workflows/stockpulse-quality.yml", "utf8");
+const html = readFileSync("prototype/stockpulse/index.html", "utf8");
+const app = readFileSync("prototype/stockpulse/saas.js", "utf8");
 
 for (const column of ["max_warehouses", "demand_intelligence_enabled", "advanced_integrations_enabled", "multi_company_enabled"]) {
   assert.ok(migration.includes(column), `missing plan entitlement ${column}`);
