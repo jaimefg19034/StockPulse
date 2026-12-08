@@ -432,4 +432,4 @@
 - [x] Extend the SECURITY DEFINER search-path audit to 20 distinct function signatures and add CI regression tests for feature entitlements.
 - [ ] Run the new CI against current branch head; previous successful CI #456 predates feature-entitlement migration 008.
 - [ ] Apply migrations 007–008 to a disposable Supabase test project; validate actual SQL execution, trigger concurrency, downgrade behavior, RLS and direct PostgREST bypass attempts.
-- [ ] Connect the entitlement RPC to the SaaS billing/plan UI; do not show unsupported features as available.
+- [x] Connect the entitlement RPC to the classic SaaS billing panel; render server-returned feature flags and warehouse usage, and remove the unsupported multi-company claim from the Scale card.
