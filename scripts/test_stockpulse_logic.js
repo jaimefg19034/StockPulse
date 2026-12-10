@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const html = fs.readFileSync("prototype/stockpulse/index.html", "utf8");
+const serviceSource = fs.readFileSync("prototype/stockpulse/services.js", "utf8");
 
 function block(name, nextName) {
   const start = html.indexOf("function " + name);
@@ -16,12 +17,13 @@ const source = [
   block("effectiveDailyDemand(p)", "calc(p)"),
   block("calc(p)", "renderScenario()"),
   block("businessPulseData()", "renderBusinessPulse()"),
+  block("renderCommandIntelligence()", "renderSupplyPulse()"),
   block("customerDirectoryRows()", "renderCustomers()"),
   block("purchaseInvoiceSummary(order,invoices)", "registerPurchaseInvoice(id)"),
   block("effectiveExpensePaymentStatus(expense,movements)", "financeSummary(sales,expenses,fromDate,toDate)"),
   block("financeSummary(sales,expenses,fromDate,toDate)", "openExpense(id)"),
   block("cashLinkRecords()", "openCashMovement(id,prelinkedType,prelinkedId)")
-].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.effectiveExpensePaymentStatus=effectiveExpensePaymentStatus;this.financeSummary=financeSummary;this.cashflowSummary=cashflowSummary;this.cashLinkRecords=cashLinkRecords;this.cashLinkSettledAmount=cashLinkSettledAmount;this.cashLinkedToRecord=cashLinkedToRecord;this.cashLinkPaidAmount=cashLinkPaidAmount;this.cashLinkPendingAmount=cashLinkPendingAmount;this.openFinancialBalances=openFinancialBalances;";
+].join("\n") + "\nthis.effectiveDailyDemand=effectiveDailyDemand;this.calc=calc;this.businessPulseData=businessPulseData;this.customerDirectoryRows=customerDirectoryRows;this.purchaseInvoiceSummary=purchaseInvoiceSummary;this.effectiveExpensePaymentStatus=effectiveExpensePaymentStatus;this.financeSummary=financeSummary;this.cashflowSummary=cashflowSummary;this.cashLinkRecords=cashLinkRecords;this.cashLinkSettledAmount=cashLinkSettledAmount;this.cashLinkedToRecord=cashLinkedToRecord;this.cashLinkPaidAmount=cashLinkPaidAmount;this.cashLinkPendingAmount=cashLinkPendingAmount;this.openFinancialBalances=openFinancialBalances;this.renderCommandIntelligence=renderCommandIntelligence;";
 
 const key = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today = key(new Date());
@@ -35,12 +37,23 @@ const state = {
   salesOrders:[],
   salesHistory:[]
 };
+const commandNodes = {
+  commandDecisionList: {innerHTML:"",dataset:{}},
+  commandSignalCount: {textContent:""},
+  commandSignalBasis: {textContent:""},
+  commandSignalToggle: {hidden:true,textContent:"",setAttribute(name,value){this[name]=value}}
+};
 const context = {
   state,
   parseSalesDate: value => key(new Date(value)),
   isoToday: () => today,
   orderOutstanding: order => Math.max(0,Number(order.quantity||0)-Number(order.acceptedQty||0)),
-  salesOrdersActive: () => state.salesOrders
+  salesOrdersActive: () => state.salesOrders,
+  calc: product => ({status:product.testStatus||"healthy",cover:product.testCover||4,lead:product.lead||5,point:10}),
+  num: (value,digits=1) => Number(value||0).toFixed(digits),
+  money: value => "€"+Number(value||0).toFixed(0),
+  escapeHTML: value => String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])),
+  document: {getElementById:id=>commandNodes[id]||null}
 };
 vm.createContext(context);
 vm.runInContext(source, context);
@@ -162,6 +175,89 @@ assert.equal(context.cashLinkedToRecord("invoice","I1").length,1);
 assert.equal(context.cashLinkedToRecord("service_invoice","SI1").length,0);
 assert.equal(context.cashLinkedToRecord("expense","E1").length,0);
 console.log("STOCKPULSE integration tests passed: treasury links to sales, supplier invoices and operating expenses.");
+assert.ok(serviceSource.includes('data-overview-invoice="')&&serviceSource.includes('data-overview-task="'),"service overview must expose distinct task and invoice deep-link attributes");
+assert.ok(serviceSource.includes('input.dispatchEvent(new Event("input",{bubbles:true}))'),"service overview deep links must apply their search filter before navigating");
+assert.ok(serviceSource.includes('navButton.click()'),"service overview deep links must navigate into the service workspace");
+assert.ok(serviceSource.includes('data-overview-task="\'+esc(x.taskId)'),"service overview task actions must target the unique task ID, not a potentially duplicated title");
+assert.ok(serviceSource.includes('String(t.id||"")'),"service task search must support exact record-ID navigation");
+assert.ok(serviceSource.includes("includes(taskQuery))).sort"),"service task search must filter the target task by title and related context");
+assert.ok(serviceSource.includes('name:"blockedReason",label:"Motivo del bloqueo (obligatorio si está bloqueada)"'),"blocked tasks must capture a clear reason");
+assert.ok(serviceSource.includes('d.status==="Bloqueada"&&blockedReason.length<3'),"blocked tasks must not be saved without a meaningful reason");
+assert.ok(serviceSource.includes('type:"service_task_status_changed"'),"task status transitions must be recorded in the local activity history");
+assert.ok(serviceSource.includes('type:"Tarea bloqueada"'),"blocked tasks without a due date must still appear in the service command centre");
+assert.ok(serviceSource.includes('t.status==="Bloqueada"?(t.blockedReason||"Motivo no registrado"):""'),"overdue blocked tasks must retain their blocking reason in the overview");
+assert.ok(serviceSource.includes('t.blockedReason=""'),"completing or reopening a task must clear stale blocking context");
+assert.ok(serviceSource.includes('(x.blockedReason?\'<br><small>\'+esc(x.blockedReason)'),"the service overview must expose the reason a task is blocked");
+assert.ok(serviceSource.includes('(t.blockedReason||"")'),"blocked reasons must be searchable from the task workspace");
+assert.ok(serviceSource.includes('state.serviceTasks.forEach(task=>{if(String(task.projectId)===pid){task.projectTitle=title;task.customerName=customer.name;task.customerId=customer.id||""}}'),"renaming a project or changing its customer must synchronize linked task context");
+assert.ok(serviceSource.includes('state.serviceInvoices.forEach(invoice=>{if(String(invoice.projectId)===pid){invoice.projectTitle=title;invoice.customerName=customer.name;invoice.customerId=customer.id||""}}'),"project edits must synchronize linked service invoice context");
+assert.ok(serviceSource.includes('state.operatingExpenses.forEach(expense=>{if(String(expense.projectId)===pid){expense.projectTitle=title;expense.customerName=customer.name;expense.customerId=customer.id||""}}'),"project edits must synchronize linked project-cost context");
+assert.ok(serviceSource.includes('if(previousStatus!==d.status){state.history=Array.isArray(state.history)?state.history:[];state.history.push({type:"service_project_status_changed",name:title,detail:customerName+" · "+previousStatus+" → "+d.status,date:row.updatedAt})}'),"project status changes must record the previous and next states in local activity history");
+assert.ok(serviceSource.includes('state.serviceTasks.forEach(task=>{if(String(task.projectId)===pid){task.customerName=name;task.customerId=row.id}}'),"customer renames must propagate to tasks linked through their project");
+assert.ok(serviceSource.includes('customerId:project.customerId||"",customerName:project.customerName,source:"service_project_cost"'),"new project costs must retain the customer relationship");
+
+
+const originalServiceTasks=state.serviceTasks,originalServiceEngagements=state.serviceEngagements,originalServiceInvoices=state.serviceInvoices;
+state.products = [{id:1,sku:"SKU-CRIT",name:"Producto crítico",daily:2,stock:2,incoming:0,lead:5,buffer:1,cost:10}];
+state.suppliers = [];
+state.purchaseOrders = [
+  {id:"PO-L1",orderRef:"PO-LATE-1",supplier:"Proveedor Uno",sku:"SKU-A",quantity:10,acceptedQty:2,expectedDate:yesterday},
+  {id:"PO-L2",orderRef:"PO-LATE-1",supplier:"Proveedor Uno",sku:"SKU-B",quantity:5,acceptedQty:1,expectedDate:yesterday},
+  {id:"PO-DONE",orderRef:"PO-DONE",supplier:"Proveedor Dos",quantity:8,acceptedQty:8,expectedDate:yesterday},
+  {id:"PO-ONTIME",orderRef:"PO-ONTIME",supplier:"Proveedor Tres",quantity:4,acceptedQty:0,expectedDate:today}
+];
+state.serviceTasks=[];state.serviceEngagements=[];state.serviceInvoices=[];state.cashMovements=[];
+context.renderCommandIntelligence();
+assert.equal(commandNodes.commandSignalCount.textContent,"02","command centre should include one stock signal and one grouped overdue purchase order");
+assert.equal((commandNodes.commandDecisionList.innerHTML.match(/Entrega de compra atrasada/g)||[]).length,1,"multiple overdue lines from one purchase order must produce one decision");
+assert.ok(commandNodes.commandDecisionList.innerHTML.includes("12 unidades pendientes en 2 líneas"),"overdue order signal should aggregate outstanding units across lines");
+assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-order="PO-LATE-1"'),"overdue order action should carry its order reference for direct navigation");
+assert.ok(html.includes('else if(action.dataset.aiOrder){showView("orders")'),"command centre overdue-order action should open the purchasing workspace");
+state.products=[];state.suppliers=[];state.purchaseOrders=[];
+state.serviceTasks=[{id:"ST-1",title:"Entregar propuesta",projectId:"PR-1",projectTitle:"Implantación ERP",customerName:"ACME",owner:"Ana",priority:"Urgente",status:"Por hacer",dueDate:yesterday}];
+state.serviceEngagements=[{id:"PR-1",title:"Implantación ERP",customerName:"ACME",owner:"Ana",status:"En curso",dueDate:yesterday},{id:"PR-2",title:"Auditoría",customerName:"Beta",status:"Planificado",dueDate:today}];
+state.serviceInvoices=[{id:"SI-1",invoiceNumber:"FS-001",projectTitle:"Implantación ERP",customerName:"ACME",amount:1000,dueDate:yesterday,status:"Emitida"},{id:"SI-2",invoiceNumber:"FS-002",projectTitle:"Auditoría",customerName:"Beta",amount:300,dueDate:today,status:"Emitida"}];
+state.cashMovements=[{linkedType:"service_invoice",linkedId:"SI-1",amount:200,status:"Confirmado"},{linkedType:"service_invoice",linkedId:"SI-1",amount:100,status:"Pendiente"}];
+context.renderCommandIntelligence();
+assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-service-task="ST-1"'),"overdue urgent service tasks should link to their exact task");
+assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-service-project="PR-1"'),"overdue project milestones should link to their exact project");
+assert.ok(commandNodes.commandDecisionList.innerHTML.includes('data-ai-service-invoice="SI-1"'),"overdue service invoices should link to their exact invoice");
+assert.ok(commandNodes.commandDecisionList.innerHTML.includes("€800"),"service receivable signal should subtract confirmed collections but not pending reservations");
+assert.ok(html.includes('else if(action.dataset.aiServiceTask){showView("serviceops")')&&html.includes('field.value=task?.title||action.dataset.aiServiceTask'),"service task action should open service operations and search by the exact task title");
+assert.ok(html.includes('else if(action.dataset.aiServiceInvoice){showView("serviceops")'),"service invoice action should open service operations and filter the exact invoice");
+assert.ok(fs.readFileSync("prototype/stockpulse/services.js","utf8").includes('id="svcInvoiceSearch"'),"service invoice search should exist for exact deep links");
+// More than four simultaneous signals must be ranked by severity and overdue age, with the hidden remainder disclosed.
+const fortyDaysAgo=new Date();fortyDaysAgo.setDate(fortyDaysAgo.getDate()-40);
+const oldDueDate=key(fortyDaysAgo);
+state.serviceTasks=[
+ {id:"ST-OLD",title:"Incidencia más antigua",priority:"Normal",status:"Por hacer",dueDate:oldDueDate},
+ {id:"ST-2",title:"Incidencia 2",priority:"Normal",status:"Por hacer",dueDate:yesterday},
+ {id:"ST-3",title:"Incidencia 3",priority:"Normal",status:"Por hacer",dueDate:yesterday},
+ {id:"ST-4",title:"Incidencia 4",priority:"Normal",status:"Por hacer",dueDate:yesterday},
+ {id:"ST-5",title:"Incidencia 5",priority:"Normal",status:"Por hacer",dueDate:yesterday},
+ {id:"ST-6",title:"Incidencia 6",priority:"Normal",status:"Por hacer",dueDate:yesterday},
+ {id:"ST-INVALID",title:"Fecha inválida",priority:"Urgente",status:"Por hacer",dueDate:"no-es-fecha"}
+];
+state.serviceEngagements=[];state.serviceInvoices=[];state.cashMovements=[];
+context.renderCommandIntelligence();
+assert.equal(commandNodes.commandSignalCount.textContent,"06","the total signal count must include items beyond the visible four");
+assert.ok(commandNodes.commandSignalBasis.textContent.includes("mostrando 4 de 6"),"the command centre must disclose how many signals are visible and how many exist");
+assert.equal((commandNodes.commandDecisionList.innerHTML.match(/class="command-item"/g)||[]).length,4,"the decision queue should keep a compact top-four view");
+assert.ok(commandNodes.commandDecisionList.innerHTML.indexOf('data-ai-service-task="ST-OLD"')<commandNodes.commandDecisionList.innerHTML.indexOf('data-ai-service-task="ST-2"'),"older overdue work should rank ahead of newer signals with the same severity");
+assert.ok(!commandNodes.commandDecisionList.innerHTML.includes("ST-INVALID"),"invalid due dates must not create operational alerts");
+assert.equal(commandNodes.commandSignalToggle.hidden,false,"the expand control should appear when more than four signals exist");
+assert.equal(commandNodes.commandSignalToggle.textContent,"Mostrar todas (6)","the expand control should disclose the total number of hidden signals");
+assert.equal(commandNodes.commandSignalToggle["aria-expanded"],"false","the collapsed queue should expose its accessible state");
+commandNodes.commandDecisionList.dataset.expanded="true";
+context.renderCommandIntelligence();
+assert.equal((commandNodes.commandDecisionList.innerHTML.match(/class="command-item"/g)||[]).length,6,"expanding the queue should reveal every signal");
+assert.ok(commandNodes.commandSignalBasis.textContent.includes("mostrando 6 de 6"),"the summary should reflect the expanded queue");
+assert.equal(commandNodes.commandSignalToggle.textContent,"Mostrar menos","the expanded queue should offer a collapse action");
+assert.ok(html.includes('data-command-toggle')&&html.includes('aria-controls="commandDecisionList"'),"the expand control should be accessible and wired to the queue");
+
+state.serviceTasks=originalServiceTasks;state.serviceEngagements=originalServiceEngagements;state.serviceInvoices=originalServiceInvoices;
+console.log("STOCKPULSE command centre tests passed: overdue purchase orders and service exceptions are grouped and directly actionable.");
+
 state.cashMovements=[
  {id:"C1",linkedType:"sale",linkedId:"S1",amount:20,status:"Confirmado"},
  {id:"C2",linkedType:"sale",linkedId:"S1",amount:5,status:"Pendiente"},
@@ -190,10 +286,13 @@ state.cashMovements.push({id:"C5",linkedType:"sale",linkedId:"S1",amount:30,stat
 assert.equal(context.openFinancialBalances().some(x=>x.type==="sale"),false,"fully collected sales must disappear from outstanding balances");
 console.log("STOCKPULSE receivables/payables tests passed: partial settlement, pending reservations and fully settled records.");
 
-const serviceSource = fs.readFileSync("prototype/stockpulse/services.js", "utf8");
+
 const economicsStart = serviceSource.indexOf("function projectEconomicsSummary(");
 const economicsEnd = serviceSource.indexOf("\nfunction render()", economicsStart);
 assert.ok(economicsStart >= 0 && economicsEnd > economicsStart, "project economics helper should be present and independently testable");
+assert.ok(serviceSource.includes("<th>Por confirmar</th><th>Saldo abierto</th>"), "service invoice table should separate pending reservations from open receivables");
+assert.ok(serviceSource.includes("remaining=Math.max(0,Number(inv.amount||0)-paid)"), "service invoice balance should subtract confirmed payments only");
+assert.ok(serviceSource.includes("money(pending)+'</td><td><b>'+money(remaining)"), "service invoice table should show pending reservations and open balance separately");
 const economicsContext = {};
 vm.createContext(economicsContext);
 vm.runInContext(serviceSource.slice(economicsStart, economicsEnd) + "\nthis.projectEconomicsSummary=projectEconomicsSummary;", economicsContext);
@@ -205,8 +304,10 @@ const economics = economicsContext.projectEconomicsSummary(
     {id:"SI3",projectId:"P2",amount:300,status:"Emitida"}
   ],
   [
-    {id:"E1",projectId:"P1",amount:350},
-    {id:"E2",projectId:"P2",amount:99}
+    {id:"E1",projectId:"P1",amount:350,paymentStatus:"Pagado"},
+    {id:"E2",projectId:"P2",amount:99,paymentStatus:"Pagado"},
+    {id:"E3",projectId:"P1",amount:150,paymentStatus:"Pendiente"},
+    {id:"E4",projectId:"P1",amount:50}
   ],
   [
     {id:"C1",linkedType:"service_invoice",linkedId:"SI1",amount:400,status:"Confirmado"},
@@ -219,8 +320,20 @@ assert.equal(economics.expectedValue,5000,"expected project value must remain a 
 assert.equal(economics.issued,1000,"only non-voided invoices belonging to the project count as billed");
 assert.equal(economics.collected,400,"only confirmed service invoice movements count as collected");
 assert.equal(economics.pending,150,"pending collections remain reserved and separate");
-assert.equal(economics.costs,350,"only direct expenses linked to the project count as project costs");
+assert.equal(economics.costs,550,"all direct expenses linked to the project count, regardless of payment status");
+assert.equal(economics.costsPaid,350,"only expenses explicitly marked paid count as paid cash costs");
+assert.equal(economics.costsPending,150,"pending expenses remain separate from paid costs");
+assert.equal(economics.costsUnclassified,50,"legacy or unknown expense statuses remain visible as unclassified");
+assert.equal(economics.cashContribution,50,"cash contribution subtracts only paid project costs from confirmed collections");
 assert.equal(economics.unpaid,600,"unpaid balance subtracts confirmed collections only");
-assert.equal(economics.remainingReceivable,450,"remaining receivable subtracts pending reservations without treating them as cash");
-assert.equal(economics.billedContribution,650,"billed contribution is invoice total less linked direct costs, not statutory profit");
+assert.equal(economics.remainingReceivable,600,"remaining receivable subtracts confirmed collections only; pending reservations remain unpaid until confirmed");
+assert.equal(economics.billedContribution,450,"billed contribution subtracts all linked direct costs, not statutory profit");
+assert.equal(economics.collectionRate,40,"collection rate uses confirmed cash divided by issued invoices");
+assert.equal(economics.contributionRate,45,"contribution rate uses billed contribution divided by issued invoices");
+assert.ok(serviceSource.includes("<th>Pagados</th><th>Pendientes</th><th>Sin estado</th>"), "project table should distinguish paid, pending and unclassified costs");
+assert.ok(serviceSource.includes("<th>Cobrado − costes pagados</th>"), "project table should expose partial cash contribution separately");
+assert.ok(serviceSource.includes("colspan=\"13\""), "project economics empty state should span all thirteen columns");
+assert.ok(serviceSource.includes("<th>Margen s/ facturado</th>"), "project economics should expose the contribution ratio separately from cash collection");
+assert.ok(serviceSource.includes("data-economics-project="), "project economics rows should provide a project-specific navigation action");
+assert.ok(serviceSource.includes("economicsProject.dataset.economicsProject"), "project economics navigation should filter by stable project ID");
 console.log("STOCKPULSE project economics tests passed: expected value, issued invoices, confirmed/pending collections, direct costs and remaining receivables.");
