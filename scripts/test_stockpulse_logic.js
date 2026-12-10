@@ -321,4 +321,9 @@ assert.equal(economics.costs,350,"only direct expenses linked to the project cou
 assert.equal(economics.unpaid,600,"unpaid balance subtracts confirmed collections only");
 assert.equal(economics.remainingReceivable,600,"remaining receivable subtracts confirmed collections only; pending reservations remain unpaid until confirmed");
 assert.equal(economics.billedContribution,650,"billed contribution is invoice total less linked direct costs, not statutory profit");
+assert.equal(economics.collectionRate,40,"collection rate uses confirmed cash divided by issued invoices");
+assert.equal(economics.contributionRate,65,"contribution rate uses billed contribution divided by issued invoices");
+assert.ok(serviceSource.includes("<th>Margen s/ facturado</th>"), "project economics should expose the contribution ratio separately from cash collection");
+assert.ok(serviceSource.includes("data-economics-project="), "project economics rows should provide a project-specific navigation action");
+assert.ok(serviceSource.includes("economicsProject.dataset.economicsProject"), "project economics navigation should filter by stable project ID");
 console.log("STOCKPULSE project economics tests passed: expected value, issued invoices, confirmed/pending collections, direct costs and remaining receivables.");
