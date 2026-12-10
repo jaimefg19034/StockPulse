@@ -575,3 +575,10 @@
 - [x] Extend deterministic regressions for paid, pending and unclassified costs, cash contribution and the full economics table width.
 - [ ] Browser QA: check wide-table horizontal scrolling at mobile widths and verify old expense records without a payment status remain visible under «Sin estado».
 - No production deployment, PR merge, invoice issuance or payment action was performed.
+
+
+## Project lifecycle audit trail — 10 December 2026
+- [x] Record project status changes with the previous and next states in local activity history, alongside the existing project update event.
+- [x] Add a deterministic source-level regression assertion for the transition event contract.
+- [ ] Browser QA: change a project through proposal, in progress, paused, completed and reopened states; verify history ordering and that linked tasks/invoices/costs retain their IDs and display context.
+- Activity history remains browser-local and is not an immutable multi-user audit trail.
