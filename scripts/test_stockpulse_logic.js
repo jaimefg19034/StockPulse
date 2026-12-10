@@ -303,8 +303,10 @@ const economics = economicsContext.projectEconomicsSummary(
     {id:"SI3",projectId:"P2",amount:300,status:"Emitida"}
   ],
   [
-    {id:"E1",projectId:"P1",amount:350},
-    {id:"E2",projectId:"P2",amount:99}
+    {id:"E1",projectId:"P1",amount:350,paymentStatus:"Pagado"},
+    {id:"E2",projectId:"P2",amount:99,paymentStatus:"Pagado"},
+    {id:"E3",projectId:"P1",amount:150,paymentStatus:"Pendiente"},
+    {id:"E4",projectId:"P1",amount:50}
   ],
   [
     {id:"C1",linkedType:"service_invoice",linkedId:"SI1",amount:400,status:"Confirmado"},
@@ -317,12 +319,19 @@ assert.equal(economics.expectedValue,5000,"expected project value must remain a 
 assert.equal(economics.issued,1000,"only non-voided invoices belonging to the project count as billed");
 assert.equal(economics.collected,400,"only confirmed service invoice movements count as collected");
 assert.equal(economics.pending,150,"pending collections remain reserved and separate");
-assert.equal(economics.costs,350,"only direct expenses linked to the project count as project costs");
+assert.equal(economics.costs,550,"all direct expenses linked to the project count, regardless of payment status");
+assert.equal(economics.costsPaid,350,"only expenses explicitly marked paid count as paid cash costs");
+assert.equal(economics.costsPending,150,"pending expenses remain separate from paid costs");
+assert.equal(economics.costsUnclassified,50,"legacy or unknown expense statuses remain visible as unclassified");
+assert.equal(economics.cashContribution,50,"cash contribution subtracts only paid project costs from confirmed collections");
 assert.equal(economics.unpaid,600,"unpaid balance subtracts confirmed collections only");
 assert.equal(economics.remainingReceivable,600,"remaining receivable subtracts confirmed collections only; pending reservations remain unpaid until confirmed");
-assert.equal(economics.billedContribution,650,"billed contribution is invoice total less linked direct costs, not statutory profit");
+assert.equal(economics.billedContribution,450,"billed contribution subtracts all linked direct costs, not statutory profit");
 assert.equal(economics.collectionRate,40,"collection rate uses confirmed cash divided by issued invoices");
-assert.equal(economics.contributionRate,65,"contribution rate uses billed contribution divided by issued invoices");
+assert.equal(economics.contributionRate,45,"contribution rate uses billed contribution divided by issued invoices");
+assert.ok(serviceSource.includes("<th>Pagados</th><th>Pendientes</th><th>Sin estado</th>"), "project table should distinguish paid, pending and unclassified costs");
+assert.ok(serviceSource.includes("<th>Cobrado − costes pagados</th>"), "project table should expose partial cash contribution separately");
+assert.ok(serviceSource.includes("colspan=\"13\""), "project economics empty state should span all thirteen columns");
 assert.ok(serviceSource.includes("<th>Margen s/ facturado</th>"), "project economics should expose the contribution ratio separately from cash collection");
 assert.ok(serviceSource.includes("data-economics-project="), "project economics rows should provide a project-specific navigation action");
 assert.ok(serviceSource.includes("economicsProject.dataset.economicsProject"), "project economics navigation should filter by stable project ID");
