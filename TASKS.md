@@ -556,3 +556,13 @@
 - [x] Include task IDs in the workspace search so a deep link resolves to one record even when several tasks share the same title.
 - [x] Add regression assertions for ID-based navigation and exact search support.
 - [ ] Browser QA: create two tasks with identical titles in different projects and verify each command-centre link opens only its intended record.
+
+
+## Project economics — collection and contribution ratios — 10 December 2026
+- [x] Add a collection ratio per project: confirmed cash movements divided by non-voided issued service invoices; pending reservations remain excluded from collected cash.
+- [x] Add a contribution ratio per project: (issued service invoices − linked direct project costs) divided by issued service invoices. It is explicitly a management indicator, not statutory profit or net margin.
+- [x] Keep the expected project value, billed amount, confirmed collections, direct costs, contribution amount and open receivable as separate measures.
+- [x] Add a stable-ID action from the economics table to open the matching project in the service workspace.
+- [x] Extend deterministic regression assertions for both ratios and the project-specific navigation contract.
+- [ ] Run the complete PR quality gate and perform browser QA with real-looking sample records, including zero-invoice projects, negative contribution, partial collections, over-collection and duplicate project titles.
+- No production deployment, PR merge, invoice issuance, payment collection or external provider action was performed.
