@@ -314,3 +314,8 @@ The service command-centre now carries the stable task record ID in its task act
 ## Indicadores económicos por proyecto — 10 de diciembre de 2026
 
 La vista de proyectos distingue valor previsto, facturación emitida, cobros confirmados, costes directos registrados, contribución facturada y saldo pendiente. Añade dos ratios de gestión: tasa de cobro (cobros confirmados / facturación emitida) y contribución sobre facturación ((facturación emitida − costes directos) / facturación emitida). Ambos quedan sin porcentaje cuando todavía no hay facturación. Las reservas pendientes no se cuentan como cobro. La contribución no se presenta como beneficio contable ni margen neto: no incluye impuestos, costes indirectos ni ajustes no registrados. Cada fila permite abrir el proyecto exacto mediante su ID estable. La regresión determinista cubre ambos ratios y el contrato de navegación; QA de navegador y CI completa siguen pendientes.
+
+
+## Project cost settlement visibility — 10 December 2026
+
+Project-level direct costs now show their total and a settlement breakdown: paid, pending and unclassified (for legacy or unexpected statuses). The contribution measure continues to subtract all linked direct costs. A separate partial cash contribution subtracts only explicitly paid project costs from confirmed service-invoice collections; it is not total cash flow or accounting profit. Unknown legacy statuses are never inferred as paid. Mobile table behavior remains subject to browser QA.
