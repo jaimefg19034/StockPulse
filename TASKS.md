@@ -566,3 +566,12 @@
 - [x] Extend deterministic regression assertions for both ratios and the project-specific navigation contract.
 - [ ] Run the complete PR quality gate and perform browser QA with real-looking sample records, including zero-invoice projects, negative contribution, partial collections, over-collection and duplicate project titles.
 - No production deployment, PR merge, invoice issuance, payment collection or external provider action was performed.
+
+
+## Project cost settlement visibility — 10 December 2026
+- [x] Split project-linked direct expenses into paid, pending and unclassified amounts while retaining the complete direct-cost total for contribution calculations.
+- [x] Show a partial cash contribution indicator (confirmed service-invoice collections less project costs explicitly marked paid), separate from billed contribution.
+- [x] Keep historical/unknown payment statuses unclassified rather than assuming they are paid or pending.
+- [x] Extend deterministic regressions for paid, pending and unclassified costs, cash contribution and the full economics table width.
+- [ ] Browser QA: check wide-table horizontal scrolling at mobile widths and verify old expense records without a payment status remain visible under «Sin estado».
+- No production deployment, PR merge, invoice issuance or payment action was performed.
