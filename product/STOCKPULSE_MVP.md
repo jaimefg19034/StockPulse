@@ -309,3 +309,8 @@ Project and customer names are denormalized into service tasks, invoices and dir
 ## Exact task deep links — 8 December 2026
 
 The service command-centre now carries the stable task record ID in its task action instead of relying on the visible title. The task workspace search includes the record ID, so tasks with identical titles in different projects can be addressed independently. Invoice deep links already use the exact invoice ID. Regression assertions cover the ID-based task path; browser QA with duplicate task titles remains outstanding.
+
+
+## Indicadores económicos por proyecto — 10 de diciembre de 2026
+
+La vista de proyectos distingue valor previsto, facturación emitida, cobros confirmados, costes directos registrados, contribución facturada y saldo pendiente. Añade dos ratios de gestión: tasa de cobro (cobros confirmados / facturación emitida) y contribución sobre facturación ((facturación emitida − costes directos) / facturación emitida). Ambos quedan sin porcentaje cuando todavía no hay facturación. Las reservas pendientes no se cuentan como cobro. La contribución no se presenta como beneficio contable ni margen neto: no incluye impuestos, costes indirectos ni ajustes no registrados. Cada fila permite abrir el proyecto exacto mediante su ID estable. La regresión determinista cubre ambos ratios y el contrato de navegación; QA de navegador y CI completa siguen pendientes.
