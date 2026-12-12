@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import * as XLSX from "npm:xlsx@0.18.5";
 
-const allowedOrigin = Deno.env.get("APP_BASE_URL") || "*";
+const allowedOrigin = (() => { try { return new URL(Deno.env.get("APP_BASE_URL") || "").origin; } catch { return "*"; } })();
 const cors = {
   "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
